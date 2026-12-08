@@ -12,7 +12,7 @@ android {
         minSdk = 23          // Wear Engine requirement
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "0.2.0"
     }
     buildTypes {
         release { isMinifyEnabled = false } // signing config added in M5/M7 (keystore stays off-repo)
@@ -27,13 +27,19 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
+    implementation(project(":core:search"))
     implementation(project(":watch:api"))
     implementation(project(":watch:fake"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.coroutines.android)
+    implementation(libs.maplibre)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
+    implementation(libs.compose.icons.extended)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
     testImplementation(libs.kotlin.test)
