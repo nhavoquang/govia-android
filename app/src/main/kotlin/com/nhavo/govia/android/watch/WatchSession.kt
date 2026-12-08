@@ -27,6 +27,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import com.nhavo.govia.core.routing.RoadsService
+import com.nhavo.govia.core.search.JavaHttpFetcher
+import java.io.IOException
 import kotlin.math.max
 
 /**
@@ -41,6 +45,9 @@ class WatchSession private constructor(app: Application, private val engine: Nav
     val transport: WatchTransport = WatchTransports.create(app)
     val settings = WatchSettingsStore(app)
     private val live = WatchLive()
+    private val roadsService = RoadsService(JavaHttpFetcher())
+    /** Map detail of the last route; a reroute reuses it when the tile server is slow, so the new route is not delayed. */
+    private var lastFeatures = MapFeatures()
 
     private var routeCounter = 0
     private var activeRouteId: String? = null
@@ -87,11 +94,14 @@ class WatchSession private constructor(app: Application, private val engine: Nav
         if (sending) return
         val nav = engine.state.value
         val prefs = settings.prefs.value
-        val features = MapFeatures()
+        val features = loadFeatures(route, quick = previous != null)
         val built = WatchPacker.build(route, features) ?: return
-        val wr: WatchRoute = built.copy(
+        var wr: WatchRoute = built.copy(
             destinationName = nav.destination?.name.orEmpty(), mode = nav.mode.raw, wristOffsetDeg = prefs.config.wristOffsetDeg,
         )
+        if (wr.speeds.isEmpty() && features.roads.isNotEmpty()) {
+            wr = wr.copy(speeds = WatchPacker.inferredSpeedLimits(wr.route, features.roads, wr.origin))
+        }
         routeCounter += 1
         val id = routeCounter
         val cfg = WatchConfig.withPlatform(prefs.config.message(L10n.code))
@@ -126,6 +136,18 @@ class WatchSession private constructor(app: Application, private val engine: Nav
             sending = false
             _isSending.value = false
         }
+    }
+
+    /** Roads, water and names for the watch map. A rider waiting off route gets at most 1.8 s of waiting (iOS `featuresQuickly`). */
+    private suspend fun loadFeatures(route: RouteResult, quick: Boolean): MapFeatures {
+        _status.value = L("Đang tải bản đồ cho đồng hồ...", "Loading the watch map...")
+        val found = try {
+            withTimeoutOrNull(if (quick) 1_800L else 15_000L) { roadsService.features(route.coordinates) }
+        } catch (e: IOException) {
+            null
+        }
+        if (found != null && found.roads.isNotEmpty()) { lastFeatures = found; return found }
+        return if (quick) lastFeatures else found ?: MapFeatures()
     }
 
     private fun onFix(fix: NavFix, force: Boolean = false) {

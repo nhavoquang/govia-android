@@ -13,6 +13,13 @@ data class HttpResponse(val code: Int, val location: String?, val body: String)
 /** Network access behind an interface so tests can use canned answers. */
 interface HttpFetcher {
     suspend fun get(url: String, headers: Map<String, String> = emptyMap(), timeoutMs: Int = 15_000, maxBytes: Int = 600_000): HttpResponse
+
+    /** Raw body of a 200 answer (vector tiles); null on any other status. Fakes that do not need it keep the default. */
+    suspend fun getBytes(url: String, headers: Map<String, String> = emptyMap(), timeoutMs: Int = 15_000, maxBytes: Int = 4_000_000): ByteArray? = null
+
+    /** POST with a form body (Overpass). Fakes that do not need it answer 501. */
+    suspend fun postForm(url: String, form: String, timeoutMs: Int = 25_000, maxBytes: Int = 6_000_000): HttpResponse =
+        HttpResponse(501, null, "")
 }
 
 object Http {
@@ -44,7 +51,42 @@ class JavaHttpFetcher(private val userAgent: String = Http.USER_AGENT) : HttpFet
             }
         }
 
-    private fun readLimited(input: InputStream, max: Int): String {
+    override suspend fun getBytes(url: String, headers: Map<String, String>, timeoutMs: Int, maxBytes: Int): ByteArray? =
+        withContext(Dispatchers.IO) {
+            val c = URL(url).openConnection() as HttpURLConnection
+            try {
+                c.connectTimeout = timeoutMs
+                c.readTimeout = timeoutMs
+                c.setRequestProperty("User-Agent", userAgent)
+                headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
+                if (c.responseCode != 200) return@withContext null
+                c.inputStream.use { readBytes(it, maxBytes) }.takeIf { it.isNotEmpty() }
+            } finally {
+                c.disconnect()
+            }
+        }
+
+    override suspend fun postForm(url: String, form: String, timeoutMs: Int, maxBytes: Int): HttpResponse =
+        withContext(Dispatchers.IO) {
+            val c = URL(url).openConnection() as HttpURLConnection
+            try {
+                c.requestMethod = "POST"
+                c.doOutput = true
+                c.connectTimeout = timeoutMs
+                c.readTimeout = timeoutMs
+                c.setRequestProperty("User-Agent", userAgent)
+                c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+                c.outputStream.use { it.write(form.toByteArray(Charsets.UTF_8)) }
+                val code = c.responseCode
+                val stream: InputStream? = try { if (code >= 400) c.errorStream else c.inputStream } catch (e: IOException) { null }
+                val body = stream?.use { readLimited(it, maxBytes) } ?: ""
+                HttpResponse(code, null, body)
+            } finally {
+                c.disconnect()
+            }
+        }
+
+    private fun readBytes(input: InputStream, max: Int): ByteArray {
         val out = java.io.ByteArrayOutputStream()
         val buf = ByteArray(8192)
         while (out.size() < max) {
@@ -52,6 +94,8 @@ class JavaHttpFetcher(private val userAgent: String = Http.USER_AGENT) : HttpFet
             if (n < 0) break
             out.write(buf, 0, n)
         }
-        return out.toString(Charsets.UTF_8.name())
+        return out.toByteArray()
     }
+
+    private fun readLimited(input: InputStream, max: Int): String = String(readBytes(input, max), Charsets.UTF_8)
 }
