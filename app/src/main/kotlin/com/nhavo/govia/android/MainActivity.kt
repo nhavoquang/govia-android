@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import com.nhavo.govia.android.ui.GoViaTheme
+import com.nhavo.govia.android.watch.WatchSession
 import com.nhavo.govia.android.ui.RootScreen
 
 class MainActivity : ComponentActivity() {
@@ -13,6 +14,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        L10n.apply(Prefs(this).language)
+        WatchSession.get(this)   // starts listening to navigation right away, so the watch gets routes from any tab
         setContent { GoViaTheme { RootScreen(vm) } }
         if (savedInstanceState == null) handleShare(intent)
     }

@@ -38,6 +38,10 @@ import com.nhavo.govia.android.L
 import com.nhavo.govia.android.MapViewModel
 import com.nhavo.govia.android.map.LocateMode
 import com.nhavo.govia.android.map.MapController
+import com.nhavo.govia.android.nav.NavEngine
+import com.nhavo.govia.android.nav.NavPhase
+import com.nhavo.govia.core.model.LatLon
+import com.nhavo.govia.core.model.TravelMode
 import com.nhavo.govia.core.search.GeoPoint
 import org.maplibre.android.MapLibre
 import org.maplibre.android.maps.MapView
@@ -51,6 +55,10 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
     var controller by remember { mutableStateOf<MapController?>(null) }
     var locate by remember { mutableStateOf(LocateMode.OFF) }
     val selected by vm.selected.collectAsState()
+    val engine = remember { NavEngine.get(context) }
+    val nav by engine.state.collectAsState()
+    val fix by engine.fix.collectAsState()
+    val navigating = nav.phase == NavPhase.NAVIGATING
 
     fun hasPermission() = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -63,6 +71,29 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
         } else {
             Toast.makeText(context, L("Cần quyền vị trí để định vị.", "Location permission is needed to locate you."), Toast.LENGTH_SHORT).show()
         }
+    }
+
+    // Android 13+: ask once so the guidance notification can show (navigation works without it).
+    val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    fun requestNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    /** Route button of the place card: plan from where you are. */
+    fun planRoute(mode: TravelMode) {
+        val place = selected ?: return
+        val from = engine.lastKnown() ?: vm.userLocation?.let { LatLon(it.lat, it.lon) }
+        if (from == null) {
+            if (!hasPermission()) {
+                permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            } else {
+                Toast.makeText(context, L("Chưa có vị trí của bạn, thử lại sau vài giây.", "Your location is not available yet, try again in a few seconds."), Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+        engine.plan(place, from, mode)
     }
 
     DisposableEffect(lifecycle, mapView) {
@@ -103,14 +134,41 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
 
     LaunchedEffect(selected, controller) { controller?.showPlace(selected) }
 
+    // Routes on the map; fit the camera when the choice list appears.
+    LaunchedEffect(nav.routes, nav.selected, controller) { controller?.showRoutes(nav.routes, nav.selected) }
+    LaunchedEffect(nav.phase, controller) {
+        val c = controller ?: return@LaunchedEffect
+        if (nav.phase == NavPhase.CHOOSING) {
+            nav.route?.let { c.fitRoute(it, bottomPaddingPx = 520) }
+            c.showPlace(null)
+        }
+        c.setNavigating(nav.phase == NavPhase.NAVIGATING)
+        if (nav.phase == NavPhase.IDLE) c.showPlace(selected)
+    }
+    LaunchedEffect(fix, navigating) { if (navigating) fix?.let { controller?.followNav(it) } }
+
     Box(modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
 
-        Box(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
-            SearchOverlay(vm)
+        if (nav.phase == NavPhase.IDLE) {
+            Box(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                SearchOverlay(vm)
+            }
         }
 
-        SmallFloatingActionButton(
+        NavOverlay(
+            engine = engine,
+            onStart = { simulate ->
+                requestNotificationPermission()
+                if (!simulate && !hasPermission()) {
+                    permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                } else {
+                    engine.start(simulate)
+                }
+            },
+        )
+
+        if (nav.phase == NavPhase.IDLE) SmallFloatingActionButton(
             onClick = {
                 val c = controller ?: return@SmallFloatingActionButton
                 if (!hasPermission()) {
@@ -142,9 +200,9 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
             )
         }
 
-        selected?.let { place ->
+        if (nav.phase == NavPhase.IDLE) selected?.let { place ->
             PlaceCard(
-                place = place, vm = vm,
+                place = place, vm = vm, onRoute = ::planRoute,
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(12.dp),
             )
         }

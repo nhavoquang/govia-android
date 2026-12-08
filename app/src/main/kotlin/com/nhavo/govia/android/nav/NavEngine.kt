@@ -1,0 +1,351 @@
+package com.nhavo.govia.android.nav
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Application
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import android.os.Looper
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationListenerCompat
+import com.nhavo.govia.android.L
+import com.nhavo.govia.android.L10n
+import com.nhavo.govia.android.Prefs
+import com.nhavo.govia.core.model.LatLon
+import com.nhavo.govia.core.model.Place
+import com.nhavo.govia.core.model.RouteResult
+import com.nhavo.govia.core.model.RouteTurn
+import com.nhavo.govia.core.model.TravelMode
+import com.nhavo.govia.core.nav.GuidanceTracker
+import com.nhavo.govia.core.nav.RerouteGate
+import com.nhavo.govia.core.nav.RouteSimulatorCore
+import com.nhavo.govia.core.nav.VoicePlanner
+import com.nhavo.govia.core.routing.RoutingException
+import com.nhavo.govia.core.routing.RoutingService
+import com.nhavo.govia.core.search.JavaHttpFetcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.io.IOException
+
+enum class NavPhase { IDLE, ROUTING, CHOOSING, NAVIGATING }
+
+/** Where the rider is (real GPS or the simulator). [bearing] is null when not moving. */
+data class NavFix(val lat: Double, val lon: Double, val bearing: Double?, val accuracy: Double, val speed: Double = -1.0)
+
+data class NavState(
+    val phase: NavPhase = NavPhase.IDLE,
+    val destination: Place? = null,
+    val mode: TravelMode = TravelMode.MOTO,
+    val routes: List<RouteResult> = emptyList(),
+    val selected: Int = 0,
+    val error: String? = null,
+    val rerouting: Boolean = false,
+    val arrived: Boolean = false,
+    val muted: Boolean = false,
+    val remainingMeters: Double = 0.0,
+    val remainingSeconds: Double = 0.0,
+    val nextTurn: RouteTurn? = null,
+    val metersToTurn: Double? = null,
+    val simulating: Boolean = false,
+    val simSpeedKmh: Double = 40.0,
+) {
+    val route: RouteResult? get() = routes.getOrNull(selected)
+}
+
+/**
+ * Plans routes and runs turn-by-turn guidance (the phone side of iOS `NavModel`). One instance for the
+ * whole app so the foreground service and the UI share it. The logic is in `core:nav` and `core:routing`
+ * (JVM-tested); this class only connects it to GPS, speech and notifications.
+ */
+class NavEngine private constructor(private val app: Application) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val prefs = Prefs(app)
+    private val router = RoutingService(JavaHttpFetcher())
+    private val speaker = Speaker(app)
+    private val voice = VoicePlanner()
+    private val gate = RerouteGate()
+
+    private var tracker: GuidanceTracker? = null
+    private var sim: RouteSimulatorCore? = null
+    private var simJob: Job? = null
+    private var planJob: Job? = null
+    private var locationListening = false
+
+    private val _state = MutableStateFlow(
+        NavState(
+            mode = TravelMode.entries.firstOrNull { it.raw == prefs.travelMode } ?: TravelMode.MOTO,
+            muted = prefs.voiceMuted,
+        ),
+    )
+    val state: StateFlow<NavState> = _state.asStateFlow()
+
+    private val _fix = MutableStateFlow<NavFix?>(null)
+    val fix: StateFlow<NavFix?> = _fix.asStateFlow()
+
+    init { speaker.muted = prefs.voiceMuted }
+
+    private val vi: Boolean get() = L10n.vietnamese
+
+    // MARK: Planning
+
+    /** Asks OSRM for up to three routes from [from] to [place]. */
+    fun plan(place: Place, from: LatLon, mode: TravelMode) {
+        stopNavigation()
+        prefs.travelMode = mode.raw
+        _state.value = _state.value.copy(
+            phase = NavPhase.ROUTING, destination = place, mode = mode, routes = emptyList(), selected = 0,
+            error = null, arrived = false, simulating = false,
+        )
+        planJob?.cancel()
+        planJob = scope.launch {
+            try {
+                val found = router.routes(from, LatLon(place.lat, place.lon), mode)
+                _state.value = _state.value.copy(phase = NavPhase.CHOOSING, routes = found, selected = 0)
+            } catch (e: RoutingException.NoRoute) {
+                fail(L("Không tìm thấy đường đi tới đây.", "No route to this place."))
+            } catch (e: RoutingException) {
+                fail(L("Máy chủ chỉ đường đang lỗi, thử lại sau.", "The routing server has a problem, try again later."))
+            } catch (e: IOException) {
+                fail(L("Không kết nối được máy chủ chỉ đường. Kiểm tra mạng.", "Could not reach the routing server. Check your connection."))
+            }
+        }
+    }
+
+    private fun fail(message: String) {
+        _state.value = _state.value.copy(phase = NavPhase.IDLE, error = message)
+    }
+
+    fun dismissError() { _state.value = _state.value.copy(error = null) }
+
+    fun selectRoute(index: Int) {
+        if (index in _state.value.routes.indices) _state.value = _state.value.copy(selected = index)
+    }
+
+    /** Back to the map: cancels planning, choosing or navigating. */
+    fun cancel() {
+        planJob?.cancel()
+        stopNavigation()
+        _state.value = _state.value.copy(
+            phase = NavPhase.IDLE, routes = emptyList(), selected = 0, destination = null, error = null,
+            arrived = false, rerouting = false, simulating = false, nextTurn = null, metersToTurn = null,
+        )
+    }
+
+    // MARK: Navigating
+
+    /** Starts guidance on the selected route; [simulate] drives a fake GPS along it (no location permission needed). */
+    fun start(simulate: Boolean) {
+        val route = _state.value.route ?: return
+        stopNavigation()
+        begin(route)
+        _state.value = _state.value.copy(phase = NavPhase.NAVIGATING, arrived = false, simulating = simulate)
+        if (simulate) startSimulator(route) else startLocation()
+        if (hasLocationPermission()) startService()
+        publish(null)
+    }
+
+    private fun begin(route: RouteResult) {
+        tracker = GuidanceTracker(route)
+        voice.vietnamese = vi
+        voice.reset()
+        _fix.value = null
+    }
+
+    private fun stopNavigation() {
+        simJob?.cancel(); simJob = null
+        sim = null
+        stopLocation()
+        speaker.stop()
+        tracker = null
+        _fix.value = null
+        app.stopService(Intent(app, NavService::class.java))
+        NavNotifications.cancel(app)
+    }
+
+    fun toggleMute() {
+        val muted = !_state.value.muted
+        prefs.voiceMuted = muted
+        speaker.muted = muted
+        if (muted) speaker.stop()
+        _state.value = _state.value.copy(muted = muted)
+    }
+
+    // MARK: Fixes
+
+    private fun onFix(fix: NavFix) {
+        val t = tracker ?: return
+        val s = _state.value
+        val dest = s.destination ?: return
+        _fix.value = fix
+        val events = t.update(LatLon(fix.lat, fix.lon), fix.accuracy)
+        val turns = t.route.turns
+        val now = System.currentTimeMillis()
+        for (e in events) {
+            val (title, body) = t.text(e, dest.name, vi)
+            NavNotifications.update(app, title, body)
+            when (e) {
+                GuidanceTracker.Event.OffRoute -> {
+                    voice.offRoute(now)?.let { speaker.speak(it, vi) }
+                    reroute(fix)
+                }
+                GuidanceTracker.Event.Arrived -> {
+                    if (turns.isNotEmpty()) voice.update(turns.lastIndex, turns.last(), 0.0)?.let { speaker.speak(it, vi) }
+                    finishArrival()
+                }
+                else -> {}
+            }
+        }
+        if (_state.value.arrived) return
+        t.nextTurn?.let { i ->
+            t.metersToNextTurn?.let { d -> voice.update(i, turns[i], d)?.let { speaker.speak(it, vi) } }
+        }
+        publish(t)
+    }
+
+    private fun finishArrival() {
+        simJob?.cancel(); simJob = null
+        stopLocation()
+        _state.value = _state.value.copy(arrived = true, remainingMeters = 0.0, remainingSeconds = 0.0, nextTurn = null, metersToTurn = null)
+    }
+
+    private fun publish(t: GuidanceTracker?) {
+        val tr = t ?: tracker
+        val s = _state.value
+        val route = s.route ?: return
+        if (tr == null) return
+        val remaining = tr.remainingMeters
+        val share = if (tr.totalMeters > 0) remaining / tr.totalMeters else 0.0
+        _state.value = s.copy(
+            remainingMeters = remaining,
+            remainingSeconds = route.duration * share,
+            nextTurn = tr.nextTurn?.let { route.turns.getOrNull(it) },
+            metersToTurn = tr.metersToNextTurn,
+        )
+    }
+
+    /** Off route: ask OSRM for a new route from here, continuing in the direction we are heading. */
+    private fun reroute(fix: NavFix) {
+        val s = _state.value
+        val dest = s.destination ?: return
+        if (!gate.shouldStart(null, 0, s.rerouting, System.currentTimeMillis())) return
+        _state.value = s.copy(rerouting = true)
+        planJob?.cancel()
+        planJob = scope.launch {
+            try {
+                val r = router.route(LatLon(fix.lat, fix.lon), LatLon(dest.lat, dest.lon), s.mode, fix.bearing)
+                _state.value = _state.value.copy(routes = listOf(r), selected = 0)
+                begin(r)
+                sim?.let { old -> sim = RouteSimulatorCore(r).also { it.speedKmh = old.speedKmh } }
+                _fix.value = fix
+            } catch (e: RoutingException) {
+                tracker?.rearmOffRoute()
+            } catch (e: IOException) {
+                tracker?.rearmOffRoute()
+            } finally {
+                _state.value = _state.value.copy(rerouting = false)
+                publish(null)
+            }
+        }
+    }
+
+    /** The watch (or the live stream) says we left the route: calculate a new one from there. */
+    fun requestReroute(fix: NavFix) {
+        if (_state.value.phase == NavPhase.NAVIGATING && !_state.value.arrived) reroute(fix)
+    }
+
+    // MARK: Real GPS
+
+    fun hasLocationPermission() =
+        ContextCompat.checkSelfPermission(app, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    /** Last position known to the phone (to start planning from), or null. */
+    @SuppressLint("MissingPermission")
+    fun lastKnown(): LatLon? {
+        if (!hasLocationPermission()) return null
+        val lm = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val best = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
+            .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }
+            .maxByOrNull { it.time } ?: return null
+        return LatLon(best.latitude, best.longitude)
+    }
+
+    private val listener = object : LocationListenerCompat {
+        override fun onLocationChanged(location: Location) {
+            val moving = location.hasBearing() && location.hasSpeed() && location.speed > 1.0f
+            onFix(
+                NavFix(
+                    location.latitude, location.longitude,
+                    if (moving) location.bearing.toDouble() else null,
+                    if (location.hasAccuracy()) location.accuracy.toDouble() else 10.0,
+                    if (location.hasSpeed()) location.speed.toDouble() else -1.0,
+                ),
+            )
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun startLocation() {
+        if (locationListening || !hasLocationPermission()) return
+        val lm = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        runCatching { lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, listener, Looper.getMainLooper()) }
+            .onSuccess { locationListening = true }
+    }
+
+    private fun stopLocation() {
+        if (!locationListening) return
+        val lm = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        runCatching { lm.removeUpdates(listener) }
+        locationListening = false
+    }
+
+    private fun startService() {
+        runCatching { ContextCompat.startForegroundService(app, Intent(app, NavService::class.java)) }
+    }
+
+    // MARK: Simulator (iOS RouteSimulator)
+
+    private fun startSimulator(route: RouteResult) {
+        val core = RouteSimulatorCore(route).also { it.speedKmh = _state.value.simSpeedKmh }
+        sim = core
+        simJob?.cancel()
+        simJob = scope.launch {
+            while (isActive) {
+                delay(TICK_MS)
+                val c = sim ?: break
+                val f = c.tick(TICK_MS / 1000.0, System.currentTimeMillis()) ?: break
+                onFix(NavFix(f.lat, f.lon, if (c.speedKmh > 0) f.courseDeg else null, f.accuracyM, f.speedMps))
+            }
+        }
+    }
+
+    fun setSimSpeed(kmh: Double) {
+        sim?.speedKmh = kmh
+        _state.value = _state.value.copy(simSpeedKmh = kmh)
+    }
+
+    fun simJumpBeforeTurn() { sim?.jumpBeforeNextTurn() }
+
+    fun simOffRoute() { sim?.triggerOffRoute(System.currentTimeMillis()) }
+
+    companion object {
+        private const val TICK_MS = 500L
+        val SIM_SPEEDS = listOf(0.0, 20.0, 40.0, 60.0, 80.0)
+
+        @Volatile private var instance: NavEngine? = null
+        fun get(context: Context): NavEngine =
+            instance ?: synchronized(this) {
+                instance ?: NavEngine(context.applicationContext as Application).also { instance = it }
+            }
+    }
+}

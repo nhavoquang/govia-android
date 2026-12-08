@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.TwoWheeler
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Work
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,10 +31,11 @@ import androidx.compose.ui.unit.dp
 import com.nhavo.govia.android.L
 import com.nhavo.govia.android.MapViewModel
 import com.nhavo.govia.core.model.Place
+import com.nhavo.govia.core.model.TravelMode
 
-/** The chosen place: name, address, save as favourite / Home / Work. (Route buttons arrive in M3.) */
+/** The chosen place: name, address, route buttons (moto / car), save as favourite / Home / Work. */
 @Composable
-fun PlaceCard(place: Place, vm: MapViewModel, modifier: Modifier = Modifier) {
+fun PlaceCard(place: Place, vm: MapViewModel, onRoute: (TravelMode) -> Unit, modifier: Modifier = Modifier) {
     val saved by vm.saved.collectAsState()
     val isFavorite = saved.isSavedFavorite(place.lat, place.lon)
     Card(modifier) {
@@ -53,6 +57,16 @@ fun PlaceCard(place: Place, vm: MapViewModel, modifier: Modifier = Modifier) {
                 }
                 IconButton(onClick = vm::clearSelection) {
                     Icon(Icons.Filled.Close, contentDescription = L("Đóng", "Close"))
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { onRoute(TravelMode.MOTO) }, Modifier.weight(1f)) {
+                    Icon(Icons.Filled.TwoWheeler, contentDescription = null, Modifier.size(18.dp))
+                    Text(L("  Xe máy", "  Motorbike"))
+                }
+                Button(onClick = { onRoute(TravelMode.CAR) }, Modifier.weight(1f)) {
+                    Icon(Icons.Filled.DirectionsCar, contentDescription = null, Modifier.size(18.dp))
+                    Text(L("  Ô tô", "  Car"))
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

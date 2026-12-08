@@ -14,4 +14,17 @@ class Prefs(context: Context) {
     var recentsJson: String?
         get() = sp.getString("recentPlaces.v1", null)
         set(v) = sp.edit().putString("recentPlaces.v1", v).apply()
+
+    var voiceMuted: Boolean
+        get() = sp.getBoolean("govia.voiceMuted", false)
+        set(v) = sp.edit().putBoolean("govia.voiceMuted", v).apply()
+
+    var travelMode: String
+        get() = sp.getString("govia.travelMode", "moto") ?: "moto"
+        set(v) = sp.edit().putString("govia.travelMode", v).apply()
+
+    /** "vi", "en" or null = follow the phone language. */
+    var language: String?
+        get() = sp.getString("govia.language", null)
+        set(v) = sp.edit().putString("govia.language", v).apply()
 }

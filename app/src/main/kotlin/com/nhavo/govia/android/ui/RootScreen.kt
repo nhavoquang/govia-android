@@ -51,12 +51,7 @@ fun RootScreen(vm: MapViewModel) {
             MapScreen(vm)
             if (tab != AppTab.MAP) {
                 Surface(Modifier.fillMaxSize()) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            if (tab == AppTab.WATCH) L("Đồng hồ: sắp có (M4)", "Watch: coming soon (M4)")
-                            else L("Cài đặt: sắp có (M4)", "Settings: coming soon (M4)"),
-                        )
-                    }
+                    if (tab == AppTab.WATCH) WatchScreen(openMap = { tab = AppTab.MAP }) else SettingsScreen()
                 }
             }
         }

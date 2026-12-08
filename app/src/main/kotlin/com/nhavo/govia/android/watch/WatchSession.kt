@@ -1,0 +1,159 @@
+package com.nhavo.govia.android.watch
+
+import android.app.Application
+import android.content.Context
+import com.nhavo.govia.android.L
+import com.nhavo.govia.android.L10n
+import com.nhavo.govia.android.nav.NavEngine
+import com.nhavo.govia.android.nav.NavFix
+import com.nhavo.govia.android.nav.NavPhase
+import com.nhavo.govia.core.model.MapFeatures
+import com.nhavo.govia.core.model.RouteResult
+import com.nhavo.govia.core.watchproto.Fix
+import com.nhavo.govia.core.watchproto.LiveOptions
+import com.nhavo.govia.core.watchproto.WatchConfig
+import com.nhavo.govia.core.watchproto.WatchLive
+import com.nhavo.govia.core.watchproto.WatchPacker
+import com.nhavo.govia.core.watchproto.WatchRoute
+import com.nhavo.govia.watch.WatchEvent
+import com.nhavo.govia.watch.WatchTransport
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlin.math.max
+
+/**
+ * Connects navigation to the watch: sends the route (settings + slim route + done) when guidance starts or
+ * the route changes after a reroute, then streams `pos` / `vp` from every fix. The packing and the
+ * off-route logic live in `core:watchproto` (golden-tested against iOS); this class only wires them.
+ * Roads, water and street names need the Overpass fetch, which is not ported yet, so the watch map
+ * shows the route and turns only.
+ */
+class WatchSession private constructor(app: Application, private val engine: NavEngine) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val transport: WatchTransport = WatchTransports.create(app)
+    val settings = WatchSettingsStore(app)
+    private val live = WatchLive()
+
+    private var routeCounter = 0
+    private var activeRouteId: String? = null
+    private var activeRoute: RouteResult? = null
+    private var sending = false
+
+    private val _status = MutableStateFlow<String?>(null)
+    /** Last result of a send, for the Watch tab. */
+    val status: StateFlow<String?> = _status.asStateFlow()
+    private val _isSending = MutableStateFlow(false)
+    val isSending: StateFlow<Boolean> = _isSending.asStateFlow()
+
+    init {
+        scope.launch {
+            engine.state.map { Triple(it.phase, it.route?.id, it.arrived) }.distinctUntilChanged().collect { (phase, id, arrived) ->
+                val route = engine.state.value.route
+                if (phase == NavPhase.NAVIGATING && !arrived && route != null && id != activeRouteId) {
+                    sendRoute(route, previous = activeRoute)
+                } else if (phase != NavPhase.NAVIGATING || arrived) {
+                    live.stop(); activeRouteId = null; activeRoute = null
+                }
+            }
+        }
+        scope.launch { engine.fix.collect { it?.let(::onFix) } }
+        scope.launch { transport.incoming.collect(::onEvent) }
+        scope.launch { settings.prefs.collect { live.options = liveOptions(it) } }
+    }
+
+    private fun liveOptions(p: WatchPrefs) = LiveOptions(
+        showSpeedLimit = p.showSpeedLimit, mapMode = p.config.mapMode, roadDetail = p.config.roadDetail.value,
+        showStreetNames = p.showStreetNames, showBlocks = p.config.showBlocks, showAlerts = p.config.showAlerts,
+    )
+
+    /** Navigation state, for the Watch tab. */
+    fun engineState() = engine.state
+
+    /** "Send again" button of the Watch tab. */
+    fun resend() {
+        val route = engine.state.value.route ?: return
+        if (engine.state.value.phase == NavPhase.NAVIGATING) scope.launch { sendRoute(route, previous = null) }
+    }
+
+    private suspend fun sendRoute(route: RouteResult, previous: RouteResult?) {
+        if (sending) return
+        val nav = engine.state.value
+        val prefs = settings.prefs.value
+        val features = MapFeatures()
+        val built = WatchPacker.build(route, features) ?: return
+        val wr: WatchRoute = built.copy(
+            destinationName = nav.destination?.name.orEmpty(), mode = nav.mode.raw, wristOffsetDeg = prefs.config.wristOffsetDeg,
+        )
+        routeCounter += 1
+        val id = routeCounter
+        val cfg = WatchConfig.withPlatform(prefs.config.message(L10n.code))
+        val messages = listOf(cfg) + WatchPacker.slimMessages(wr, id, prefs.config.roadDetail.value) + WatchPacker.doneMessage(id)
+        val bytes = messages.sumOf { it.toByteArray().size }
+        sending = true
+        _isSending.value = true
+        try {
+            val report = transport.send(messages)
+            if (report.sent > 0) settings.markSynced()
+            activeRouteId = route.id
+            activeRoute = route
+            if (report.routeDelivered) {
+                // A reroute away from the old route: tell the watch which case (rejoin old route / new branch).
+                val dev = live.deviationOrigin
+                val classified = if (previous != null && dev != null) {
+                    WatchPacker.classifyReroute(previous.coordinates, route.coordinates, wr.origin, dev)
+                } else null
+                live.features = features
+                live.start(wr, id, classified, System.currentTimeMillis())
+                val kb = max(1, bytes / 1024)
+                _status.value = L(
+                    "Đã chuyển lộ trình sang đồng hồ (${messages.size} gói, $kb KB).",
+                    "Route delivered to the watch (${messages.size} packets, $kb KB).",
+                )
+                delay(600)   // let the watch open its navigation page before the live stream starts
+                engine.fix.value?.let { onFix(it, force = true) }
+            } else {
+                _status.value = L("Chưa gửi được sang đồng hồ.", "Could not send to the watch.")
+            }
+        } finally {
+            sending = false
+            _isSending.value = false
+        }
+    }
+
+    private fun onFix(fix: NavFix, force: Boolean = false) {
+        if (!live.active) return
+        val now = System.currentTimeMillis()
+        val out = live.onFix(
+            Fix(fix.lat, fix.lon, fix.accuracy, fix.bearing ?: -1.0, fix.speed, now / 1000.0),
+            now, canReroute = !engine.state.value.rerouting && engine.state.value.destination != null, force = force,
+        )
+        out.packets.forEach { transport.sendLive(it) }
+        if (out.rerouteNow) engine.requestReroute(fix)
+    }
+
+    private fun onEvent(e: WatchEvent) {
+        when (e) {
+            is WatchEvent.Ack -> _status.value = L("Đồng hồ đã nhận lộ trình.", "The watch received the route.")
+            is WatchEvent.Started -> _status.value = L("Đồng hồ đang dẫn đường.", "The watch is navigating.")
+            is WatchEvent.Reroute -> engine.requestReroute(NavFix(e.lat, e.lon, e.heading, 10.0))
+            is WatchEvent.Arrived -> _status.value = L("Đồng hồ báo đã đến nơi.", "The watch reports arrival.")
+            is WatchEvent.Ended -> _status.value = L("Đồng hồ đã kết thúc dẫn đường.", "The watch ended navigation.")
+        }
+    }
+
+    companion object {
+        @Volatile private var instance: WatchSession? = null
+        fun get(context: Context): WatchSession = instance ?: synchronized(this) {
+            val app = context.applicationContext as Application
+            instance ?: WatchSession(app, NavEngine.get(app)).also { instance = it }
+        }
+    }
+}

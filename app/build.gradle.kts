@@ -39,6 +39,9 @@ android {
 dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:search"))
+    implementation(project(":core:nav"))
+    implementation(project(":core:routing"))
+    implementation(project(":core:watchproto"))
     implementation(project(":watch:api"))
     "fakeImplementation"(project(":watch:fake"))
     // "huaweiImplementation"(project(":watch:huawei")) comes in M5.
