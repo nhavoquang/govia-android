@@ -1,0 +1,53 @@
+package com.nhavo.govia.watch
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
+import kotlin.math.abs
+
+/**
+ * Reads a message from the watch (port of iOS `NavModel.handleWatchMessage`, d02126e):
+ * `{"t":"ack","id":N}`, `{"t":"started","id":N}`, `{"t":"reroute","id":N,"at":[lat,lon],"h":deg}`,
+ * `{"t":"arrived","id":N}`, `{"t":"ended","id":N}`.
+ * Ids are optional, as on iOS. Returns null for broken JSON, an unknown type or a bad reroute point.
+ */
+object WatchEvents {
+    fun parse(text: String): WatchEvent? {
+        val obj = runCatching { Json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: return null
+        val kind = (obj["t"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
+        val id = intOrNull(obj["id"])
+        return when (kind) {
+            "ack" -> WatchEvent.Ack(id)
+            "started" -> WatchEvent.Started(id)
+            "arrived" -> WatchEvent.Arrived(id)
+            "ended" -> WatchEvent.Ended(id)
+            "reroute" -> {
+                val at = obj["at"] as? JsonArray ?: return null
+                if (at.size != 2) return null
+                val lat = numberOrNull(at[0]) ?: return null
+                val lon = numberOrNull(at[1]) ?: return null
+                if (!lat.isFinite() || !lon.isFinite() || abs(lat) > 90 || abs(lon) > 180) return null
+                val heading = numberOrNull(obj["h"])?.takeIf { it.isFinite() }
+                WatchEvent.Reroute(id, lat, lon, heading)
+            }
+            else -> null
+        }
+    }
+
+    /** A JSON number (not a string or boolean). */
+    private fun numberOrNull(e: JsonElement?): Double? {
+        val p = e as? JsonPrimitive ?: return null
+        if (p.isString || p.content == "true" || p.content == "false" || p.content == "null") return null
+        return p.doubleOrNull
+    }
+
+    /** A whole JSON number that fits an Int (Swift `as? Int` on a JSON number). */
+    private fun intOrNull(e: JsonElement?): Int? {
+        val d = numberOrNull(e) ?: return null
+        if (!d.isFinite() || d != Math.floor(d) || d < Int.MIN_VALUE || d > Int.MAX_VALUE) return null
+        return d.toInt()
+    }
+}

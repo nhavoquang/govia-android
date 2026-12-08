@@ -40,7 +40,7 @@ Build flavor: `fake` (mặc định, emulator) và `huawei` (cần key). Màn C�
 ## 3. Màn hình / tính năng port từ iOS
 Làm ngay (không cần key):
 1. Tab bar nổi: Bản đồ / Đồng hồ / Cài đặt (ContentView).
-2. Bản đồ: sáng/tối, nút định vị (follow -> heading -> bắc), nhãn Hoàng Sa / Trường Sa (VietnamSeaLabels).
+2. Bản đồ: style OpenFreeMap "liberty" như iOS (iOS không có bản đồ tối trên điện thoại; sáng/tối là `cfg.th` của đồng hồ), nút định vị (follow -> heading -> bắc), nhãn Hoàng Sa / Trường Sa (VietnamSeaLabels).
 3. Tìm kiếm + gợi ý (Photon, Nominatim; không có Apple search), Nhà / Công ty / Yêu thích.
 4. Mở link Google Maps: Share sang GoVia (intent-filter SEND text) = GoViaShare + SharedLink.
 5. Chọn tuyến: OSRM alternatives (tuyến Apple Maps của iOS bỏ, Android không có).
@@ -55,13 +55,17 @@ Làm ngay (không cần key):
 Cần key (sau khi Huawei duyệt): HuaweiWatchTransport, ký APK release bằng `govia-android-release.jks`, App ID 120170551.
 
 ## 4. Milestone
-- **M0 Scaffold (0,5 ngày)**: repo `govia-android` (riêng tư, chờ NhaVo đồng ý tạo), Gradle + 2 flavor, GitHub Actions build APK + test (Linux, rẻ).
+- **M0 Scaffold (0,5 ngày)**: repo `govia-android` (riêng tư, chờ NhaVo đồng ý tạo), Gradle + 2 flavor, GitHub Actions build APK + test (Linux, rẻ). Flavor `fake` (mặc định) / `huawei` (trống tới M5) thêm 08/12.
 - **M1 Giao thức (2 ngày)**: port WatchPacker + test golden: so từng byte với tin nhắn iOS (test vector từ WatchProtocolTests + log `WATCHMSG`). Đây là phần quan trọng nhất: đồng hồ crash nếu JSON sai.
+  - Đã làm (08/12): module `core/watchproto` (WatchPacker, WatchConfig `cfg`, pos/vp/reroute). Test golden so với output của chính `WatchPacker.swift` iOS (d02126e) chạy bằng Swift trên Windows: `tools/ios-golden`. Test xanh trên laptop (Kotlin 2.2.10). Bổ sung: `WatchConfig.withPlatform` (`cfg.pf`/`pv`, xem M6) và `WatchEvents.parse` trong `watch/api` (ack/started/reroute/arrived/ended, id có thể thiếu như iOS).
 - **M2 Bản đồ + tìm kiếm (2 ngày)**: màn Bản đồ, tìm kiếm, yêu thích, share link.
+  - Đã làm (08/12, cloud): `core/search` + UI `app`. Phần `app` chỉ CI kiểm được.
 - **M3 Định tuyến + dẫn đường (3 ngày)**: OSRM, chọn tuyến, HUD, giọng nói, reroute, Foreground Service, giả lập tuyến.
 - **M4 Đồng hồ (fake) + Cài đặt (2 ngày)**: tab Đồng hồ, cài đặt, xem trước, luồng gửi tuyến + pos/vp qua FakeWatchTransport.
 - **M5 Wear Engine (sau khi duyệt, 2 ngày)**: HuaweiWatchTransport (P2P tới `com.nhavo.govia`, nhận ack/reroute), cấp quyền qua Huawei Health, ký release.
 - **M6 Đồng hồ nhận Android**: sửa `phone_config.js` + `config.json` của đồng hồ để chấp nhận thêm `com.nhavo.govia.android` + SHA-256; gộp vào lần nộp AppGallery tới. Thêm mục Android vào trang privacy.
+  - Bắt buộc: đồng hồ hiện cố định peer iOS (`phone_config.js`), tin nhận về không cho biết app nào gửi, nên điện thoại phải tự khai báo (ví dụ `cfg.pf`) để đồng hồ trả ack/reroute đúng app.
+  - Có nên tách 2 mode iOS/Android (ví dụ Android gửi tuyến bằng FILE, iOS không gửi file được) thì quyết sau khi test thật với máy Android (NhaVo, 08/12). Trước đó đo khoảng cách giữa các gói `pos` trên iOS làm mốc.
 - **M7 Phát hành**: AppGallery (máy Huawei có sẵn Health) trước, Google Play sau.
 
 ## 5. Rủi ro

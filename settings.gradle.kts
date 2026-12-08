@@ -14,4 +14,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "govia-android"
-include(":app", ":core:model", ":core:search", ":watch:api", ":watch:fake")
+include(":app", ":core:model", ":core:search", ":core:watchproto", ":watch:api", ":watch:fake")

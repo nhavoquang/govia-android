@@ -12,13 +12,17 @@ sealed interface LinkState {
     data class Error(val code: Int, val message: String = "") : LinkState
 }
 
-/** Events from the watch (see govia-ios docs/watch-protocol.md). Ids are route ids. */
+/**
+ * Events from the watch (see govia-ios docs/watch-protocol.md), read by [WatchEvents.parse].
+ * Ids are route ids; null when the watch left them out (iOS accepts that too).
+ */
 sealed interface WatchEvent {
-    data class Ack(val id: Int) : WatchEvent
-    data class Started(val id: Int) : WatchEvent
-    data class Reroute(val id: Int, val lat: Double, val lon: Double, val heading: Double?, val speed: Double?) : WatchEvent
-    data class Arrived(val id: Int) : WatchEvent
-    data class Ended(val id: Int) : WatchEvent
+    data class Ack(val id: Int?) : WatchEvent
+    data class Started(val id: Int?) : WatchEvent
+    /** Off route at [lat], [lon]; [heading] in degrees when the watch sends `h`. */
+    data class Reroute(val id: Int?, val lat: Double, val lon: Double, val heading: Double?) : WatchEvent
+    data class Arrived(val id: Int?) : WatchEvent
+    data class Ended(val id: Int?) : WatchEvent
 }
 
 data class SendReport(val sent: Int, val total: Int, val routeDelivered: Boolean, val extrasFailed: Int)
