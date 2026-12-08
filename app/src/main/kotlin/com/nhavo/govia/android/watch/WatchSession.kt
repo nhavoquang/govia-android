@@ -102,6 +102,12 @@ class WatchSession private constructor(app: Application, private val engine: Nav
         if (wr.speeds.isEmpty() && features.roads.isNotEmpty()) {
             wr = wr.copy(speeds = WatchPacker.inferredSpeedLimits(wr.route, features.roads, wr.origin))
         }
+        engine.hudWatchRoute = wr
+        engine.hudPlaces = features.places.filter { it.kind in setOf("m", "s", "h", "p", "a") }
+        scope.launch {   // traffic lights and cameras arrive later, like iOS: they only feed the HUD alerts
+            val signals = runCatching { roadsService.trafficSignals(route.coordinates) }.getOrDefault(emptyList())
+            if (signals.isNotEmpty() && engine.state.value.route?.id == route.id) engine.hudSignals = signals
+        }
         routeCounter += 1
         val id = routeCounter
         val cfg = WatchConfig.withPlatform(prefs.config.message(L10n.code))

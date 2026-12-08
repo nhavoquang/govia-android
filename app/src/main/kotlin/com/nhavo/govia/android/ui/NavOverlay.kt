@@ -171,6 +171,14 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
                                 TextButton(onClick = engine::simOffRoute) { Text(L("Lệch tuyến", "Go off route")) }
                             }
                         }
+                        s.alert?.let { a ->
+                            Text(
+                                "${a.title} · ${NavText.distance(a.distanceMeters.toDouble())}",
+                                Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                                color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(
@@ -180,6 +188,13 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
                                 Text(
                                     NavText.distance(s.remainingMeters),
                                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Column(Modifier.padding(end = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("${s.speedKmh}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                Text(
+                                    if (s.speedLimit > 0) "km/h · ${L("tối đa", "max")} ${s.speedLimit}" else "km/h",
+                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             IconButton(onClick = engine::toggleMute) {

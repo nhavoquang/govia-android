@@ -20,7 +20,12 @@ import com.nhavo.govia.core.model.RouteResult
 import com.nhavo.govia.core.model.RouteTurn
 import com.nhavo.govia.core.model.TravelMode
 import com.nhavo.govia.core.nav.GuidanceTracker
+import com.nhavo.govia.core.nav.PhoneHud
 import com.nhavo.govia.core.nav.RerouteGate
+import com.nhavo.govia.core.nav.UpcomingRoadAlert
+import com.nhavo.govia.core.model.MapPlace
+import com.nhavo.govia.core.model.MapSignal
+import com.nhavo.govia.core.watchproto.WatchRoute
 import com.nhavo.govia.core.nav.RouteSimulator
 import com.nhavo.govia.core.nav.VoicePrompts
 import com.nhavo.govia.core.watchproto.Fix
@@ -60,6 +65,10 @@ data class NavState(
     val metersToTurn: Double? = null,
     val simulating: Boolean = false,
     val simSpeedKmh: Double = 40.0,
+    /** Phone HUD numbers (iOS `NavModel.updatePhoneHud`). */
+    val speedKmh: Int = 0,
+    val speedLimit: Int = 0,
+    val alert: UpcomingRoadAlert? = null,
 ) {
     val route: RouteResult? get() = routes.getOrNull(selected)
 }
@@ -76,6 +85,12 @@ class NavEngine private constructor(private val app: Application) {
     private val speaker = Speaker(app)
     private val voice = VoicePrompts()
     private val gate = RerouteGate()
+    private val hud = PhoneHud()
+
+    /** Map extras for the HUD alerts; set by the watch session once the roads are loaded. */
+    @Volatile var hudWatchRoute: WatchRoute? = null
+    @Volatile var hudPlaces: List<MapPlace> = emptyList()
+    @Volatile var hudSignals: List<MapSignal> = emptyList()
 
     private var tracker: GuidanceTracker? = null
     private var sim: RouteSimulator? = null
@@ -163,6 +178,8 @@ class NavEngine private constructor(private val app: Application) {
     }
 
     private fun stopNavigation() {
+        hud.clear()
+        hudWatchRoute = null; hudPlaces = emptyList(); hudSignals = emptyList()
         simJob?.cancel(); simJob = null
         sim = null
         stopLocation()
@@ -189,6 +206,10 @@ class NavEngine private constructor(private val app: Application) {
         val dest = s.destination ?: return
         _fix.value = fix
         val events = t.update(LatLon(fix.lat, fix.lon), fix.accuracy)
+        hud.update(
+            Fix(fix.lat, fix.lon, fix.accuracy, fix.bearing ?: -1.0, fix.speed, System.currentTimeMillis() / 1000.0),
+            t.route, hudWatchRoute, hudSignals, hudPlaces, vi,
+        )
         val turns = t.route.turns
         val now = System.currentTimeMillis()
         for (e in events) {
@@ -231,6 +252,9 @@ class NavEngine private constructor(private val app: Application) {
             remainingSeconds = route.duration * share,
             nextTurn = tr.nextTurn?.let { route.turns.getOrNull(it) },
             metersToTurn = tr.metersToNextTurn,
+            speedKmh = hud.currentSpeedKmh,
+            speedLimit = hud.currentSpeedLimit,
+            alert = hud.upcomingAlert,
         )
     }
 
