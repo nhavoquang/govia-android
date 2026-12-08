@@ -46,6 +46,21 @@ data class RouteTurn(
     val location: LatLon,
 )
 
+/**
+ * Travel modes (port of iOS `TravelMode`). Both use the car profile of the free FOSSGIS OSRM server,
+ * which has no motorbike profile; the watch uses the mode ([raw]) for its icon and ETA.
+ */
+enum class TravelMode(val raw: String) {
+    MOTO("moto"),
+    CAR("car");
+
+    /** OSRM profile on routing.openstreetmap.de. */
+    val osrmProfile: String get() = "car"
+}
+
+/** Where a route's path came from (port of iOS `RouteSource`; Android has no Apple Maps routes). */
+enum class RouteSource { OSM, VALHALLA }
+
 /** A computed route (port of iOS `RouteResult`). */
 data class RouteResult(
     val coordinates: List<LatLon>,
@@ -54,4 +69,7 @@ data class RouteResult(
     /** Seconds. */
     val duration: Double,
     val turns: List<RouteTurn>,
+    val source: RouteSource = RouteSource.OSM,
+    /** Keeps the rider's choice when more routes are added to the list. */
+    val id: String = java.util.UUID.randomUUID().toString(),
 )

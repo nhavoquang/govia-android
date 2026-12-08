@@ -17,7 +17,8 @@ Mục tiêu: app điện thoại Android làm đúng việc của app iPhone (t�
 govia-android/
   app/            UI Compose, điều hướng màn hình, Foreground Service
   core/model/     Place, Route, Turn, WatchSettings (thuần Kotlin)
-  core/routing/   OSRM, Photon/Nominatim, Overpass + vector tile -> roads/water, link Google Maps
+  core/search/    Photon/Nominatim, link Google Maps, Nhà/Công ty/Yêu thích, gần đây (M2)
+  core/routing/   OSRM (tuyến, tuyến thay thế, via, ETA Việt Nam); sau: Overpass + vector tile -> roads/water
   core/nav/       NavModel port: chọn tuyến, theo dõi vị trí, lệch tuyến/reroute, guidance
   core/watchproto/ WatchPacker port: start/turns/route/end/roads/pos/vp/cfg, mã hoá z (varint 64 ký tự)
   watch/api/      interface WatchTransport
@@ -60,7 +61,10 @@ Cần key (sau khi Huawei duyệt): HuaweiWatchTransport, ký APK release bằng
   - Đã làm (08/12): module `core/watchproto` (WatchPacker, WatchConfig `cfg`, pos/vp/reroute). Test golden so với output của chính `WatchPacker.swift` iOS (d02126e) chạy bằng Swift trên Windows: `tools/ios-golden`. Test xanh trên laptop (Kotlin 2.2.10). Bổ sung: `WatchConfig.withPlatform` (`cfg.pf`/`pv`, xem M6) và `WatchEvents.parse` trong `watch/api` (ack/started/reroute/arrived/ended, id có thể thiếu như iOS).
 - **M2 Bản đồ + tìm kiếm (2 ngày)**: màn Bản đồ, tìm kiếm, yêu thích, share link.
   - Đã làm (08/12, cloud): `core/search` + UI `app`. Phần `app` chỉ CI kiểm được.
-- **M3 Định tuyến + dẫn đường (3 ngày)**: OSRM, chọn tuyến, HUD, giọng nói, reroute, Foreground Service, giả lập tuyến.
+- **M3 Định tuyến + dẫn đường (3 ngày)**: OSRM, chọn tuyến, HUD, giọng nói, reroute, Foreground Service, giả lập tuyến. Chia nhỏ:
+  - M3a `core/routing` (08/12, laptop): port `RoutingService.swift` (OSRM, heading rồi bỏ heading, alternatives + lọc đường vòng, via, hướng vòng xuyến, ETA Việt Nam). Test golden so từng bit với output Swift iOS trên 7 câu trả lời OSRM thật (HCM, HN, ĐN): `tools/ios-golden/routing`.
+  - M3b `core/nav`: theo dõi vị trí trên tuyến, lệch tuyến/reroute (RerouteGate), PhoneGuidance (300 m / 60 m / đến nơi), RouteSimulator.
+  - M3c `app`: màn chọn tuyến, vẽ tuyến, HUD, giọng nói TTS, Foreground Service + thông báo.
 - **M4 Đồng hồ (fake) + Cài đặt (2 ngày)**: tab Đồng hồ, cài đặt, xem trước, luồng gửi tuyến + pos/vp qua FakeWatchTransport.
 - **M5 Wear Engine (sau khi duyệt, 2 ngày)**: HuaweiWatchTransport (P2P tới `com.nhavo.govia`, nhận ack/reroute), cấp quyền qua Huawei Health, ký release.
 - **M6 Đồng hồ nhận Android**: sửa `phone_config.js` + `config.json` của đồng hồ để chấp nhận thêm `com.nhavo.govia.android` + SHA-256; gộp vào lần nộp AppGallery tới. Thêm mục Android vào trang privacy.
