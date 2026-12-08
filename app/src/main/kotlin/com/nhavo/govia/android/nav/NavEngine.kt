@@ -57,6 +57,10 @@ data class NavState(
     val selected: Int = 0,
     val error: String? = null,
     val rerouting: Boolean = false,
+    /** The current [routes] came from a reroute mid-trip (not from planning). */
+    val rerouted: Boolean = false,
+    /** Counts reroutes that found no route, so the watch stream can step back from "searching". */
+    val rerouteFailures: Int = 0,
     val arrived: Boolean = false,
     val muted: Boolean = false,
     val remainingMeters: Double = 0.0,
@@ -121,7 +125,7 @@ class NavEngine private constructor(private val app: Application) {
         prefs.travelMode = mode.raw
         _state.value = _state.value.copy(
             phase = NavPhase.ROUTING, destination = place, mode = mode, routes = emptyList(), selected = 0,
-            error = null, arrived = false, simulating = false,
+            error = null, arrived = false, simulating = false, rerouted = false,
         )
         planJob?.cancel()
         planJob = scope.launch {
@@ -153,7 +157,7 @@ class NavEngine private constructor(private val app: Application) {
         planJob?.cancel()
         stopNavigation()
         _state.value = _state.value.copy(
-            phase = NavPhase.IDLE, routes = emptyList(), selected = 0, destination = null, error = null,
+            phase = NavPhase.IDLE, routes = emptyList(), selected = 0, destination = null, error = null, rerouted = false,
             arrived = false, rerouting = false, simulating = false, nextTurn = null, metersToTurn = null,
         )
     }
@@ -218,7 +222,8 @@ class NavEngine private constructor(private val app: Application) {
             when (e) {
                 GuidanceTracker.Event.OffRoute -> {
                     voice.offRoute(now, vi)?.let { speaker.speak(it, vi) }
-                    reroute(fix)
+                    // iOS guidance.onReroute keeps the heading only when moving (> 1 m/s).
+                    reroute(if (fix.speed > 1) fix else fix.copy(bearing = null))
                 }
                 GuidanceTracker.Event.Arrived -> {
                     if (turns.isNotEmpty()) voice.update(turns.lastIndex, turns.last(), 0.0, vi)?.let { speaker.speak(it, vi) }
@@ -259,34 +264,39 @@ class NavEngine private constructor(private val app: Application) {
     }
 
     /** Off route: ask OSRM for a new route from here, continuing in the direction we are heading. */
-    private fun reroute(fix: NavFix) {
+    private fun reroute(fix: NavFix): Boolean {
         val s = _state.value
-        val dest = s.destination ?: return
-        if (!gate.shouldStart(null, 0, s.rerouting, System.currentTimeMillis())) return
+        val dest = s.destination ?: return false
+        if (!gate.shouldStart(null, 0, s.rerouting, System.currentTimeMillis())) return false
         _state.value = s.copy(rerouting = true)
         planJob?.cancel()
         planJob = scope.launch {
             try {
                 val r = router.route(LatLon(fix.lat, fix.lon), LatLon(dest.lat, dest.lon), s.mode, fix.bearing)
-                _state.value = _state.value.copy(routes = listOf(r), selected = 0)
+                _state.value = _state.value.copy(routes = listOf(r), selected = 0, rerouted = true)
                 begin(r)
                 sim?.let { old -> sim = RouteSimulator().also { it.configure(r); it.speedKmh = old.speedKmh } }
                 _fix.value = fix
             } catch (e: RoutingException) {
                 tracker?.rearmOffRoute()
+                _state.value = _state.value.copy(rerouteFailures = _state.value.rerouteFailures + 1)
             } catch (e: IOException) {
                 tracker?.rearmOffRoute()
+                _state.value = _state.value.copy(rerouteFailures = _state.value.rerouteFailures + 1)
             } finally {
                 _state.value = _state.value.copy(rerouting = false)
                 publish(null)
             }
         }
+        return true
     }
 
-    /** The watch (or the live stream) says we left the route: calculate a new one from there. */
-    fun requestReroute(fix: NavFix) {
-        if (_state.value.phase == NavPhase.NAVIGATING && !_state.value.arrived) reroute(fix)
-    }
+    /**
+     * The watch (or the live stream) says we left the route: calculate a new one from there.
+     * Returns false when no reroute starts (not navigating, or one started moments ago).
+     */
+    fun requestReroute(fix: NavFix): Boolean =
+        _state.value.phase == NavPhase.NAVIGATING && !_state.value.arrived && reroute(fix)
 
     // MARK: Real GPS
 
@@ -353,8 +363,10 @@ class NavEngine private constructor(private val app: Application) {
         }
     }
 
+    /** iOS sends the simulator's course even at 0 km/h. */
+    @Suppress("UNUSED_PARAMETER")
     private fun fromSim(f: Fix, speedKmh: Double) =
-        NavFix(f.lat, f.lon, if (speedKmh > 0 && f.course >= 0) f.course else null, f.horizontalAccuracy, f.speed)
+        NavFix(f.lat, f.lon, if (f.course >= 0) f.course else null, f.horizontalAccuracy, f.speed)
 
     fun setSimSpeed(kmh: Double) {
         sim?.speedKmh = kmh
@@ -363,7 +375,8 @@ class NavEngine private constructor(private val app: Application) {
 
     fun simJumpBeforeTurn() { sim?.jumpBeforeNextTurn(System.currentTimeMillis())?.let { onFix(fromSim(it, sim?.speedKmh ?: 0.0)) } }
 
-    fun simOffRoute() { sim?.triggerOffRoute(System.currentTimeMillis()) }
+    /** Like iOS, the shifted fix is used at once, not at the next tick. */
+    fun simOffRoute() { sim?.triggerOffRoute(System.currentTimeMillis())?.let { onFix(fromSim(it, sim?.speedKmh ?: 0.0)) } }
 
     companion object {
         private const val TICK_MS = 500L

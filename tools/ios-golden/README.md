@@ -61,3 +61,45 @@ cmd /c "`"$w\navgen.exe`" `"$o`" hcm-danchu-roundabout hcm-benthanh-landmark81-a
 
 Progress values (`p=`, `m=`, `r=`) pass through `cos`; math libraries differ in the last bit now and then, so
 `NavGoldenTest` allows a few ulps there. Events, turns, texts and voice lines must match exactly.
+
+## Live stream (`core/watchproto` `WatchLive`)
+
+`core/watchproto/src/test/resources/golden/ios-live-d02126e.txt` is the output of the **unmodified iOS live
+stream** of `NavModel.swift` (`streamWatchLocation`, `resetOffRouteState`, `angleDiffDeg`, the Case A / Case B
+classification at the end of `prepare`, the revert of a failed reroute) driven by the steps in
+`core/watchproto/src/test/resources/live/script.txt`. `WatchLiveGoldenTest` runs the same script through the
+Kotlin port and compares every packet sent to the watch, every reroute started and the off-route state.
+`live/extract.ps1` pastes those NavModel blocks into `live/LiveShim.swift` (a stand-in NavModel with a fake
+clock, a queued `Task` and a recording watch link). `CLLocation.distance(from:)` is a haversine in the shim
+and in Kotlin (Apple does not publish its formula).
+
+```powershell
+$w = "$env:TEMP\govia-live-golden"; New-Item -ItemType Directory -Force $w | Out-Null
+$u = New-Object Text.UTF8Encoding($false)
+[IO.File]::WriteAllLines("$w\WatchPacker.swift", ([IO.File]::ReadAllLines('D:\PROJECTS\govia-ios\GoVia\WatchPacker.swift', $u) | Where-Object { $_ -ne 'import CoreLocation' }), $u)
+powershell -ExecutionPolicy Bypass -File D:\PROJECTS\govia-android\tools\ios-golden\live\extract.ps1 -Out $w
+Copy-Item D:\PROJECTS\govia-android\tools\ios-golden\Shims.swift, D:\PROJECTS\govia-android\tools\ios-golden\Cfg.swift, D:\PROJECTS\govia-android\tools\ios-golden\live\main.swift $w
+cd $w; swiftc -O Shims.swift Cfg.swift WatchPacker.swift LiveModel.swift main.swift -o livegen.exe
+cmd /c "$w\livegen.exe D:\PROJECTS\govia-android\core\watchproto\src\test\resources\live\script.txt > $w\golden.txt"   # then CRLF -> LF
+```
+
+## Simulator (`core/nav` `RouteSimulator`)
+
+`core/nav/src/test/resources/golden/ios-sim-d02126e.txt` is every fake fix the **unmodified iOS `RouteSimulator`
+class** emits along the three OSRM routes (play, jump before the next turn, speed changes, off route for 5 s and
+2 s, reset, speed 0, run past the end). `sim/extract.ps1` copies the class (not the SwiftUI panel); `sim/SimShim.swift`
+stands in for CoreLocation, `@Published`, the clock and `Task` (each `Task.sleep` is one 0.5 s tick).
+`SimGoldenTest` allows a few ulps in the numbers (`cos`/`sin`/`atan2` differ in the last bit between libraries).
+
+```powershell
+$w = "$env:TEMP\govia-sim-golden"; New-Item -ItemType Directory -Force $w | Out-Null
+# RoutingService.swift prepared as in the routing section above, then:
+powershell -ExecutionPolicy Bypass -File D:\PROJECTS\govia-android	ools\ios-golden\sim\extract.ps1 -Out $w
+Copy-Item D:\PROJECTS\govia-android	ools\ios-golden
+outing\RoutingShims.swift, D:\PROJECTS\govia-android	ools\ios-golden\sim\SimShim.swift, D:\PROJECTS\govia-android	ools\ios-golden\sim\main.swift $w
+cd $w; swiftc -O RoutingShims.swift RoutingService.swift SimShim.swift RouteSimulator.swift main.swift -o simgen.exe
+$o = "D:\PROJECTS\govia-android\core
+outing\src	est
+esources\osrm"
+cmd /c "`"$w\simgen.exe`" `"$o`" hcm-danchu-roundabout hcm-benthanh-landmark81-alt hanoi-via2 > `"$w\golden.txt`""
+```

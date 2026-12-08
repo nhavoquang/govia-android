@@ -1,5 +1,6 @@
 package com.nhavo.govia.core.watchproto
 
+import com.nhavo.govia.core.model.Geo
 import com.nhavo.govia.core.model.LatLon
 import com.nhavo.govia.core.model.MapFeatures
 import kotlin.math.abs
@@ -21,32 +22,39 @@ data class LiveOptions(
 )
 
 /**
- * Live phone -> watch stream while a route is active: `pos` packets (0.6 s riding / 1.1 s slow), `vp` map
- * windows every ~160 m, and the off-route / reroute state machine incl. Case A (rejoin old route) and
- * Case B (branch away). Port of `NavModel.streamWatchLocation` and the reroute handling of govia-ios d02126e.
+ * Live phone -> watch stream while a route is active: `pos` packets (0.58 s riding / 1.12 s slow), `vp` map
+ * windows every ~150 m, and the off-route / reroute state machine incl. Case A (rejoin old route) and
+ * Case B (branch away). Port of the live part of govia-ios d02126e `NavModel`: `streamWatchLocation`,
+ * `resetOffRouteState`, the reroute classification at the end of `prepare`, and what the watch reroute
+ * message and a failed reroute change. `WatchLiveGoldenTest` checks it against that code line by line.
  * Pure logic with no clock or I/O: pass the time in, send the returned packets.
+ *
+ * Call order, as in iOS: [routePrepared] for every new route (a new trip or a reroute), [start] once the
+ * watch took it, [onFix] for every GPS fix (and every 0.55 s with the last fix while a route is active),
+ * [rerouteFailed] when a reroute found no route, [watchRerouteRequested] when the watch asks for one,
+ * [stop] when the trip ends.
  */
 class WatchLive(var options: LiveOptions = LiveOptions()) {
-    /** What to send now, and whether the caller must start a reroute from this fix. */
-    data class Output(val packets: List<String>, val rerouteNow: Boolean)
+    /** What to send now; with [reroute], start a reroute from this fix, keeping [rerouteHeading] (degrees) if set. */
+    data class Output(val packets: List<String>, val reroute: Boolean = false, val rerouteHeading: Double? = null)
 
-    /** Where the rider was when leaving the route (start of the deviation); for [WatchPacker.classifyReroute]. */
-    var deviationOrigin: LatLon? = null
+    /** Map detail for `vp` windows: the last non-empty roads given to [routePrepared] (iOS `lastFeatures`). */
+    var features: MapFeatures = MapFeatures()
         private set
 
-    /** Map detail of the active route for `vp` windows; set when the roads arrive. */
-    var features: MapFeatures = MapFeatures()
-
     private var route: WatchRoute? = null
-    private var cum: DoubleArray = DoubleArray(0)
-    private var routeId = 0
-    private var seq = 0
+    private var routeId: Int? = null
+    /** Points of the phone's current route (iOS `route?.coordinates`): the "old route" of the next reroute. */
+    private var phoneRoute: List<LatLon> = emptyList()
+
     private var lastPosAtMs = Long.MIN_VALUE / 2
-    private var lastVpCenter: Fix? = null
+    private var lastViewportCenter: LatLon? = null
+    private var seq = 0
     private var lockedHeading: Int? = null
     private var offConsecutive = 0
     private var offState = 0
     private var offSinceMs: Long? = null
+    private var deviationOrigin: LatLon? = null
     private var anchor: XY? = null
     private var greyZ: String? = null
     private var sentGreyZ: String? = null
@@ -54,83 +62,150 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
     private var caseBStartedAtMs: Long? = null
     private var onNewRouteConsecutive = 0
     private var lastAutoRerouteAtMs = Long.MIN_VALUE / 2
+    private var previousRouteCoords: List<LatLon> = emptyList()
+    private var pendingRerouteClassification = false
     private var lastSentTurnStreet = ""
 
+    /** True while the watch has a route to stream to. */
     val active: Boolean get() = route != null
 
     /** 0 on the route, 1 off the route (watch shows the anchor), 2 reroute requested. */
     val offRouteState: Int get() = offState
 
-    /** Begins streaming for a route that was just sent. With [classified] the new route replaces one rerouted after leaving it. */
-    fun start(route: WatchRoute, routeId: Int, classified: WatchPacker.RerouteCase? = null, nowMs: Long = 0L) {
-        this.route = route
-        this.routeId = routeId
-        cum = DoubleArray(route.route.size).also { c ->
-            for (i in 1 until route.route.size) {
-                c[i] = c[i - 1] + hypot((route.route[i].x - route.route[i - 1].x).toDouble(), (route.route[i].y - route.route[i - 1].y).toDouble())
+    /**
+     * A new route is shown and packed ([coordinates] = the phone route, [packed] = its watch form).
+     * [features] = the map detail fetched for it (empty when there is none). [isReroute]: it replaces the
+     * route mid-trip; if this stream (or the watch) asked for it, it is classified as Case A or Case B.
+     */
+    fun routePrepared(coordinates: List<LatLon>, packed: WatchRoute, features: MapFeatures, isReroute: Boolean, nowMs: Long) {
+        phoneRoute = coordinates
+        if (features.roads.isNotEmpty()) this.features = features
+        if (isReroute && pendingRerouteClassification) {
+            pendingRerouteClassification = false
+            val dev = deviationOrigin ?: coordinates.firstOrNull() ?: packed.origin
+            val classified = WatchPacker.classifyReroute(previousRouteCoords, coordinates, packed.origin, dev)
+            rerouteCase = classified
+            offConsecutive = 0
+            offSinceMs = null
+            onNewRouteConsecutive = 0
+            sentGreyZ = null
+            when (classified) {
+                is WatchPacker.RerouteCase.RejoinOldRoute -> {
+                    offState = 1
+                    anchor = classified.anchor
+                    greyZ = WatchPacker.encodeDeltaPath(classified.grey)
+                    caseBStartedAtMs = null
+                }
+                is WatchPacker.RerouteCase.BranchNewDirection -> {
+                    offState = 1
+                    anchor = classified.anchor
+                    greyZ = null
+                    caseBStartedAtMs = nowMs
+                }
             }
+        } else if (!isReroute) {
+            resetOffRouteState()
         }
-        lastVpCenter = null
-        sentGreyZ = null
-        lastSentTurnStreet = ""
-        offConsecutive = 0
-        offSinceMs = null
-        onNewRouteConsecutive = 0
-        rerouteCase = classified
-        when (classified) {
-            is WatchPacker.RerouteCase.RejoinOldRoute -> {
-                offState = 1; anchor = classified.anchor; greyZ = WatchPacker.encodeDeltaPath(classified.grey); caseBStartedAtMs = null
-            }
-            is WatchPacker.RerouteCase.BranchNewDirection -> {
-                offState = 1; anchor = classified.anchor; greyZ = null; caseBStartedAtMs = nowMs
-            }
-            null -> { offState = 0; anchor = null; greyZ = ""; caseBStartedAtMs = null; deviationOrigin = null }
-        }
-        lastPosAtMs = Long.MIN_VALUE / 2
     }
 
-    fun stop() { route = null }
+    /** The watch took [route] as route [routeId]: stream to it. */
+    fun start(route: WatchRoute, routeId: Int) {
+        this.route = route
+        this.routeId = routeId
+        lastViewportCenter = null
+    }
+
+    /** Sends a fresh `vp` with the next fix (the watch opened its navigation page). */
+    fun resetViewport() { lastViewportCenter = null }
+
+    /** The watch reports it left the route at [at]; call only when that reroute really starts. */
+    fun watchRerouteRequested(at: LatLon) {
+        previousRouteCoords = phoneRoute
+        deviationOrigin = at
+        pendingRerouteClassification = true
+    }
+
+    /** A reroute found no route: the watch keeps guiding back to the old one and will ask again. */
+    fun rerouteFailed() {
+        if (offState == 2) offState = 1
+        pendingRerouteClassification = false
+    }
+
+    /** The trip ended (arrived, stopped on the watch). */
+    fun stop() {
+        route = null
+        routeId = null
+        lastViewportCenter = null
+        resetOffRouteState()
+    }
+
+    private fun resetOffRouteState() {
+        offConsecutive = 0
+        offState = 0
+        offSinceMs = null
+        deviationOrigin = null
+        anchor = null
+        greyZ = null
+        sentGreyZ = null
+        rerouteCase = null
+        caseBStartedAtMs = null
+        onNewRouteConsecutive = 0
+        pendingRerouteClassification = false
+        lastSentTurnStreet = ""
+    }
 
     /**
-     * One GPS fix. [canReroute] = a destination exists and no route calculation is running.
+     * One GPS fix at [nowMs]. [canReroute] = a destination exists and no route calculation is running.
      * [force] sends even if the minimum interval has not passed.
      */
     fun onFix(fix: Fix, nowMs: Long, canReroute: Boolean, force: Boolean = false): Output {
-        val none = Output(emptyList(), false)
-        val wRoute = route ?: return none
+        val none = Output(emptyList())
         if (fix.horizontalAccuracy < 0 || fix.horizontalAccuracy > 100) return none
+        val routeId = routeId ?: return none
+        val here = LatLon(fix.lat, fix.lon)
+
         val speedKmh = if (fix.speed > 0) fix.speed * 3.6 else 0.0
         val minIntervalMs = if (speedKmh >= 10) 580L else 1120L
         if (!force && nowMs - lastPosAtMs < minIntervalMs) return none
 
+        // Lock heading below 7 km/h so the watch map does not spin at traffic lights.
         if (speedKmh >= 7 && fix.course >= 0) lockedHeading = fix.course.roundInt() % 360
 
-        var triggerReroute = false
+        var triggerRerouteNow = false
         var sl = 0
         var nsl = 0
-        var traveled: Int? = null
-        var nextTurnDist: Int? = null
+        var snappedTraveledM: Int? = null
+        var nextTurnDistM: Int? = null
         var snappedCoord: LatLon? = null
         var upcomingStreet = ""
-        val here = LatLon(fix.lat, fix.lon)
-        val snap = if (wRoute.route.size >= 2) WatchPacker.snapPoint(WatchPacker.project(here, wRoute.origin), wRoute.route) else null
-        if (snap != null) {
+        val wRoute = route
+        val snap = if (wRoute != null && wRoute.route.size >= 2) {
+            WatchPacker.snapPoint(WatchPacker.project(here, wRoute.origin), wRoute.route)
+        } else null
+        if (wRoute != null && snap != null) {
             val latRad = wRoute.origin.lat * Math.PI / 180
             snappedCoord = LatLon(
                 wRoute.origin.lat + snap.y / 110_540.0,
                 wRoute.origin.lon + snap.x / max(10_000.0, cos(latRad) * 111_320.0),
             )
+            val pts = wRoute.route
+            val cum = DoubleArray(pts.size)
+            for (i in 1 until pts.size) {
+                cum[i] = cum[i - 1] + hypot((pts[i].x - pts[i - 1].x).toDouble(), (pts[i].y - pts[i - 1].y).toDouble())
+            }
             val seg = min(snap.seg, cum.size - 1)
-            val t = cum[seg] + hypot(snap.x - wRoute.route[seg].x, snap.y - wRoute.route[seg].y)
-            traveled = t.swiftRound()
-            val next = wRoute.turns.firstOrNull { cum[min(max(0, it.at), cum.size - 1)] > t + 2.0 } ?: wRoute.turns.lastOrNull()
-            if (next != null) {
-                nextTurnDist = max(0, (cum[min(max(0, next.at), cum.size - 1)] - t).swiftRound())
-                if (next.street.isNotEmpty()) upcomingStreet = next.street
+            val traveledM = cum[seg] + hypot(snap.x - pts[min(snap.seg, pts.size - 1)].x, snap.y - pts[min(snap.seg, pts.size - 1)].y)
+            snappedTraveledM = traveledM.roundInt()
+            val nextTurn = wRoute.turns.firstOrNull { cum[min(max(0, it.at), cum.size - 1)] > traveledM + 2.0 } ?: wRoute.turns.lastOrNull()
+            if (nextTurn != null) {
+                val turnS = cum[min(max(0, nextTurn.at), cum.size - 1)]
+                nextTurnDistM = max(0, (turnS - traveledM).roundInt())
+                if (nextTurn.street.isNotEmpty()) upcomingStreet = nextTurn.street
             }
             if (wRoute.speeds.isNotEmpty()) {
-                val info = WatchPacker.speedLimitInfo(t, wRoute.speeds)
-                sl = info.sl; nsl = info.nsl
+                val info = WatchPacker.speedLimitInfo(traveledM, wRoute.speeds)
+                sl = info.sl
+                nsl = info.nsl
             }
             val acc = fix.horizontalAccuracy
 
@@ -139,21 +214,32 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
                 when (rCase) {
                     is WatchPacker.RerouteCase.RejoinOldRoute -> {
                         if (acc <= 30 && snap.dist <= 15) {
-                            val aligned = if (speedKmh >= 7 && fix.course >= 0) angleDiff(fix.course, snap.headingDeg) <= 35 else true
+                            val aligned = if (speedKmh >= 7 && fix.course >= 0) angleDiffDeg(fix.course, snap.headingDeg) <= 35 else true
                             if (aligned) {
                                 onNewRouteConsecutive += 1
                                 if (onNewRouteConsecutive >= 2) {
-                                    offState = 0; anchor = null; greyZ = ""; rerouteCase = null; onNewRouteConsecutive = 0
+                                    offState = 0
+                                    anchor = null
+                                    greyZ = ""
+                                    rerouteCase = null
+                                    onNewRouteConsecutive = 0
                                 }
-                            } else onNewRouteConsecutive = 0
-                        } else onNewRouteConsecutive = 0
+                            } else {
+                                onNewRouteConsecutive = 0
+                            }
+                        } else {
+                            onNewRouteConsecutive = 0
+                        }
                     }
                     is WatchPacker.RerouteCase.BranchNewDirection -> {
-                        val startedAt = caseBStartedAtMs ?: nowMs.also { caseBStartedAtMs = it }
-                        val elapsed = (nowMs - startedAt) / 1000.0
-                        val moved = deviationOrigin?.let { meters(here, it) } ?: 999.0
-                        if (elapsed >= 3.8 || moved >= 120) {
-                            offState = 0; anchor = null; greyZ = null; rerouteCase = null; caseBStartedAtMs = null
+                        val elapsed = caseBStartedAtMs?.let { (nowMs - it) / 1000.0 } ?: 99.0
+                        val movedFromDev = deviationOrigin?.let { Geo.distanceMeters(here, it) } ?: 999.0
+                        if (elapsed >= 3.8 || movedFromDev >= 120) {
+                            offState = 0
+                            anchor = null
+                            greyZ = null
+                            rerouteCase = null
+                            caseBStartedAtMs = null
                         }
                     }
                 }
@@ -166,24 +252,27 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
                             offSinceMs = nowMs
                             deviationOrigin = here
                         }
-                        anchor = XY(snap.x.swiftRound(), snap.y.swiftRound())
+                        anchor = XY(snap.x.roundInt(), snap.y.roundInt())
                     }
                     val offElapsed = offSinceMs?.let { (nowMs - it) / 1000.0 } ?: 0.0
                     if ((snap.dist > 55 || offElapsed >= 4.0) && offState != 2 && canReroute &&
-                        nowMs - lastAutoRerouteAtMs >= 8000
+                        (nowMs - lastAutoRerouteAtMs) / 1000.0 >= 8.0
                     ) {
                         offState = 2
                         lastAutoRerouteAtMs = nowMs
-                        triggerReroute = true
+                        triggerRerouteNow = true
                     }
                 } else if (snap.dist <= 15) {
                     offConsecutive = 0
                     if (offState == 1) {
-                        val aligned = speedKmh < 7 || fix.course < 0 || angleDiff(fix.course, snap.headingDeg) <= 40
+                        val aligned = speedKmh < 7 || fix.course < 0 || angleDiffDeg(fix.course, snap.headingDeg) <= 40
                         if (aligned) {
                             onNewRouteConsecutive += 1
                             if (onNewRouteConsecutive >= 2) {
-                                offState = 0; offSinceMs = null; anchor = null; onNewRouteConsecutive = 0
+                                offState = 0
+                                offSinceMs = null
+                                anchor = null
+                                onNewRouteConsecutive = 0
                             }
                         }
                     }
@@ -195,55 +284,68 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
 
         lastPosAtMs = nowMs
         seq += 1
-        var turnName: String? = null
+        var turnNameToSend: String? = null
         if (upcomingStreet.isNotEmpty() && upcomingStreet != lastSentTurnStreet) {
             lastSentTurnStreet = upcomingStreet
-            turnName = upcomingStreet
+            turnNameToSend = upcomingStreet
         }
-        val pos = WatchPacker.positionMessage(
-            location = fix, routeId = routeId, seq = seq, lockedHeading = lockedHeading, off = offState,
-            anchor = if (offState == 1) anchor else null,
-            sl = if (options.showSpeedLimit) sl else 0,
-            nsl = if (options.showSpeedLimit) nsl else 0,
-            mode = options.mapMode,
-            traveledM = if (offState == 0) traveled else null,
-            turnDistM = if (offState == 0) nextTurnDist else null,
-            turnName = turnName,
+        val packets = arrayListOf(
+            WatchPacker.positionMessage(
+                location = fix, routeId = routeId, seq = seq, lockedHeading = lockedHeading, off = offState,
+                anchor = if (offState == 1) anchor else null,
+                sl = if (options.showSpeedLimit) sl else 0,
+                nsl = if (options.showSpeedLimit) nsl else 0,
+                mode = options.mapMode,
+                traveledM = if (offState == 0) snappedTraveledM else null,
+                turnDistM = if (offState == 0) nextTurnDistM else null,
+                turnName = turnNameToSend,
+            ),
         )
-        val packets = arrayListOf(pos)
 
+        // `vp` every ~150 m, centred on the snapped point (never raw jittery GPS), or when the grey overlay changes.
         val greyChanged = greyZ != sentGreyZ
-        val needVp = features.roads.isNotEmpty() &&
-            (force || lastVpCenter == null || meters(here, LatLon(lastVpCenter!!.lat, lastVpCenter!!.lon)) >= 150)
-        if (needVp) {
-            val heading = if (fix.course >= 0 && fix.speed > 0.8) fix.course else null
-            val center = (if (offState == 0) snappedCoord else null) ?: here
-            val isGT = options.roadDetail == 2
-            val vp = WatchPacker.viewportMessage(
-                features = features, origin = wRoute.origin, center = center, heading = heading, routeId = routeId,
-                radius = 340.0, greyZ = if (greyChanged) greyZ else null,
-                nextTurnStreet = upcomingStreet.ifEmpty { null }, roadDetail = options.roadDetail,
-                includeLabels = options.showStreetNames, showBlocks = isGT && options.showBlocks, showAlerts = isGT && options.showAlerts,
-            )
-            if (vp != null) {
-                packets.add(vp)
-                lastVpCenter = fix
-                if (greyChanged) sentGreyZ = greyZ
+        if (wRoute != null) {
+            val lastCenter = lastViewportCenter
+            val needVp = features.roads.isNotEmpty() &&
+                (force || lastCenter == null || Geo.distanceMeters(here, lastCenter) >= 150)
+            if (needVp) {
+                val heading = if (fix.course >= 0 && fix.speed > 0.8) fix.course else null
+                val vpCenter = (if (offState == 0) snappedCoord else null) ?: here
+                val isGT = options.roadDetail == 2
+                val vp = WatchPacker.viewportMessage(
+                    features = features, origin = wRoute.origin, center = vpCenter, heading = heading,
+                    routeId = routeId, radius = 340.0, greyZ = if (greyChanged) greyZ else null,
+                    nextTurnStreet = upcomingStreet.ifEmpty { null }, roadDetail = options.roadDetail,
+                    includeLabels = options.showStreetNames, showBlocks = isGT && options.showBlocks,
+                    showAlerts = isGT && options.showAlerts,
+                )
+                if (vp != null) {
+                    packets.add(vp)
+                    lastViewportCenter = here
+                    if (greyChanged) sentGreyZ = greyZ
+                }
+            } else if (greyChanged && greyZ != null) {
+                // Also an empty grey: that clears the overlay on the watch.
+                packets.add(WatchPacker.greyOverlayMessage(greyZ!!, routeId))
+                sentGreyZ = greyZ
             }
-        } else if (greyChanged && !greyZ.isNullOrEmpty()) {
-            packets.add(WatchPacker.greyOverlayMessage(greyZ!!, routeId))
-            sentGreyZ = greyZ
         }
-        return Output(packets, triggerReroute)
+
+        if (triggerRerouteNow) {
+            previousRouteCoords = phoneRoute
+            pendingRerouteClassification = true
+            val heading = if (speedKmh >= 10 && fix.course >= 0) fix.course else null
+            return Output(packets, reroute = true, rerouteHeading = heading)
+        }
+        return Output(packets)
     }
 
-    private fun angleDiff(a: Double, b: Double): Double = abs(((a - b + 540.0) % 360.0 + 360.0) % 360.0 - 180.0)
-
-    private fun meters(a: LatLon, b: LatLon): Double {
-        val dx = (b.lon - a.lon) * 111_320.0 * cos(Math.toRadians(a.lat))
-        val dy = (b.lat - a.lat) * 110_540.0
-        return hypot(dx, dy)
+    internal companion object {
+        /** iOS `NavModel.angleDiffDeg`. */
+        fun angleDiffDeg(a: Double, b: Double): Double {
+            var d = abs(a - b) % 360
+            if (d > 180) d = 360 - d
+            return d
+        }
     }
-
-    private fun Double.swiftRound(): Int = if (this >= 0) kotlin.math.floor(this + 0.5).toInt() else -kotlin.math.floor(-this + 0.5).toInt()
 }

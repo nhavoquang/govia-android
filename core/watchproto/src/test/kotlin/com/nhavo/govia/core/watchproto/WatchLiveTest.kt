@@ -1,11 +1,11 @@
 package com.nhavo.govia.core.watchproto
 
 import com.nhavo.govia.core.model.LatLon
+import com.nhavo.govia.core.model.MapFeatures
 import kotlin.math.cos
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class WatchLiveTest {
@@ -25,7 +25,10 @@ class WatchLiveTest {
         roads = emptyList(),
     )
 
-    private fun live() = WatchLive().also { it.start(route(), routeId = 7) }
+    private fun live() = WatchLive().also {
+        it.routePrepared(emptyList(), route(), MapFeatures(), isReroute = false, nowMs = 0)
+        it.start(route(), routeId = 7)
+    }
 
     @Test fun onRouteSendsPosWithDistances() {
         val l = live()
@@ -36,7 +39,7 @@ class WatchLiveTest {
         assertTrue(pos.contains("\"off\":0"), pos)
         assertTrue(pos.contains("\"s\":300"), pos)
         assertTrue(pos.contains("\"td\":700"), pos)
-        assertFalse(out.rerouteNow)
+        assertFalse(out.reroute)
         assertTrue(pos.toByteArray().size <= 135, pos)
     }
 
@@ -67,21 +70,20 @@ class WatchLiveTest {
         val second = l.onFix(fixAt(210.0, 30.0), 11_000, true)
         assertTrue(second.packets.single().contains("\"off\":1"))
         assertTrue(second.packets.single().contains("\"an\":["))
-        assertFalse(second.rerouteNow)
-        assertNotNull(l.deviationOrigin)
+        assertFalse(second.reroute)
         // 70 m off (> 55 m): reroute requested once.
         val far = l.onFix(fixAt(230.0, 70.0), 12_000, true)
-        assertTrue(far.rerouteNow)
+        assertTrue(far.reroute)
         assertEquals(2, l.offRouteState)
-        assertFalse(l.onFix(fixAt(250.0, 80.0), 13_000, true).rerouteNow)
+        assertFalse(l.onFix(fixAt(250.0, 80.0), 13_000, true).reroute)
     }
 
     @Test fun offRouteLongerThanFourSecondsAlsoReroutesButNotWhileBusy() {
         val l = live()
         l.onFix(fixAt(200.0, 30.0), 10_000, true)
         l.onFix(fixAt(210.0, 30.0), 11_000, true)          // off since 11 s
-        assertFalse(l.onFix(fixAt(220.0, 30.0), 14_000, false).rerouteNow)   // busy routing
-        assertTrue(l.onFix(fixAt(230.0, 30.0), 15_500, true).rerouteNow)     // >= 4 s off
+        assertFalse(l.onFix(fixAt(220.0, 30.0), 14_000, false).reroute)   // busy routing
+        assertTrue(l.onFix(fixAt(230.0, 30.0), 15_500, true).reroute)     // >= 4 s off
     }
 
     @Test fun cameBackOnRouteReturnsToNormalAfterTwoAlignedFixes() {
@@ -95,26 +97,5 @@ class WatchLiveTest {
         assertEquals(0, l.offRouteState)
     }
 
-    @Test fun rejoinCaseShowsGreyThenEndsOnTheNewRoute() {
-        val l = WatchLive()
-        val grey = listOf(XY(100, 0), XY(200, 0))
-        l.start(route(), 8, WatchPacker.RerouteCase.RejoinOldRoute(XY(100, 0), grey), nowMs = 1_000)
-        assertEquals(1, l.offRouteState)
-        val out = l.onFix(fixAt(300.0, 2.0, acc = 10.0), 2_000, true)
-        assertTrue(out.packets.any { it.contains("\"g\":\"") }, out.packets.toString())   // grey overlay sent once
-        assertEquals(1, l.offRouteState)
-        l.onFix(fixAt(320.0, 2.0), 3_000, true)
-        assertEquals(0, l.offRouteState)
-    }
-
-    @Test fun branchCaseEndsAfterAboutFourSeconds() {
-        val l = live()
-        l.onFix(fixAt(200.0, 30.0), 100, true)
-        l.onFix(fixAt(210.0, 30.0), 1_200, true)           // deviation starts here
-        l.start(route(), 9, WatchPacker.RerouteCase.BranchNewDirection(XY(210, 0)), nowMs = 1_000)
-        l.onFix(fixAt(220.0, 30.0), 2_000, true)
-        assertEquals(1, l.offRouteState)
-        l.onFix(fixAt(230.0, 30.0), 5_000, true)    // 4 s since start, still < 120 m from the deviation
-        assertEquals(0, l.offRouteState)
-    }
+    // Case A / Case B after a reroute: WatchLiveGoldenTest (against the iOS code).
 }

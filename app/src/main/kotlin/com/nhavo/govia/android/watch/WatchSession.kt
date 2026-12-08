@@ -7,6 +7,7 @@ import com.nhavo.govia.android.L10n
 import com.nhavo.govia.android.nav.NavEngine
 import com.nhavo.govia.android.nav.NavFix
 import com.nhavo.govia.android.nav.NavPhase
+import com.nhavo.govia.core.model.LatLon
 import com.nhavo.govia.core.model.MapFeatures
 import com.nhavo.govia.core.model.RouteResult
 import com.nhavo.govia.core.watchproto.Fix
@@ -19,6 +20,7 @@ import com.nhavo.govia.watch.WatchEvent
 import com.nhavo.govia.watch.WatchTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,9 +38,8 @@ import kotlin.math.max
 /**
  * Connects navigation to the watch: sends the route (settings + slim route + done) when guidance starts or
  * the route changes after a reroute, then streams `pos` / `vp` from every fix. The packing and the
- * off-route logic live in `core:watchproto` (golden-tested against iOS); this class only wires them.
- * Roads, water and street names need the Overpass fetch, which is not ported yet, so the watch map
- * shows the route and turns only.
+ * off-route logic live in `core:watchproto` (golden-tested against iOS); this class only wires them,
+ * in the order of iOS `NavModel`: prepare (pack + classify a reroute), send, then stream.
  */
 class WatchSession private constructor(app: Application, private val engine: NavEngine) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -51,8 +52,10 @@ class WatchSession private constructor(app: Application, private val engine: Nav
 
     private var routeCounter = 0
     private var activeRouteId: String? = null
-    private var activeRoute: RouteResult? = null
     private var sending = false
+    /** A new route came while another send was running: sent as soon as that one ends (iOS `pendingSend`). */
+    private var pendingSend = false
+    private var beacon: Job? = null
 
     private val _status = MutableStateFlow<String?>(null)
     /** Last result of a send, for the Watch tab. */
@@ -65,11 +68,15 @@ class WatchSession private constructor(app: Application, private val engine: Nav
             engine.state.map { Triple(it.phase, it.route?.id, it.arrived) }.distinctUntilChanged().collect { (phase, id, arrived) ->
                 val route = engine.state.value.route
                 if (phase == NavPhase.NAVIGATING && !arrived && route != null && id != activeRouteId) {
-                    sendRoute(route, previous = activeRoute)
+                    sendRoute(route, isReroute = engine.state.value.rerouted)
                 } else if (phase != NavPhase.NAVIGATING || arrived) {
-                    live.stop(); activeRouteId = null; activeRoute = null
+                    endTrip(); activeRouteId = null
                 }
             }
+        }
+        scope.launch {
+            // A reroute found nothing: the watch goes back from "searching" to "way back to the route".
+            engine.state.map { it.rerouteFailures }.distinctUntilChanged().collect { if (it > 0) live.rerouteFailed() }
         }
         scope.launch { engine.fix.collect { it?.let(::onFix) } }
         scope.launch { transport.incoming.collect(::onEvent) }
@@ -87,14 +94,21 @@ class WatchSession private constructor(app: Application, private val engine: Nav
     /** "Send again" button of the Watch tab. */
     fun resend() {
         val route = engine.state.value.route ?: return
-        if (engine.state.value.phase == NavPhase.NAVIGATING) scope.launch { sendRoute(route, previous = null) }
+        if (engine.state.value.phase == NavPhase.NAVIGATING) scope.launch { sendRoute(route, isReroute = false, newRoute = false) }
     }
 
-    private suspend fun sendRoute(route: RouteResult, previous: RouteResult?) {
-        if (sending) return
+    /**
+     * iOS `prepare` + `sendToWatch`: packs the route with the map around it, updates the off-route state
+     * for a [newRoute] (not for "send again"), sends it.
+     */
+    private suspend fun sendRoute(route: RouteResult, isReroute: Boolean, newRoute: Boolean = true) {
+        if (sending) {
+            if (newRoute) pendingSend = true
+            return
+        }
         val nav = engine.state.value
         val prefs = settings.prefs.value
-        val features = loadFeatures(route, quick = previous != null)
+        val features = loadFeatures(route, quick = isReroute)
         val built = WatchPacker.build(route, features) ?: return
         var wr: WatchRoute = built.copy(
             destinationName = nav.destination?.name.orEmpty(), mode = nav.mode.raw, wristOffsetDeg = prefs.config.wristOffsetDeg,
@@ -108,6 +122,7 @@ class WatchSession private constructor(app: Application, private val engine: Nav
             val signals = runCatching { roadsService.trafficSignals(route.coordinates) }.getOrDefault(emptyList())
             if (signals.isNotEmpty() && engine.state.value.route?.id == route.id) engine.hudSignals = signals
         }
+        if (newRoute) live.routePrepared(route.coordinates, wr, features, isReroute, System.currentTimeMillis())
         routeCounter += 1
         val id = routeCounter
         val cfg = WatchConfig.withPlatform(prefs.config.message(L10n.code))
@@ -119,15 +134,9 @@ class WatchSession private constructor(app: Application, private val engine: Nav
             val report = transport.send(messages)
             if (report.sent > 0) settings.markSynced()
             activeRouteId = route.id
-            activeRoute = route
             if (report.routeDelivered) {
-                // A reroute away from the old route: tell the watch which case (rejoin old route / new branch).
-                val dev = live.deviationOrigin
-                val classified = if (previous != null && dev != null) {
-                    WatchPacker.classifyReroute(previous.coordinates, route.coordinates, wr.origin, dev)
-                } else null
-                live.features = features
-                live.start(wr, id, classified, System.currentTimeMillis())
+                live.start(wr, id)
+                startBeacon()
                 val kb = max(1, bytes / 1024)
                 _status.value = L(
                     "Đã chuyển lộ trình sang đồng hồ (${messages.size} gói, $kb KB).",
@@ -141,6 +150,14 @@ class WatchSession private constructor(app: Application, private val engine: Nav
         } finally {
             sending = false
             _isSending.value = false
+        }
+        if (pendingSend) {
+            pendingSend = false
+            val s = engine.state.value
+            val next = s.route
+            if (s.phase == NavPhase.NAVIGATING && !s.arrived && next != null && next.id != activeRouteId) {
+                sendRoute(next, isReroute = s.rerouted)
+            }
         }
     }
 
@@ -156,24 +173,60 @@ class WatchSession private constructor(app: Application, private val engine: Nav
         return if (quick) lastFeatures else found ?: MapFeatures()
     }
 
+    /** iOS live beacon: re-sends the last fix every 0.55 s, so `pos` keeps flowing between GPS fixes. */
+    private fun startBeacon() {
+        beacon?.cancel()
+        beacon = scope.launch {
+            while (live.active) {
+                delay(550)
+                engine.fix.value?.let { onFix(it) }
+            }
+        }
+    }
+
+    private fun endTrip() {
+        beacon?.cancel(); beacon = null
+        live.stop()
+    }
+
     private fun onFix(fix: NavFix, force: Boolean = false) {
-        if (!live.active) return
+        if (!live.active || sending) return
         val now = System.currentTimeMillis()
+        val s = engine.state.value
         val out = live.onFix(
             Fix(fix.lat, fix.lon, fix.accuracy, fix.bearing ?: -1.0, fix.speed, now / 1000.0),
-            now, canReroute = !engine.state.value.rerouting && engine.state.value.destination != null, force = force,
+            now, canReroute = !s.rerouting && s.destination != null, force = force,
         )
         out.packets.forEach { transport.sendLive(it) }
-        if (out.rerouteNow) engine.requestReroute(fix)
+        if (out.reroute && !engine.requestReroute(NavFix(fix.lat, fix.lon, out.rerouteHeading, fix.accuracy, fix.speed))) {
+            live.rerouteFailed()
+        }
     }
 
     private fun onEvent(e: WatchEvent) {
         when (e) {
             is WatchEvent.Ack -> _status.value = L("Đồng hồ đã nhận lộ trình.", "The watch received the route.")
-            is WatchEvent.Started -> _status.value = L("Đồng hồ đang dẫn đường.", "The watch is navigating.")
-            is WatchEvent.Reroute -> engine.requestReroute(NavFix(e.lat, e.lon, e.heading, 10.0))
-            is WatchEvent.Arrived -> _status.value = L("Đồng hồ báo đã đến nơi.", "The watch reports arrival.")
-            is WatchEvent.Ended -> _status.value = L("Đồng hồ đã kết thúc dẫn đường.", "The watch ended navigation.")
+            is WatchEvent.Started -> {
+                _status.value = L("Đồng hồ đang dẫn đường.", "The watch is navigating.")
+                live.resetViewport()
+                engine.fix.value?.let { onFix(it, force = true) }
+            }
+            is WatchEvent.Reroute -> {
+                // A reroute asked on an older route than the last one sent is stale (iOS RerouteGate).
+                val onRoute = e.id
+                if (onRoute != null && onRoute < routeCounter) return
+                if (engine.requestReroute(NavFix(e.lat, e.lon, e.heading, 10.0))) {
+                    live.watchRerouteRequested(LatLon(e.lat, e.lon))
+                }
+            }
+            is WatchEvent.Arrived -> {
+                _status.value = L("Đồng hồ báo đã đến nơi.", "The watch reports arrival.")
+                endTrip()
+            }
+            is WatchEvent.Ended -> {
+                _status.value = L("Đồng hồ đã kết thúc dẫn đường.", "The watch ended navigation.")
+                endTrip()
+            }
         }
     }
 

@@ -1,15 +1,14 @@
 package com.nhavo.govia.core.nav
 
+import com.nhavo.govia.core.model.Geo
 import com.nhavo.govia.core.model.LatLon
 import com.nhavo.govia.core.model.RouteResult
 import com.nhavo.govia.core.watchproto.Fix
-import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 /**
  * Drives a fake GPS along a route for desk / emulator testing (port of the logic of iOS `RouteSimulator`).
@@ -112,16 +111,9 @@ class RouteSimulator {
         const val TICK_MS = 500L
 
         /**
-         * Great-circle distance in metres (iOS uses `CLLocation.distance(from:)`, whose exact formula
-         * Apple does not publish; both agree to well under a metre per route segment).
+         * Great-circle distance in metres, iOS `CLLocation.distance(from:)` (see [Geo.distanceMeters]; the
+         * golden generators in tools/ios-golden use the same formula).
          */
-        fun geoDistance(a: LatLon, b: LatLon): Double {
-            val r = 6_371_008.8
-            val dLat = Math.toRadians(b.lat - a.lat)
-            val dLon = Math.toRadians(b.lon - a.lon)
-            val h = sin(dLat / 2) * sin(dLat / 2) +
-                cos(Math.toRadians(a.lat)) * cos(Math.toRadians(b.lat)) * sin(dLon / 2) * sin(dLon / 2)
-            return 2 * r * asin(min(1.0, sqrt(h)))
-        }
+        fun geoDistance(a: LatLon, b: LatLon): Double = Geo.distanceMeters(a, b)
     }
 }
