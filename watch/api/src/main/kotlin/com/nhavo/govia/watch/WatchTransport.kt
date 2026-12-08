@@ -1,0 +1,36 @@
+package com.nhavo.govia.watch
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+
+/** Link state shown in the Watch tab (port of iOS WatchLink status). */
+sealed interface LinkState {
+    data object NoHealth : LinkState          // HUAWEI Health missing
+    data object NoDevice : LinkState          // no paired watch
+    data object NeedAuth : LinkState          // user must authorize in Health
+    data object Connected : LinkState
+    data class Error(val code: Int, val message: String = "") : LinkState
+}
+
+/** Events from the watch (see govia-ios docs/watch-protocol.md). Ids are route ids. */
+sealed interface WatchEvent {
+    data class Ack(val id: Int) : WatchEvent
+    data class Started(val id: Int) : WatchEvent
+    data class Reroute(val id: Int, val lat: Double, val lon: Double, val heading: Double?, val speed: Double?) : WatchEvent
+    data class Arrived(val id: Int) : WatchEvent
+    data class Ended(val id: Int) : WatchEvent
+}
+
+data class SendReport(val sent: Int, val total: Int, val routeDelivered: Boolean, val extrasFailed: Int)
+
+/** Phone -> watch transport. Real impl (Wear Engine) comes in M5; `FakeWatchTransport` before that. */
+interface WatchTransport {
+    val state: StateFlow<LinkState>
+    val incoming: Flow<WatchEvent>
+
+    /** Send route messages in order (each JSON <= 900 bytes). */
+    suspend fun send(messages: List<String>): SendReport
+
+    /** Transient live message (pos/vp). Returns false (drops it) if the channel is busy. */
+    fun sendLive(message: String): Boolean
+}
