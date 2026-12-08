@@ -1,6 +1,6 @@
 [versions]
 agp = "8.7.3"
-kotlin = "2.0.21"
+kotlin = "2.2.10"
 coroutines = "1.9.0"
 serialization = "1.7.3"
 maplibre = "13.7.1"
