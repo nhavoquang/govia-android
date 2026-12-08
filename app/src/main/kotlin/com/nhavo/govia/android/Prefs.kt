@@ -27,4 +27,9 @@ class Prefs(context: Context) {
     var language: String?
         get() = sp.getString("govia.language", null)
         set(v) = sp.edit().putString("govia.language", v).apply()
+
+    /** True after the first-launch privacy + watch steps. */
+    var onboardingDone: Boolean
+        get() = sp.getBoolean("govia.onboardingDone", false)
+        set(v) = sp.edit().putBoolean("govia.onboardingDone", v).apply()
 }

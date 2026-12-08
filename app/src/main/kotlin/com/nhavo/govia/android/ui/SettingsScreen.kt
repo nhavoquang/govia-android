@@ -1,6 +1,9 @@
 package com.nhavo.govia.android.ui
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,7 +84,30 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 valueRange = -90f..90f,
             )
         }
+
+        Section(L("GIỚI THIỆU", "ABOUT")) {
+            val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
+            Row(Modifier.fillMaxWidth()) {
+                Text(L("Phiên bản", "Version"), Modifier.weight(1f))
+                Text(version, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            LinkRow(L("Nhóm hỗ trợ Telegram", "Telegram support group"), "https://t.me/goviasupport")
+            LinkRow(L("Chính sách quyền riêng tư", "Privacy policy"), PRIVACY_URL)
+            Text(
+                L("Bản đồ © OpenStreetMap · OpenFreeMap · Tìm đường OSRM", "Map © OpenStreetMap · OpenFreeMap · Routing OSRM"),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
+}
+
+@Composable
+private fun LinkRow(label: String, url: String) {
+    val context = LocalContext.current
+    Text(
+        label, Modifier.fillMaxWidth().clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
+        color = GoViaColors.Teal, fontWeight = FontWeight.Medium,
+    )
 }
 
 private fun setLanguage(context: Context, code: String) {

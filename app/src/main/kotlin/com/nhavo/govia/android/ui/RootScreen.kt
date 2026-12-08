@@ -22,12 +22,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.nhavo.govia.android.L
 import com.nhavo.govia.android.MapViewModel
+import com.nhavo.govia.android.Prefs
 
 enum class AppTab { MAP, WATCH, SETTINGS }
 
 /** Three tabs like iOS (Đồng hồ / Bản đồ / Cài đặt). The map stays alive under the other two. */
 @Composable
 fun RootScreen(vm: MapViewModel) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var onboarded by rememberSaveable { mutableStateOf(Prefs(context).onboardingDone) }
+    if (!onboarded) {
+        OnboardingScreen(onFinish = { Prefs(context).onboardingDone = true; onboarded = true })
+        return
+    }
     var tab by rememberSaveable { mutableStateOf(AppTab.MAP) }
     Scaffold(
         bottomBar = {
