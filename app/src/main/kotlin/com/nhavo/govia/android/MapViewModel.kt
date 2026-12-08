@@ -108,12 +108,12 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
                     query.value = first
                     _busy.value = true
                     // Bias to Google's map centre or to where you are; with neither, to the map centre.
-                    val near = resolved.near ?: userLocation
-                    val found = searcher().searchCascade(resolved.queries, near)
+                    val googleCentre = resolved.near
+                    val found = searcher().searchCascade(resolved.queries, googleCentre ?: userLocation)
                     _busy.value = false
                     val top = found.firstOrNull()
                     when {
-                        top != null && (found.size == 1 || (resolved.near != null && within(top, resolved.near, 1500.0))) ->
+                        top != null && (found.size == 1 || (googleCentre != null && within(top, googleCentre, 1500.0))) ->
                             pick(top)   // one hit, or the nearest hit is where Google's map was centred
                         found.isEmpty() -> _message.value = L(
                             "Không tìm thấy \"$first\". Thử gõ tên ngắn hơn hoặc nhấn giữ trên bản đồ để chọn.",
