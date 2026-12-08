@@ -1,19 +1,21 @@
 package com.nhavo.govia.core.nav
 
-import com.nhavo.govia.core.model.TravelMode
 import com.nhavo.govia.core.model.LatLon
+import com.nhavo.govia.core.model.TravelMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 /** Decides whether a reroute request starts a new route calculation (port of iOS `RerouteGate`). */
-class RerouteGate(private val busyIntervalMs: Long = 20_000) {
-    private var lastStartMs: Long? = null
+class RerouteGate(
+    /** While a reroute is still running, new requests are ignored for this long (ms). */
+    private val busyIntervalMs: Long = 20_000,
+) {
+    var lastStartMs: Long? = null
+        private set
 
     /** [routeId] is the route the watch is on; an older id than the last one sent is stale. */
     fun shouldStart(routeId: Int?, currentId: Int, busy: Boolean, nowMs: Long): Boolean {
@@ -26,32 +28,36 @@ class RerouteGate(private val busyIntervalMs: Long = 20_000) {
 }
 
 /**
- * The trip the watch is navigating, saved so a reroute can still be answered after the app was restarted
- * (port of iOS `ActiveTrip`). Persist [toJson] in SharedPreferences; [fromJson] returns null when expired.
+ * The trip the watch is navigating, saved so a reroute can still be answered after Android stopped the app
+ * (port of iOS `ActiveTrip`). The app keeps [toJson] in its preferences under [KEY].
  */
 data class ActiveTrip(val destination: LatLon, val name: String, val mode: TravelMode, val savedAtMs: Long) {
     fun toJson(): String = buildJsonObject {
-        put("lat", destination.lat); put("lon", destination.lon); put("name", name)
-        put("mode", mode.raw); put("at", savedAtMs)
+        put("lat", destination.lat)
+        put("lon", destination.lon)
+        put("name", name)
+        put("mode", mode.raw)
+        put("at", savedAtMs / 1000.0)
     }.toString()
 
     companion object {
+        const val KEY = "activeTrip"
+
         /** Older than this, the trip is surely over. */
         const val MAX_AGE_MS = 6L * 3600 * 1000
 
+        /** Null when missing, broken, or older than [MAX_AGE_MS]; an unknown mode reads as motorbike, like iOS. */
         fun fromJson(text: String?, nowMs: Long): ActiveTrip? {
-            if (text.isNullOrBlank()) return null
-            val o: JsonObject = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
-            val lat = (o["lat"] as? JsonPrimitive)?.doubleOrNull ?: return null
-            val lon = (o["lon"] as? JsonPrimitive)?.doubleOrNull ?: return null
-            val at = (o["at"] as? JsonPrimitive)?.doubleOrNull?.toLong() ?: return null
-            if (nowMs - at >= MAX_AGE_MS) return null
-            return ActiveTrip(
-                LatLon(lat, lon),
-                (o["name"] as? JsonPrimitive)?.contentOrNull ?: "",
-                TravelMode.entries.firstOrNull { it.raw == (o["mode"] as? JsonPrimitive)?.contentOrNull } ?: TravelMode.MOTO,
-                at,
-            )
+            if (text == null) return null
+            val o = runCatching { Json.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return null
+            fun num(k: String) = (o[k] as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
+            fun str(k: String) = (o[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            val lat = num("lat") ?: return null
+            val lon = num("lon") ?: return null
+            val at = num("at") ?: return null
+            if (nowMs / 1000.0 - at >= MAX_AGE_MS / 1000.0) return null
+            val mode = TravelMode.entries.firstOrNull { it.raw == str("mode") } ?: TravelMode.MOTO
+            return ActiveTrip(LatLon(lat, lon), str("name") ?: "", mode, (at * 1000).toLong())
         }
     }
 }

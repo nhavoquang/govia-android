@@ -21,8 +21,9 @@ import com.nhavo.govia.core.model.RouteTurn
 import com.nhavo.govia.core.model.TravelMode
 import com.nhavo.govia.core.nav.GuidanceTracker
 import com.nhavo.govia.core.nav.RerouteGate
-import com.nhavo.govia.core.nav.RouteSimulatorCore
-import com.nhavo.govia.core.nav.VoicePlanner
+import com.nhavo.govia.core.nav.RouteSimulator
+import com.nhavo.govia.core.nav.VoicePrompts
+import com.nhavo.govia.core.watchproto.Fix
 import com.nhavo.govia.core.routing.RoutingException
 import com.nhavo.govia.core.routing.RoutingService
 import com.nhavo.govia.core.search.JavaHttpFetcher
@@ -73,11 +74,11 @@ class NavEngine private constructor(private val app: Application) {
     private val prefs = Prefs(app)
     private val router = RoutingService(JavaHttpFetcher())
     private val speaker = Speaker(app)
-    private val voice = VoicePlanner()
+    private val voice = VoicePrompts()
     private val gate = RerouteGate()
 
     private var tracker: GuidanceTracker? = null
-    private var sim: RouteSimulatorCore? = null
+    private var sim: RouteSimulator? = null
     private var simJob: Job? = null
     private var planJob: Job? = null
     private var locationListening = false
@@ -157,7 +158,6 @@ class NavEngine private constructor(private val app: Application) {
 
     private fun begin(route: RouteResult) {
         tracker = GuidanceTracker(route)
-        voice.vietnamese = vi
         voice.reset()
         _fix.value = null
     }
@@ -196,11 +196,11 @@ class NavEngine private constructor(private val app: Application) {
             NavNotifications.update(app, title, body)
             when (e) {
                 GuidanceTracker.Event.OffRoute -> {
-                    voice.offRoute(now)?.let { speaker.speak(it, vi) }
+                    voice.offRoute(now, vi)?.let { speaker.speak(it, vi) }
                     reroute(fix)
                 }
                 GuidanceTracker.Event.Arrived -> {
-                    if (turns.isNotEmpty()) voice.update(turns.lastIndex, turns.last(), 0.0)?.let { speaker.speak(it, vi) }
+                    if (turns.isNotEmpty()) voice.update(turns.lastIndex, turns.last(), 0.0, vi)?.let { speaker.speak(it, vi) }
                     finishArrival()
                 }
                 else -> {}
@@ -208,7 +208,7 @@ class NavEngine private constructor(private val app: Application) {
         }
         if (_state.value.arrived) return
         t.nextTurn?.let { i ->
-            t.metersToNextTurn?.let { d -> voice.update(i, turns[i], d)?.let { speaker.speak(it, vi) } }
+            t.metersToNextTurn?.let { d -> voice.update(i, turns[i], d, vi)?.let { speaker.speak(it, vi) } }
         }
         publish(t)
     }
@@ -246,7 +246,7 @@ class NavEngine private constructor(private val app: Application) {
                 val r = router.route(LatLon(fix.lat, fix.lon), LatLon(dest.lat, dest.lon), s.mode, fix.bearing)
                 _state.value = _state.value.copy(routes = listOf(r), selected = 0)
                 begin(r)
-                sim?.let { old -> sim = RouteSimulatorCore(r).also { it.speedKmh = old.speedKmh } }
+                sim?.let { old -> sim = RouteSimulator().also { it.configure(r); it.speedKmh = old.speedKmh } }
                 _fix.value = fix
             } catch (e: RoutingException) {
                 tracker?.rearmOffRoute()
@@ -316,25 +316,28 @@ class NavEngine private constructor(private val app: Application) {
     // MARK: Simulator (iOS RouteSimulator)
 
     private fun startSimulator(route: RouteResult) {
-        val core = RouteSimulatorCore(route).also { it.speedKmh = _state.value.simSpeedKmh }
+        val core = RouteSimulator().also { it.configure(route); it.speedKmh = _state.value.simSpeedKmh }
         sim = core
         simJob?.cancel()
         simJob = scope.launch {
             while (isActive) {
                 delay(TICK_MS)
                 val c = sim ?: break
-                val f = c.tick(TICK_MS / 1000.0, System.currentTimeMillis()) ?: break
-                onFix(NavFix(f.lat, f.lon, if (c.speedKmh > 0) f.courseDeg else null, f.accuracyM, f.speedMps))
+                val f = c.tick(System.currentTimeMillis()) ?: break
+                onFix(fromSim(f, c.speedKmh))
             }
         }
     }
+
+    private fun fromSim(f: Fix, speedKmh: Double) =
+        NavFix(f.lat, f.lon, if (speedKmh > 0 && f.course >= 0) f.course else null, f.horizontalAccuracy, f.speed)
 
     fun setSimSpeed(kmh: Double) {
         sim?.speedKmh = kmh
         _state.value = _state.value.copy(simSpeedKmh = kmh)
     }
 
-    fun simJumpBeforeTurn() { sim?.jumpBeforeNextTurn() }
+    fun simJumpBeforeTurn() { sim?.jumpBeforeNextTurn(System.currentTimeMillis())?.let { onFix(fromSim(it, sim?.speedKmh ?: 0.0)) } }
 
     fun simOffRoute() { sim?.triggerOffRoute(System.currentTimeMillis()) }
 

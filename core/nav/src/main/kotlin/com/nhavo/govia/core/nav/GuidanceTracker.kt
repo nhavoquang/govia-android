@@ -1,28 +1,18 @@
 package com.nhavo.govia.core.nav
 
-import com.nhavo.govia.core.model.RouteResult
 import com.nhavo.govia.core.model.LatLon
+import com.nhavo.govia.core.model.RouteResult
 import kotlin.math.cos
-import kotlin.math.floor
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
-
-/** Swift `Double.rounded()`: half away from zero. */
-internal fun roundHalfAway(v: Double): Int = if (v >= 0) floor(v + 0.5).toInt() else -floor(-v + 0.5).toInt()
+import kotlin.math.sqrt
 
 /**
- * Progress along a route and what to announce (port of iOS `GuidanceTracker`). Pure logic: feed GPS fixes
- * to [update]; the app turns the returned [Event]s into notifications and voice.
+ * Turn-by-turn progress on the phone (port of iOS `GuidanceTracker` in PhoneGuidance.swift, d02126e).
+ * Pure logic: the app feeds GPS fixes and shows / speaks the returned events
+ * (Huawei Health mirrors phone notifications to the watch, so this also works without the GoVia watch app).
  */
-class GuidanceTracker(
-    val route: RouteResult,
-    private val farMeters: Double = 300.0,
-    private val nearMeters: Double = 60.0,
-    /** Distance from the route that counts as off route, after [offRouteFixes] fixes in a row. */
-    private val offRouteMeters: Double = 50.0,
-    private val offRouteFixes: Int = 3,
-) {
+class GuidanceTracker(val route: RouteResult) {
     sealed interface Event {
         /** [meters] before turn [turn] (rounded to 10 m). */
         data class Approaching(val turn: Int, val meters: Int) : Event
@@ -32,14 +22,20 @@ class GuidanceTracker(
         data object Arrived : Event
     }
 
+    var farMeters = 300.0
+    var nearMeters = 60.0
+    /** Distance from the route that counts as off route, after [offRouteFixes] fixes in a row. */
+    var offRouteMeters = 50.0
+    var offRouteFixes = 3
+
     /** Distance along the route of each coordinate, and of each turn. */
-    val along: DoubleArray
-    val turnAlong: DoubleArray
+    val along: List<Double>
+    val turnAlong: List<Double>
 
     /** Metres travelled along the route so far. */
-    var progress: Double = 0.0
+    var progress = 0.0
         private set
-    var nextTurn: Int? = null
+    var nextTurn: Int? = if (route.turns.isEmpty()) null else 0
         private set
 
     private var segment = 0
@@ -52,24 +48,23 @@ class GuidanceTracker(
     init {
         val c = route.coordinates
         var total = 0.0
-        along = DoubleArray(c.size) { i ->
+        along = c.indices.map { i ->
             if (i > 0) total += meters(c[i - 1], c[i])
             total
         }
         // Each turn sits at the closest route point, searching forward so turns stay in order.
         var from = 0
-        turnAlong = DoubleArray(route.turns.size) { k ->
-            if (c.isEmpty()) return@DoubleArray 0.0
+        turnAlong = route.turns.map { turn ->
+            if (c.isEmpty()) return@map 0.0
             var best = from
             var bestDistance = Double.MAX_VALUE
             for (i in from until c.size) {
-                val d = meters(c[i], route.turns[k].location)
+                val d = meters(c[i], turn.location)
                 if (d < bestDistance) { bestDistance = d; best = i }
             }
             from = best
             along[best]
         }
-        nextTurn = if (route.turns.isEmpty()) null else 0
     }
 
     val totalMeters: Double get() = along.lastOrNull() ?: 0.0
@@ -103,7 +98,7 @@ class GuidanceTracker(
             offCount += 1
             if (offCount >= offRouteFixes && !offReported) {
                 offReported = true
-                events.add(Event.OffRoute)
+                events += Event.OffRoute
             }
             return events
         }
@@ -118,7 +113,7 @@ class GuidanceTracker(
 
         if (remainingMeters <= 30) {
             arrivedReported = true
-            events.add(Event.Arrived)
+            events += Event.Arrived
             return events
         }
         val turn = nextTurn ?: return events
@@ -126,25 +121,25 @@ class GuidanceTracker(
         if (route.turns[turn].direction == "arrive") {
             // "Arriving" is announced once, at the far distance; arrival itself comes above.
             if (distance <= farMeters && turn !in announcedFar) {
-                announcedFar.add(turn)
-                events.add(Event.Approaching(turn, round10(distance)))
+                announcedFar += turn
+                events += Event.Approaching(turn, round10(distance))
             }
             return events
         }
         if (distance <= nearMeters) {
             if (turn !in announcedNear) {
-                announcedNear.add(turn)
-                announcedFar.add(turn)
-                events.add(Event.TurnNow(turn))
+                announcedNear += turn
+                announcedFar += turn
+                events += Event.TurnNow(turn)
             }
         } else if (distance <= farMeters && turn !in announcedFar) {
-            announcedFar.add(turn)
-            events.add(Event.Approaching(turn, round10(distance)))
+            announcedFar += turn
+            events += Event.Approaching(turn, round10(distance))
         }
         return events
     }
 
-    /** Lets off-route be reported again (e.g. after a failed reroute while still off the route). */
+    /** Lets off route be reported again (e.g. after a failed reroute while still off the route). */
     fun rearmOffRoute() {
         offReported = false
         offCount = 0
@@ -152,72 +147,69 @@ class GuidanceTracker(
 
     /** Title and body of the notification for an event. */
     fun text(event: Event, destinationName: String, vietnamese: Boolean): Pair<String, String> {
-        fun l(vi: String, en: String) = if (vietnamese) vi else en
         fun street(turn: Int): String {
             val name = route.turns[turn].street
-            return if (name.isEmpty()) "" else l("vào $name", "onto $name")
+            return if (name.isEmpty()) "" else pick(vietnamese, "vào $name", "onto $name")
         }
         return when (event) {
             is Event.Approaching -> {
                 val action = action(route.turns[event.turn].direction, vietnamese)
-                val title = l("Sau ${event.meters} m: $action", "In ${event.meters} m: $action")
+                val title = pick(vietnamese, "Sau ${event.meters} m: $action", "In ${event.meters} m: $action")
                 if (route.turns[event.turn].direction == "arrive") title to destinationName else title to street(event.turn)
             }
             is Event.TurnNow -> {
                 val action = action(route.turns[event.turn].direction, vietnamese)
-                (capitalized(action) + l(" ngay", " now")) to street(event.turn)
+                (capitalized(action) + pick(vietnamese, " ngay", " now")) to street(event.turn)
             }
-            Event.OffRoute -> l("Lệch đường", "Off route") to l("Đang tìm đường mới...", "Finding a new route...")
-            Event.Arrived -> l("Đã đến nơi", "Arrived") to destinationName
+            Event.OffRoute -> pick(vietnamese, "Lệch đường", "Off route") to pick(vietnamese, "Đang tìm đường mới...", "Finding a new route...")
+            Event.Arrived -> pick(vietnamese, "Đã đến nơi", "Arrived") to destinationName
         }
+    }
+
+    /** One line for the app, e.g. "Rẽ phải sau 250 m · Trần Phú" (iOS `PhoneGuidance.statusLine`). */
+    fun statusLine(vietnamese: Boolean): String? {
+        val meters = metersToNextTurn ?: return null
+        val t = route.turns[nextTurn ?: return null]
+        val street = if (t.street.isEmpty()) "" else " · ${t.street}"
+        return capitalized(action(t.direction, vietnamese)) + pick(vietnamese, " sau ", " in ") + NavText.distance(meters) + street
     }
 
     companion object {
         fun action(direction: String, vietnamese: Boolean): String = when (direction) {
-            "left" -> if (vietnamese) "rẽ trái" else "turn left"
-            "right" -> if (vietnamese) "rẽ phải" else "turn right"
-            "sharp_left" -> if (vietnamese) "rẽ gắt trái" else "sharp left"
-            "sharp_right" -> if (vietnamese) "rẽ gắt phải" else "sharp right"
-            "uturn" -> if (vietnamese) "quay đầu" else "make a U-turn"
-            "arrive" -> if (vietnamese) "tới nơi" else "arrive"
-            else -> if (vietnamese) "đi thẳng" else "go straight"
+            "left" -> pick(vietnamese, "rẽ trái", "turn left")
+            "right" -> pick(vietnamese, "rẽ phải", "turn right")
+            "sharp_left" -> pick(vietnamese, "rẽ gắt trái", "sharp left")
+            "sharp_right" -> pick(vietnamese, "rẽ gắt phải", "sharp right")
+            "uturn" -> pick(vietnamese, "quay đầu", "make a U-turn")
+            "arrive" -> pick(vietnamese, "tới nơi", "arrive")
+            else -> pick(vietnamese, "đi thẳng", "go straight")
         }
 
-        fun capitalized(text: String): String =
-            if (text.isEmpty()) text else text.substring(0, text.offsetByCodePoints(0, 1)).uppercase() + text.substring(text.offsetByCodePoints(0, 1))
-
-        fun round10(meters: Double): Int = max(10, roundHalfAway(meters / 10) * 10)
-
-        // Local flat-earth metres; fine at city scale.
+        // Geometry: local flat-earth metres; fine at city scale.
         fun meters(a: LatLon, b: LatLon): Double {
             val k = 111_320.0
-            val dx = (b.lon - a.lon) * k * cos(Math.toRadians(a.lat))
+            val dx = (b.lon - a.lon) * k * cos(a.lat * Math.PI / 180)
             val dy = (b.lat - a.lat) * k
-            return hypot(dx, dy)
+            return sqrt(dx * dx + dy * dy)
         }
 
-        /** Distance from [p] to segment a-b, and how far along it (0..1) the closest point is. */
+        /** Distance from [p] to segment a–b, and how far along it (0…1) the closest point is. */
         fun project(p: LatLon, a: LatLon, b: LatLon): Pair<Double, Double> {
             val k = 111_320.0
-            val c = cos(Math.toRadians(a.lat))
+            val c = cos(a.lat * Math.PI / 180)
             val bx = (b.lon - a.lon) * k * c
             val by = (b.lat - a.lat) * k
             val px = (p.lon - a.lon) * k * c
             val py = (p.lat - a.lat) * k
             val len2 = bx * bx + by * by
             val t = if (len2 > 0) max(0.0, min(1.0, (px * bx + py * by) / len2)) else 0.0
-            return hypot(px - t * bx, py - t * by) to t
+            val dx = px - t * bx
+            val dy = py - t * by
+            return sqrt(dx * dx + dy * dy) to t
         }
 
-        /** "250 m" / "1,2 km". */
-        fun distanceText(meters: Double): String =
-            if (meters < 1000) "${roundHalfAway(meters / 10) * 10} m"
-            else String.format(java.util.Locale.ROOT, "%.1f km", meters / 1000).replace('.', ',')
+        fun capitalized(text: String): String = capitalizedFirst(text)
 
-        fun durationText(seconds: Double, vietnamese: Boolean): String {
-            val minutes = max(1, roundHalfAway(seconds / 60))
-            if (minutes < 60) return if (vietnamese) "$minutes phút" else "$minutes min"
-            return if (vietnamese) "${minutes / 60} giờ ${minutes % 60} phút" else "${minutes / 60} h ${minutes % 60} min"
-        }
+        fun round10(meters: Double): Int = max(10, (meters / 10).roundInt() * 10)
     }
 }

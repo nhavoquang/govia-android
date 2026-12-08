@@ -31,7 +31,7 @@ import com.nhavo.govia.android.L
 import com.nhavo.govia.android.L10n
 import com.nhavo.govia.android.nav.NavPhase
 import com.nhavo.govia.android.watch.WatchSession
-import com.nhavo.govia.core.nav.GuidanceTracker
+import com.nhavo.govia.core.nav.NavText
 import com.nhavo.govia.watch.LinkState
 
 /** Watch tab: connection state, the route being sent, how to connect (port of iOS WatchScreen, without the Huawei-only parts until M5). */
@@ -74,7 +74,7 @@ fun WatchScreen(openMap: () -> Unit, modifier: Modifier = Modifier) {
                         Column {
                             Text(nav.destination?.name ?: L("Điểm đã chọn", "Selected place"), style = MaterialTheme.typography.titleMedium, maxLines = 1)
                             Text(
-                                GuidanceTracker.distanceText(route.distance) + " · " + GuidanceTracker.durationText(route.duration, vi) +
+                                NavText.distance(route.distance) + " · " + NavText.duration(route.duration, vi) +
                                     " · " + route.turns.size + L(" chỗ rẽ", " turns"),
                                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

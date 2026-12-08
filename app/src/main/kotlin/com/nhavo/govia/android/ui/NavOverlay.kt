@@ -50,6 +50,7 @@ import com.nhavo.govia.android.L10n
 import com.nhavo.govia.android.nav.NavEngine
 import com.nhavo.govia.android.nav.NavPhase
 import com.nhavo.govia.core.nav.GuidanceTracker
+import com.nhavo.govia.core.nav.NavText
 
 private fun turnIcon(direction: String): ImageVector = when (direction) {
     "left" -> Icons.Filled.TurnLeft
@@ -96,7 +97,7 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
                             RadioButton(selected = i == s.selected, onClick = { engine.selectRoute(i) })
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    GuidanceTracker.durationText(r.duration, vi) + "  ·  " + GuidanceTracker.distanceText(r.distance),
+                                    NavText.duration(r.duration, vi) + "  ·  " + NavText.distance(r.distance),
                                     fontWeight = if (i == s.selected) FontWeight.SemiBold else FontWeight.Normal,
                                 )
                                 if (i == 0) Text(L("Nhanh nhất", "Fastest"), style = MaterialTheme.typography.bodySmall,
@@ -130,7 +131,7 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
                             Icon(turnIcon(turn.direction), contentDescription = null, Modifier.size(44.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    GuidanceTracker.distanceText(s.metersToTurn ?: turn.distance),
+                                    NavText.distance(s.metersToTurn ?: turn.distance),
                                     fontSize = 28.sp, fontWeight = FontWeight.Bold,
                                 )
                                 val street = if (turn.direction == "arrive") s.destination?.name.orEmpty() else turn.street
@@ -173,11 +174,11 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(
-                                    GuidanceTracker.durationText(s.remainingSeconds, vi),
+                                    NavText.duration(s.remainingSeconds, vi),
                                     style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                                 )
                                 Text(
-                                    GuidanceTracker.distanceText(s.remainingMeters),
+                                    NavText.distance(s.remainingMeters),
                                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }

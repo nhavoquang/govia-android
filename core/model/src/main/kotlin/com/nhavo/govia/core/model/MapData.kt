@@ -26,6 +26,11 @@ data class MapPlace(
     val location: LatLon,
 )
 
+/** A traffic light or speed camera from OSM (port of iOS `MapSignal`). */
+data class MapSignal(val kind: Kind, val name: String, val location: LatLon) {
+    enum class Kind { TRAFFIC_LIGHT, SPEED_CAMERA }
+}
+
 /** Map detail around a route (port of iOS `MapFeatures`, without traffic signals). */
 data class MapFeatures(
     val roads: List<RoadLine> = emptyList(),

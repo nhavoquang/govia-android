@@ -8,8 +8,10 @@ struct CLLocationCoordinate2D {
     init(latitude: Double, longitude: Double) { self.latitude = latitude; self.longitude = longitude }
 }
 
-/// Vietnamese texts (the generator runs with the app language = Vietnamese).
-func L(_ vi: String, _ en: String) -> String { vi }
+/// App language; the generators switch it to print both texts.
+var useVietnamese = true
+func L(_ vi: String, _ en: String) -> String { useVietnamese ? vi : en }
+enum L10n { static var code: String { useVietnamese ? "vi" : "en" } }
 
 /// Offline router is never installed here: RoutingService always uses OSRM.
 final class ValhallaRouter {

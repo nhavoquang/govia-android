@@ -41,3 +41,23 @@ cmd /c "rgen.exe `"$o`" $names > golden.txt"   # cmd keeps the UTF-8 bytes; conv
 
 - `routing/RoutingShims.swift`: CoreLocation coordinate, `L()` (Vietnamese) and an offline router that is never installed.
 - `routing/main.swift`: the cases. `RoutingGoldenTest.kt` mirrors it and its fixture list; keep both in step.
+## Navigation (`core/nav`)
+
+`core/nav/src/test/resources/golden/ios-nav-<commit>.txt` comes from the **unmodified iOS** `GuidanceTracker`
+(PhoneGuidance.swift), the decision/phrase part of `VoiceGuidance`, `RerouteGate` and `NavModel.distanceText` /
+`durationText`, run on fake drives along three real OSRM routes (wobble, an off-route excursion, jumps back,
+inaccurate fixes). `nav/extract.ps1` copies those blocks out of the iOS files unchanged (the rest of each file
+needs CoreLocation / notifications / speech, which do not build on Windows).
+
+```powershell
+$w = "$env:TEMP\govia-nav-golden"; New-Item -ItemType Directory -Force $w | Out-Null
+# RoutingService.swift prepared as in the routing section above, then:
+Copy-Item D:\PROJECTS\govia-android\tools\ios-golden\routing\RoutingShims.swift, D:\PROJECTS\govia-android\tools\ios-golden\nav\main.swift $w
+& D:\PROJECTS\govia-android\tools\ios-golden\nav\extract.ps1 -Out $w
+cd $w; swiftc -O RoutingShims.swift RoutingService.swift NavLogic.swift VoiceGuidance.swift main.swift -o navgen.exe
+$o = "D:\PROJECTS\govia-android\core\routing\src\test\resources\osrm"
+cmd /c "`"$w\navgen.exe`" `"$o`" hcm-danchu-roundabout hcm-benthanh-landmark81-alt hanoi-via2 > `"$w\golden.txt`""
+```
+
+Progress values (`p=`, `m=`, `r=`) pass through `cos`; math libraries differ in the last bit now and then, so
+`NavGoldenTest` allows a few ulps there. Events, turns, texts and voice lines must match exactly.
