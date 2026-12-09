@@ -27,6 +27,9 @@ android {
         }
         create("huawei") {
             dimension = "watch"
+            // Watch app signing fingerprint: from -PwatchFingerprint=... or env WATCH_FINGERPRINT (CI secret). Never in the repo.
+            val fp = (project.findProperty("watchFingerprint") as String?) ?: System.getenv("WATCH_FINGERPRINT") ?: ""
+            buildConfigField("String", "WATCH_FINGERPRINT", "\"$fp\"")
         }
     }
     buildTypes {
@@ -37,7 +40,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
 }
 
 dependencies {
@@ -48,7 +51,7 @@ dependencies {
     implementation(project(":core:watchproto"))
     implementation(project(":watch:api"))
     "fakeImplementation"(project(":watch:fake"))
-    // "huaweiImplementation"(project(":watch:huawei")) comes in M5.
+    "huaweiImplementation"(project(":watch:wear"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.lifecycle.viewmodel.compose)
