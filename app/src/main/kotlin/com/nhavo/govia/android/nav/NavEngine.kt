@@ -31,6 +31,8 @@ import com.nhavo.govia.core.nav.VoicePrompts
 import com.nhavo.govia.core.watchproto.Fix
 import com.nhavo.govia.core.routing.RoutingException
 import com.nhavo.govia.core.routing.RoutingService
+import com.nhavo.govia.core.routing.ValhallaRouter
+import com.nhavo.govia.android.offline.ValhallaEngine
 import com.nhavo.govia.core.search.JavaHttpFetcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +71,8 @@ data class NavState(
     val metersToTurn: Double? = null,
     val simulating: Boolean = false,
     val simSpeedKmh: Double = 40.0,
+    /** Settings switch "Route Simulator (Test)": shows the Simulate button. */
+    val simEnabled: Boolean = false,
     /** Phone HUD numbers (iOS `NavModel.updatePhoneHud`). */
     val speedKmh: Int = 0,
     val speedLimit: Int = 0,
@@ -85,7 +89,10 @@ data class NavState(
 class NavEngine private constructor(private val app: Application) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val prefs = Prefs(app)
-    private val router = RoutingService(JavaHttpFetcher())
+    /** Offline Valhalla first when a region is downloaded (like iOS), else OSRM. */
+    private val router = RoutingService(
+        JavaHttpFetcher(), offline = ValhallaRouter(ValhallaEngine.get(app)) { L10n.vietnamese },
+    )
     private val speaker = Speaker(app)
     private val voice = VoicePrompts()
     private val gate = RerouteGate()
@@ -106,6 +113,7 @@ class NavEngine private constructor(private val app: Application) {
         NavState(
             mode = TravelMode.entries.firstOrNull { it.raw == prefs.travelMode } ?: TravelMode.MOTO,
             muted = prefs.voiceMuted,
+            simEnabled = prefs.routeSimEnabled,
         ),
     )
     val state: StateFlow<NavState> = _state.asStateFlow()
@@ -192,6 +200,17 @@ class NavEngine private constructor(private val app: Application) {
         _fix.value = null
         app.stopService(Intent(app, NavService::class.java))
         NavNotifications.cancel(app)
+    }
+
+    /** Settings "Default vehicle" (iOS sets `nav.mode`). */
+    fun setDefaultMode(mode: TravelMode) {
+        prefs.travelMode = mode.raw
+        _state.value = _state.value.copy(mode = mode)
+    }
+
+    fun setSimEnabled(on: Boolean) {
+        prefs.routeSimEnabled = on
+        _state.value = _state.value.copy(simEnabled = on)
     }
 
     fun toggleMute() {

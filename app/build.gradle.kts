@@ -6,14 +6,18 @@ plugins {
 
 android {
     namespace = "com.nhavo.govia.android"
-    compileSdk = 35
+    compileSdk = 36      // valhalla-mobile 0.6.6 needs it (minCompileSdk=36)
     defaultConfig {
         applicationId = "com.nhavo.govia.android"
         minSdk = 23          // Wear Engine requirement
         targetSdk = 35
         versionCode = 1
         versionName = "0.2.0"
+        // Valhalla's native library is ~130 MB per CPU type: ship arm64 only (every phone the watch pairs with).
+        ndk { abiFilters += "arm64-v8a" }
     }
+    // Compress native libraries in the APK (Valhalla is large uncompressed).
+    packaging { jniLibs.useLegacyPackaging = true }
     // fake: FakeWatchTransport (default, emulator, no keys). huawei: Wear Engine, filled in M5 after Huawei approves.
     flavorDimensions += "watch"
     productFlavors {
@@ -51,6 +55,9 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.coroutines.android)
     implementation(libs.maplibre)
+    implementation(libs.valhalla.mobile)
+    implementation(libs.valhalla.models.config)
+    implementation(libs.play.billing)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)

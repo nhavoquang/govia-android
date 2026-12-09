@@ -47,6 +47,14 @@ class WatchSettingsStore(context: Context) {
             showClock = sp.getBoolean("showClock", d.showClock),
             clockRect = frac("clockRect", d.clockRect),
             clockRound = frac("clockRound", d.clockRound),
+            hudTripRect = frac("hudTripRect", d.hudTripRect),
+            hudSlRect = frac("hudSlRect", d.hudSlRect),
+            hudExt1Rect = frac("hudExt1Rect", d.hudExt1Rect),
+            hudExt2Rect = frac("hudExt2Rect", d.hudExt2Rect),
+            hudTripRound = frac("hudTripRound", d.hudTripRound),
+            hudSlRound = frac("hudSlRound", d.hudSlRound),
+            hudExt1Round = frac("hudExt1Round", d.hudExt1Round),
+            hudExt2Round = frac("hudExt2Round", d.hudExt2Round),
             faceShape = runCatching { WatchConfig.FaceShape.valueOf(sp.getString("faceShape", "") ?: "") }.getOrDefault(d.faceShape),
             autoStart = sp.getBoolean("autoStart", d.autoStart),
             vibrate = sp.getBoolean("vibrate", d.vibrate),
@@ -66,10 +74,15 @@ class WatchSettingsStore(context: Context) {
 
     private fun save(p: WatchPrefs) {
         val c = p.config
-        sp.edit()
+        val e = sp.edit()
+        fun put(key: String, f: Frac) { e.putFloat("$key.x", f.x.toFloat()).putFloat("$key.y", f.y.toFloat()) }
+        put("clockRect", c.clockRect); put("clockRound", c.clockRound)
+        put("hudTripRect", c.hudTripRect); put("hudSlRect", c.hudSlRect)
+        put("hudExt1Rect", c.hudExt1Rect); put("hudExt2Rect", c.hudExt2Rect)
+        put("hudTripRound", c.hudTripRound); put("hudSlRound", c.hudSlRound)
+        put("hudExt1Round", c.hudExt1Round); put("hudExt2Round", c.hudExt2Round)
+        e
             .putBoolean("showClock", c.showClock)
-            .putFloat("clockRect.x", c.clockRect.x.toFloat()).putFloat("clockRect.y", c.clockRect.y.toFloat())
-            .putFloat("clockRound.x", c.clockRound.x.toFloat()).putFloat("clockRound.y", c.clockRound.y.toFloat())
             .putString("faceShape", c.faceShape.name)
             .putBoolean("autoStart", c.autoStart).putBoolean("vibrate", c.vibrate).putBoolean("keepScreenOn", c.keepScreenOn)
             .putInt("zoom", c.zoom).putString("theme", c.theme).putInt("roadDetail", c.roadDetail.value)

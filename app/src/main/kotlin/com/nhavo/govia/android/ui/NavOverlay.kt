@@ -49,6 +49,7 @@ import com.nhavo.govia.android.L
 import com.nhavo.govia.android.L10n
 import com.nhavo.govia.android.nav.NavEngine
 import com.nhavo.govia.android.nav.NavPhase
+import com.nhavo.govia.core.model.RouteSource
 import com.nhavo.govia.core.nav.GuidanceTracker
 import com.nhavo.govia.core.nav.NavText
 
@@ -100,14 +101,19 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
                                     NavText.duration(r.duration, vi) + "  ·  " + NavText.distance(r.distance),
                                     fontWeight = if (i == s.selected) FontWeight.SemiBold else FontWeight.Normal,
                                 )
-                                if (i == 0) Text(L("Nhanh nhất", "Fastest"), style = MaterialTheme.typography.bodySmall,
+                                // iOS: "N rẽ · Offline" for routes from the on-phone Valhalla engine.
+                                val detail = listOfNotNull(
+                                    if (i == 0) L("Nhanh nhất", "Fastest") else null,
+                                    if (r.source == RouteSource.VALHALLA) L("${r.turns.size} rẽ · Offline", "${r.turns.size} turns · Offline") else null,
+                                ).joinToString("  ·  ")
+                                if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { onStart(false) }, Modifier.weight(1f)) { Text(L("Bắt đầu", "Start")) }
-                        OutlinedButton(onClick = { onStart(true) }) { Text(L("Giả lập", "Simulate")) }
+                        if (s.simEnabled) OutlinedButton(onClick = { onStart(true) }) { Text(L("Giả lập", "Simulate")) }
                         TextButton(onClick = engine::cancel) { Text(L("Hủy", "Cancel")) }
                     }
                 }

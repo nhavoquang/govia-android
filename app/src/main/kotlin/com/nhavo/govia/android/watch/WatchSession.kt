@@ -7,6 +7,7 @@ import com.nhavo.govia.android.L10n
 import com.nhavo.govia.android.nav.NavEngine
 import com.nhavo.govia.android.nav.NavFix
 import com.nhavo.govia.android.nav.NavPhase
+import com.nhavo.govia.android.pro.ProStore
 import com.nhavo.govia.core.model.LatLon
 import com.nhavo.govia.core.model.MapFeatures
 import com.nhavo.govia.core.model.RouteResult
@@ -46,6 +47,7 @@ class WatchSession private constructor(app: Application, private val engine: Nav
     val transport: WatchTransport = WatchTransports.create(app)
     val settings = WatchSettingsStore(app)
     private val live = WatchLive()
+    private val pro = ProStore.get(app)
     private val roadsService = RoadsService(JavaHttpFetcher())
     /** Map detail of the last route; a reroute reuses it when the tile server is slow, so the new route is not delayed. */
     private var lastFeatures = MapFeatures()
@@ -62,6 +64,9 @@ class WatchSession private constructor(app: Application, private val engine: Nav
     val status: StateFlow<String?> = _status.asStateFlow()
     private val _isSending = MutableStateFlow(false)
     val isSending: StateFlow<Boolean> = _isSending.asStateFlow()
+    private val _watchRoute = MutableStateFlow<WatchRoute?>(null)
+    /** The last route packed for the watch, for the preview in the Watch tab. */
+    val watchRoute: StateFlow<WatchRoute?> = _watchRoute.asStateFlow()
 
     init {
         scope.launch {
@@ -117,12 +122,19 @@ class WatchSession private constructor(app: Application, private val engine: Nav
             wr = wr.copy(speeds = WatchPacker.inferredSpeedLimits(wr.route, features.roads, wr.origin))
         }
         engine.hudWatchRoute = wr
+        _watchRoute.value = wr
         engine.hudPlaces = features.places.filter { it.kind in setOf("m", "s", "h", "p", "a") }
         scope.launch {   // traffic lights and cameras arrive later, like iOS: they only feed the HUD alerts
             val signals = runCatching { roadsService.trafficSignals(route.coordinates) }.getOrDefault(emptyList())
             if (signals.isNotEmpty() && engine.state.value.route?.id == route.id) engine.hudSignals = signals
         }
         if (newRoute) live.routePrepared(route.coordinates, wr, features, isReroute, System.currentTimeMillis())
+        // iOS: the route is prepared (phone HUD, preview) for everyone; sending it to the watch needs Pro or the trial.
+        if (!pro.hasProAccess) {
+            pro.showPaywall()
+            _status.value = L("Cần GoVia Pro (hoặc dùng thử) để gửi lộ trình sang đồng hồ.", "GoVia Pro (or the free trial) is needed to send routes to the watch.")
+            return
+        }
         routeCounter += 1
         val id = routeCounter
         val cfg = WatchConfig.withPlatform(prefs.config.message(L10n.code))

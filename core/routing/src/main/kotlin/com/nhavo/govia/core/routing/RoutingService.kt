@@ -31,18 +31,33 @@ sealed class RoutingException(message: String) : Exception(message) {
 
 /**
  * Calls the open-source OSRM router (port of iOS `RoutingService`, govia-ios d02126e).
- * The FOSSGIS servers are free for fair use. The offline Valhalla router of iOS is not ported (PLAN: after v1).
+ * The FOSSGIS servers are free for fair use. When an offline Vietnam region is downloaded, [offline]
+ * (on-device Valhalla) is tried first, like iOS; any failure there falls back to OSRM.
  */
 class RoutingService(
     private val http: HttpFetcher,
     private val baseUrl: String = "https://routing.openstreetmap.de",
+    private val offline: ValhallaRouter? = null,
 ) {
+    /** iOS `try? await ValhallaRouter...`: any offline failure means "ask OSRM". */
+    private suspend fun <T> tryOffline(block: suspend (ValhallaRouter) -> T): T? {
+        val router = offline?.takeIf { it.isAvailable } ?: return null
+        return try {
+            block(router)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     /**
      * [heading] (degrees, 0 = north) is the direction the rider is moving. When given, OSRM must
      * start on a road going that way, so a reroute continues ahead instead of asking for a U-turn.
      * If no road fits that heading, the route is asked again without it.
      */
     suspend fun route(from: LatLon, to: LatLon, mode: TravelMode, heading: Double? = null): RouteResult {
+        tryOffline { it.route(from, to, mode, heading) }?.let { return calibrateVietnamDuration(it, mode) }
         if (heading != null) {
             try {
                 return calibrateVietnamDuration(parse(download(url(baseUrl, from, to, mode, heading))), mode)
@@ -62,6 +77,9 @@ class RoutingService(
      * OSRM often finds only one or two in a small area; the list is never empty.
      */
     suspend fun routes(from: LatLon, to: LatLon, mode: TravelMode): List<RouteResult> {
+        tryOffline { it.routes(from, to, mode) }?.takeIf { it.isNotEmpty() }?.let { offline ->
+            return filterReasonableAlternatives(offline.map { calibrateVietnamDuration(it, mode) })
+        }
         val raw = parseAll(download(url(baseUrl, from, to, mode, null, alternatives = true)))
         return filterReasonableAlternatives(raw.map { calibrateVietnamDuration(it, mode) })
     }
@@ -70,8 +88,10 @@ class RoutingService(
      * A route that passes [vias] (each with the direction to pass it in, degrees), in order.
      * Used to follow another router's path on OpenStreetMap roads.
      */
-    suspend fun route(from: LatLon, to: LatLon, vias: List<Pair<LatLon, Double>>, mode: TravelMode): RouteResult =
-        calibrateVietnamDuration(parse(download(viaUrl(baseUrl, from, to, vias, mode))), mode)
+    suspend fun route(from: LatLon, to: LatLon, vias: List<Pair<LatLon, Double>>, mode: TravelMode): RouteResult {
+        tryOffline { it.route(from, to, vias, mode) }?.let { return calibrateVietnamDuration(it, mode) }
+        return calibrateVietnamDuration(parse(download(viaUrl(baseUrl, from, to, vias, mode))), mode)
+    }
 
     /** iOS does not look at the HTTP status: OSRM errors come as JSON bodies with a `code`. */
     private suspend fun download(url: String): String =

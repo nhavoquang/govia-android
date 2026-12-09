@@ -94,12 +94,43 @@ stands in for CoreLocation, `@Published`, the clock and `Task` (each `Task.sleep
 ```powershell
 $w = "$env:TEMP\govia-sim-golden"; New-Item -ItemType Directory -Force $w | Out-Null
 # RoutingService.swift prepared as in the routing section above, then:
-powershell -ExecutionPolicy Bypass -File D:\PROJECTS\govia-android	ools\ios-golden\sim\extract.ps1 -Out $w
-Copy-Item D:\PROJECTS\govia-android	ools\ios-golden
-outing\RoutingShims.swift, D:\PROJECTS\govia-android	ools\ios-golden\sim\SimShim.swift, D:\PROJECTS\govia-android	ools\ios-golden\sim\main.swift $w
+powershell -ExecutionPolicy Bypass -File D:\PROJECTS\govia-android\tools\ios-golden\sim\extract.ps1 -Out $w
+Copy-Item D:\PROJECTS\govia-android\tools\ios-golden\routing\RoutingShims.swift, D:\PROJECTS\govia-android\tools\ios-golden\sim\SimShim.swift, D:\PROJECTS\govia-android\tools\ios-golden\sim\main.swift $w
 cd $w; swiftc -O RoutingShims.swift RoutingService.swift SimShim.swift RouteSimulator.swift main.swift -o simgen.exe
-$o = "D:\PROJECTS\govia-android\core
-outing\src	est
-esources\osrm"
+$o = "D:\PROJECTS\govia-android\core\routing\src\test\resources\osrm"
 cmd /c "`"$w\simgen.exe`" `"$o`" hcm-danchu-roundabout hcm-benthanh-landmark81-alt hanoi-via2 > `"$w\golden.txt`""
+```
+
+## Clock zone (`core/watchproto` `ClockZone`)
+
+`core/watchproto/src/test/resources/golden/ios-clockzone-d02126e.txt` is `ClockZone.clamp` and `fits` of the
+**unmodified iOS `ClockZone` enum** (from `ClockPositionPicker.swift`) on a grid of wanted points for both face
+shapes. `clock/extract.ps1` copies the enum; `clock/main.swift` prints the grid. `ClockZoneGoldenTest` compares.
+
+```powershell
+$w = "$env:TEMP\govia-clock-golden"; New-Item -ItemType Directory -Force $w | Out-Null
+powershell -ExecutionPolicy Bypass -File D:\PROJECTS\govia-android\tools\ios-golden\clock\extract.ps1 -Out $w
+Copy-Item D:\PROJECTS\govia-android\tools\ios-golden\clock\main.swift $w
+cd $w; swiftc -O ClockZone.swift main.swift -o clockgen.exe
+cmd /c "`"$w\clockgen.exe`" > `"$w\golden.txt`""
+```
+
+## Offline router (`core/routing` `ValhallaRouter`)
+
+`core/routing/src/test/resources/golden/ios-valhalla-d02126e.txt` is the output of the **unmodified iOS
+`ValhallaRouter.swift`** request builder and answer parser (maneuvers to turns, roundabout direction, lane-shift and
+"continue" folding, polyline6) on real Valhalla answers in `core/routing/src/test/resources/valhalla/` (fetched once
+from valhalla1.openstreetmap.de with iOS-shaped requests: motorbike and car, alternates, via points, heading) plus a
+few odd answers and requests. `valhalla/extract.ps1` copies the static part of the class (the engine part needs the
+C++ library). `ValhallaGoldenTest` compares routes by bits and requests as JSON.
+
+```powershell
+$w = "$env:TEMP\govia-valhalla-golden"; New-Item -ItemType Directory -Force $w | Out-Null
+# RoutingService.swift prepared as in the routing section above, then:
+powershell -ExecutionPolicy Bypass -File D:\PROJECTS\govia-android\tools\ios-golden\valhalla\extract.ps1 -Out $w
+Copy-Item D:\PROJECTS\govia-android\tools\ios-golden\routing\RoutingShims.swift, D:\PROJECTS\govia-android\tools\ios-golden\valhalla\main.swift $w
+cd $w; swiftc -O RoutingShims.swift RoutingService.swift ValhallaParse.swift main.swift -o vgen.exe
+$o = "D:\PROJECTS\govia-android\core\routing\src\test\resources\valhalla"
+$names = (Get-ChildItem $o\*.json | ForEach-Object BaseName) -join ' '
+cmd /c "`"$w\vgen.exe`" `"$o`" $names > `"$w\golden.txt`""
 ```

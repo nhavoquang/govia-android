@@ -23,6 +23,11 @@ class Prefs(context: Context) {
         get() = sp.getString("govia.travelMode", "moto") ?: "moto"
         set(v) = sp.edit().putString("govia.travelMode", v).apply()
 
+    /** Shows the route simulator button (iOS `routeSimEnabled`, off by default). */
+    var routeSimEnabled: Boolean
+        get() = sp.getBoolean("routeSimEnabled", false)
+        set(v) = sp.edit().putBoolean("routeSimEnabled", v).apply()
+
     /** "vi", "en" or null = follow the phone language. */
     var language: String?
         get() = sp.getString("govia.language", null)

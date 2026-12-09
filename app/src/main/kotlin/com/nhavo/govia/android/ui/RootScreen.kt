@@ -23,6 +23,11 @@ import androidx.compose.ui.Modifier
 import com.nhavo.govia.android.L
 import com.nhavo.govia.android.MapViewModel
 import com.nhavo.govia.android.Prefs
+import com.nhavo.govia.android.pro.ProStore
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 
 enum class AppTab { MAP, WATCH, SETTINGS }
 
@@ -31,9 +36,19 @@ enum class AppTab { MAP, WATCH, SETTINGS }
 fun RootScreen(vm: MapViewModel) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var onboarded by rememberSaveable { mutableStateOf(Prefs(context).onboardingDone) }
+    // iOS onboarding: privacy, watch, then the Pro paywall as the last step.
+    var paywallStep by rememberSaveable { mutableStateOf(false) }
     if (!onboarded) {
-        OnboardingScreen(onFinish = { Prefs(context).onboardingDone = true; onboarded = true })
+        if (!paywallStep) OnboardingScreen(onFinish = { paywallStep = true })
+        else PaywallScreen(onClose = { Prefs(context).onboardingDone = true; onboarded = true })
         return
+    }
+    val pro by remember { ProStore.get(context) }.state.collectAsState()
+    if (pro.showPaywall) {
+        Dialog(
+            onDismissRequest = { ProStore.get(context).showPaywall(false) },
+            properties = DialogProperties(usePlatformDefaultWidth = false),
+        ) { PaywallScreen(onClose = {}) }
     }
     var tab by rememberSaveable { mutableStateOf(AppTab.MAP) }
     Scaffold(

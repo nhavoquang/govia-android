@@ -12,21 +12,26 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.nhavo.govia.android.L
 import com.nhavo.govia.android.L10n
 import com.nhavo.govia.android.nav.NavPhase
@@ -44,7 +49,16 @@ fun WatchScreen(openMap: () -> Unit, modifier: Modifier = Modifier) {
     val status by session.status.collectAsState()
     val sending by session.isSending.collectAsState()
     val needsSync by session.settings.needsSync.collectAsState()
+    val watchRoute by session.watchRoute.collectAsState()
+    var showPreview by remember { mutableStateOf(false) }
     val vi = L10n.vietnamese
+
+    val preview = watchRoute
+    if (showPreview && preview != null) {
+        Dialog(onDismissRequest = { showPreview = false }) {
+            Card { WatchPreview(preview) }
+        }
+    }
 
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(L("Đồng hồ", "Watch"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -82,9 +96,15 @@ fun WatchScreen(openMap: () -> Unit, modifier: Modifier = Modifier) {
                     }
                     status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     if (needsSync) Text(L("Cài đặt đồng hồ đã đổi, sẽ gửi cùng lần gửi tới.", "Watch settings changed, they go with the next send."), style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = session::resend, enabled = !sending) {
-                        Icon(Icons.Filled.Send, contentDescription = null, Modifier.size(18.dp))
-                        Text(if (sending) L("  Đang gửi...", "  Sending...") else L("  Gửi lại", "  Send again"))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(onClick = session::resend, enabled = !sending) {
+                            Icon(Icons.Filled.Send, contentDescription = null, Modifier.size(18.dp))
+                            Text(if (sending) L("  Đang gửi...", "  Sending...") else L("  Gửi lại", "  Send again"))
+                        }
+                        OutlinedButton(onClick = { showPreview = true }, enabled = watchRoute != null) {
+                            Icon(Icons.Filled.Visibility, contentDescription = null, Modifier.size(18.dp))
+                            Text(L("  Xem trước", "  Preview"))
+                        }
                     }
                 } else {
                     Text(L("Chưa dẫn đường. Chọn điểm đến và bấm Bắt đầu, lộ trình sẽ tự gửi sang đồng hồ.", "Not navigating. Pick a destination and tap Start; the route is sent to the watch automatically."),
