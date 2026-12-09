@@ -62,6 +62,14 @@ class WatchSession private constructor(app: Application, private val engine: Nav
     private val _status = MutableStateFlow<String?>(null)
     /** Last result of a send, for the Watch tab. */
     val status: StateFlow<String?> = _status.asStateFlow()
+    private val _log = MutableStateFlow<List<String>>(emptyList())
+    /** Last 40 link messages with time, for the Watch tab "Connection log". */
+    val log: StateFlow<List<String>> = _log.asStateFlow()
+    private fun note(text: String) {
+        _status.value = text
+        val t = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+        _log.value = (listOf("$t  $text") + _log.value).take(40)
+    }
     private val _isSending = MutableStateFlow(false)
     val isSending: StateFlow<Boolean> = _isSending.asStateFlow()
     private val _watchRoute = MutableStateFlow<WatchRoute?>(null)
@@ -111,6 +119,29 @@ class WatchSession private constructor(app: Application, private val engine: Nav
             if (newRoute) pendingSend = true
             return
         }
+        sending = true   // held from the start (also while the map loads) so two sends never overlap
+        _isSending.value = true
+        try {
+            sendRouteLocked(route, isReroute, newRoute)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            note(L("Gửi sang đồng hồ bị lỗi: ${e.message}", "Sending to the watch failed: ${e.message}"))
+        } finally {
+            sending = false
+            _isSending.value = false
+        }
+        if (pendingSend) {
+            pendingSend = false
+            val s = engine.state.value
+            val next = s.route
+            if (s.phase == NavPhase.NAVIGATING && !s.arrived && next != null && next.id != activeRouteId) {
+                sendRoute(next, isReroute = s.rerouted)
+            }
+        }
+    }
+
+    private suspend fun sendRouteLocked(route: RouteResult, isReroute: Boolean, newRoute: Boolean = true) {
         val nav = engine.state.value
         val prefs = settings.prefs.value
         val features = loadFeatures(route, quick = isReroute)
@@ -131,8 +162,8 @@ class WatchSession private constructor(app: Application, private val engine: Nav
         if (newRoute) live.routePrepared(route.coordinates, wr, features, isReroute, System.currentTimeMillis())
         // iOS: the route is prepared (phone HUD, preview) for everyone; sending it to the watch needs Pro or the trial.
         if (!pro.hasProAccess) {
-            pro.showPaywall()
-            _status.value = L("Cần GoVia Pro (hoặc dùng thử) để gửi lộ trình sang đồng hồ.", "GoVia Pro (or the free trial) is needed to send routes to the watch.")
+            if (transport.state.value == com.nhavo.govia.watch.LinkState.Connected) pro.showPaywall()   // phone-only users are not nagged
+            note(L("Cần GoVia Pro (hoặc dùng thử) để gửi lộ trình sang đồng hồ.", "GoVia Pro (or the free trial) is needed to send routes to the watch."))
             return
         }
         routeCounter += 1
@@ -140,9 +171,7 @@ class WatchSession private constructor(app: Application, private val engine: Nav
         val cfg = WatchConfig.withPlatform(prefs.config.message(L10n.code))
         val messages = listOf(cfg) + WatchPacker.slimMessages(wr, id, prefs.config.roadDetail.value) + WatchPacker.doneMessage(id)
         val bytes = messages.sumOf { it.toByteArray().size }
-        sending = true
-        _isSending.value = true
-        try {
+        run {
             val report = transport.send(messages)
             if (report.sent > 0) settings.markSynced()
             activeRouteId = route.id
@@ -150,32 +179,21 @@ class WatchSession private constructor(app: Application, private val engine: Nav
                 live.start(wr, id)
                 startBeacon()
                 val kb = max(1, bytes / 1024)
-                _status.value = L(
+                note(L(
                     "Đã chuyển lộ trình sang đồng hồ (${messages.size} gói, $kb KB).",
                     "Route delivered to the watch (${messages.size} packets, $kb KB).",
-                )
+                ))
                 delay(600)   // let the watch open its navigation page before the live stream starts
                 engine.fix.value?.let { onFix(it, force = true) }
             } else {
-                _status.value = L("Chưa gửi được sang đồng hồ.", "Could not send to the watch.")
-            }
-        } finally {
-            sending = false
-            _isSending.value = false
-        }
-        if (pendingSend) {
-            pendingSend = false
-            val s = engine.state.value
-            val next = s.route
-            if (s.phase == NavPhase.NAVIGATING && !s.arrived && next != null && next.id != activeRouteId) {
-                sendRoute(next, isReroute = s.rerouted)
+                note(L("Chưa gửi được sang đồng hồ.", "Could not send to the watch."))
             }
         }
     }
 
     /** Roads, water and names for the watch map. A rider waiting off route gets at most 1.8 s of waiting (iOS `featuresQuickly`). */
     private suspend fun loadFeatures(route: RouteResult, quick: Boolean): MapFeatures {
-        _status.value = L("Đang tải bản đồ cho đồng hồ...", "Loading the watch map...")
+        note(L("Đang tải bản đồ cho đồng hồ...", "Loading the watch map..."))
         val found = try {
             withTimeoutOrNull(if (quick) 1_800L else 15_000L) { roadsService.features(route.coordinates) }
         } catch (e: IOException) {
@@ -202,7 +220,7 @@ class WatchSession private constructor(app: Application, private val engine: Nav
     }
 
     private fun onFix(fix: NavFix, force: Boolean = false) {
-        if (!live.active || sending) return
+        if (!live.active || (sending && !force)) return
         val now = System.currentTimeMillis()
         val s = engine.state.value
         val out = live.onFix(
@@ -217,9 +235,9 @@ class WatchSession private constructor(app: Application, private val engine: Nav
 
     private fun onEvent(e: WatchEvent) {
         when (e) {
-            is WatchEvent.Ack -> _status.value = L("Đồng hồ đã nhận lộ trình.", "The watch received the route.")
+            is WatchEvent.Ack -> note(L("Đồng hồ đã nhận lộ trình.", "The watch received the route."))
             is WatchEvent.Started -> {
-                _status.value = L("Đồng hồ đang dẫn đường.", "The watch is navigating.")
+                note(L("Đồng hồ đang dẫn đường.", "The watch is navigating."))
                 live.resetViewport()
                 engine.fix.value?.let { onFix(it, force = true) }
             }
@@ -232,11 +250,11 @@ class WatchSession private constructor(app: Application, private val engine: Nav
                 }
             }
             is WatchEvent.Arrived -> {
-                _status.value = L("Đồng hồ báo đã đến nơi.", "The watch reports arrival.")
+                note(L("Đồng hồ báo đã đến nơi.", "The watch reports arrival."))
                 endTrip()
             }
             is WatchEvent.Ended -> {
-                _status.value = L("Đồng hồ đã kết thúc dẫn đường.", "The watch ended navigation.")
+                note(L("Đồng hồ đã kết thúc dẫn đường.", "The watch ended navigation."))
                 endTrip()
             }
         }

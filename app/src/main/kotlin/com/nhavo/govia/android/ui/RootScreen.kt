@@ -2,6 +2,7 @@ package com.nhavo.govia.android.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Map
@@ -69,7 +70,7 @@ fun RootScreen(vm: MapViewModel) {
             }
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             MapScreen(vm)
             if (tab != AppTab.MAP) {
                 Surface(Modifier.fillMaxSize()) {

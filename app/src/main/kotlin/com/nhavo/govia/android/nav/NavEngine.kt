@@ -261,6 +261,8 @@ class NavEngine private constructor(private val app: Application) {
     private fun finishArrival() {
         simJob?.cancel(); simJob = null
         stopLocation()
+        app.stopService(Intent(app, NavService::class.java))
+        NavNotifications.cancel(app)
         _state.value = _state.value.copy(arrived = true, remainingMeters = 0.0, remainingSeconds = 0.0, nextTurn = null, metersToTurn = null)
     }
 
@@ -334,7 +336,12 @@ class NavEngine private constructor(private val app: Application) {
     }
 
     private val listener = object : LocationListenerCompat {
+        private var lastGpsAt = 0L
+
         override fun onLocationChanged(location: Location) {
+            // A coarse network fix is ignored while GPS is delivering (it would make the position jump).
+            if (location.provider == LocationManager.GPS_PROVIDER) lastGpsAt = System.currentTimeMillis()
+            else if (System.currentTimeMillis() - lastGpsAt < 5_000L) return
             val moving = location.hasBearing() && location.hasSpeed() && location.speed > 1.0f
             onFix(
                 NavFix(
@@ -352,6 +359,9 @@ class NavEngine private constructor(private val app: Application) {
         if (locationListening || !hasLocationPermission()) return
         val lm = app.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         runCatching { lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, listener, Looper.getMainLooper()) }
+            .onSuccess { locationListening = true }
+        // Network position as a fallback for the first seconds / indoors; GPS fixes win, see [listener].
+        runCatching { lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 2000L, 0f, listener, Looper.getMainLooper()) }
             .onSuccess { locationListening = true }
     }
 

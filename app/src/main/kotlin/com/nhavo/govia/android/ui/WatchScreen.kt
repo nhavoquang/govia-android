@@ -114,6 +114,14 @@ fun WatchScreen(openMap: () -> Unit, modifier: Modifier = Modifier) {
             }
         }
 
+        val log by session.log.collectAsState()
+        if (log.isNotEmpty()) Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(L("NHẬT KÝ KẾT NỐI", "CONNECTION LOG"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                log.take(12).forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+            }
+        }
+
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(L("CÁCH KẾT NỐI", "HOW TO CONNECT"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

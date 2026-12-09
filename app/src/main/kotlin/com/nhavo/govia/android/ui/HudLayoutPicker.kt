@@ -183,6 +183,7 @@ fun HudLayoutPicker(store: WatchSettingsStore, showSpeedLimit: Boolean) {
             val density = LocalDensity.current
             val wPx = constraints.maxWidth.toFloat()
             val hPx = constraints.maxHeight.toFloat()
+            val maxW = maxWidth   // captured here: the inner Box scope cannot read maxWidth
             val faceShapeUi: Shape = if (shape == FaceShape.RECTANGLE) RoundedCornerShape(maxWidth * 0.18f) else CircleShape
 
             Box(
@@ -219,7 +220,7 @@ fun HudLayoutPicker(store: WatchSettingsStore, showSpeedLimit: Boolean) {
                 Box(Modifier.fillMaxSize().border(3.5.dp, Color(0.35f, 0.35f, 0.35f), faceShapeUi))
                 Icon(
                     Icons.Filled.Navigation, null, tint = Color.White,
-                    modifier = Modifier.size(maxWidth * 0.08f).offset { centered(0.52f * wPx, 0.60f * hPx, (maxWidth * 0.08f).roundToPx()) },
+                    modifier = Modifier.size(maxW * 0.08f).offset { centered(0.52f * wPx, 0.60f * hPx, (maxW * 0.08f).roundToPx()) },
                 )
                 for (wd in widgets) {
                     val p = config.point(wd.slot)

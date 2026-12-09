@@ -63,12 +63,20 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
     fun hasPermission() = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    var pendingStart by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (result.values.any { it }) {
             controller?.enableLocation(context)
-            locate = LocateMode.FOLLOW
-            controller?.applyLocate(LocateMode.FOLLOW)
+            val start = pendingStart
+            pendingStart = false
+            if (start) {
+                engine.start(false)   // the Start button asked for GPS: go on now that it is allowed
+            } else {
+                locate = LocateMode.FOLLOW
+                controller?.applyLocate(LocateMode.FOLLOW)
+            }
         } else {
+            pendingStart = false
             Toast.makeText(context, L("Cần quyền vị trí để định vị.", "Location permission is needed to locate you."), Toast.LENGTH_SHORT).show()
         }
     }
@@ -161,6 +169,7 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
             onStart = { simulate ->
                 requestNotificationPermission()
                 if (!simulate && !hasPermission()) {
+                    pendingStart = true
                     permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                 } else {
                     engine.start(simulate)
