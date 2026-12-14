@@ -19,6 +19,8 @@ class Speaker(context: Context) {
     private var tts: TextToSpeech? = null
     private var focus: AudioFocusRequest? = null
     var muted = false
+    @Volatile private var lastId = ""
+    private var counter = 0
 
     /** True when the phone has no voice data for the language that was asked for (shown in the Watch tab / log by the caller). */
     @Volatile var voiceMissing = false
@@ -35,9 +37,11 @@ class Speaker(context: Context) {
             )
             tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {}
-                override fun onDone(utteranceId: String?) { release() }
+                // A flushed (replaced) prompt also ends: only the newest one gives the audio focus back.
+                override fun onDone(utteranceId: String?) { if (utteranceId == lastId) release() }
+                override fun onStop(utteranceId: String?, interrupted: Boolean) { if (utteranceId == lastId) release() }
                 @Deprecated("Deprecated in Java")
-                override fun onError(utteranceId: String?) { release() }
+                override fun onError(utteranceId: String?) { if (utteranceId == lastId) release() }
             })
         }
     }
@@ -48,7 +52,8 @@ class Speaker(context: Context) {
         val result = engine.setLanguage(Locale.forLanguageTag(if (vietnamese) "vi-VN" else "en-US"))
         voiceMissing = result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED
         duck()
-        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "govia")
+        lastId = "govia-${++counter}"
+        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, lastId)
     }
 
     fun stop() {

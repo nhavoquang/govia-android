@@ -525,7 +525,8 @@ object WatchPacker {
      * (0 = Light: <= 45 main road pts, 0 water; 1 = Medium: <= 90 pts, 0 water; 2 = Full: <= 160 pts,
      * <= 50 water pts) and caps the route at <= 120 vertices.
      */
-    fun slimMessages(route: WatchRoute, routeId: Int, roadDetail: Int = 0): List<String> {
+    /** [lineOnly]: no roads or water, because the map comes as pictures or the watch shows text only (iOS `lineOnly`). */
+    fun slimMessages(route: WatchRoute, routeId: Int, roadDetail: Int = 0, lineOnly: Boolean = false): List<String> {
         var slimRoute = route.route
         var slimTurns = route.turns
 
@@ -579,7 +580,7 @@ object WatchPacker {
             val nearBonus = if (d < 400) -1000.0 else 0.0
             return nearBonus + d - r.cls.toDouble() * 180
         }
-        val rankedRoads = route.roads.filter { it.cls >= minCls }.sortedBy { score(it) }
+        val rankedRoads = (if (lineOnly) emptyList() else route.roads).filter { it.cls >= minCls }.sortedBy { score(it) }
         val keptRoads = ArrayList<WatchRoute.Road>()
         for (r in rankedRoads) {
             if (r.points.size >= 2 && r.points.size <= roadBudget) {
@@ -591,7 +592,7 @@ object WatchPacker {
         val keptWater = ArrayList<List<XY>>()
         if (roadDetail >= 2) {
             var waterBudget = 50
-            for (w in route.water) {
+            for (w in (if (lineOnly) emptyList() else route.water)) {
                 if (w.size >= 3 && w.size <= waterBudget) {
                     waterBudget -= w.size
                     keptWater.add(w)

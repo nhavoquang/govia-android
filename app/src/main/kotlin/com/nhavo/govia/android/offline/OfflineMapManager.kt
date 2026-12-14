@@ -185,6 +185,8 @@ class OfflineMapManager private constructor(private val context: Context) {
         try {
             if (conn.responseCode != 200) throw IllegalStateException("HTTP ${conn.responseCode}")
             val expected = conn.contentLengthLong.takeIf { it > 0 } ?: item.sizeBytes
+            // The file is written to the cache first and then moved: refuse early when the phone has no room for it.
+            if (context.cacheDir.usableSpace < expected + 50_000_000L) throw java.io.IOException("not enough free space")
             var written = 0L
             var lastReport = 0L
             conn.inputStream.use { input ->
@@ -204,6 +206,8 @@ class OfflineMapManager private constructor(private val context: Context) {
                     }
                 }
             }
+            // A connection that ended early must not be installed as a (broken) map.
+            if (conn.contentLengthLong > 0 && written != conn.contentLengthLong) throw java.io.IOException("incomplete download")
         } finally {
             conn.disconnect()
         }

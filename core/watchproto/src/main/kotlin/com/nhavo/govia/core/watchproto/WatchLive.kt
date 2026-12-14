@@ -19,6 +19,8 @@ data class LiveOptions(
     val showStreetNames: Boolean = false,
     val showBlocks: Boolean = false,
     val showAlerts: Boolean = false,
+    /** Text-only or picture mode on the watch: no `vp` map stream (iOS skips it there). */
+    val noViewport: Boolean = false,
 )
 
 /**
@@ -304,7 +306,7 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
 
         // `vp` every ~150 m, centred on the snapped point (never raw jittery GPS), or when the grey overlay changes.
         val greyChanged = greyZ != sentGreyZ
-        if (wRoute != null) {
+        if (wRoute != null && !options.noViewport) {
             val lastCenter = lastViewportCenter
             val needVp = features.roads.isNotEmpty() &&
                 (force || lastCenter == null || Geo.distanceMeters(here, lastCenter) >= 150)

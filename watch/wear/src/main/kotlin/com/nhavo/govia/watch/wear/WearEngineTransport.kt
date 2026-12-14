@@ -155,8 +155,10 @@ class WearEngineTransport(
             else -> 2
         }
         if (!sendLock.tryLock()) {
-            if (kind == 2 && pending.any { it != null }) return false // vp never displaces anything
-            pending[kind] = message
+            synchronized(pending) {
+                if (kind == 2 && pending.any { it != null }) return false // vp never displaces anything
+                pending[kind] = message
+            }
             return true
         }
         scope.launch {
@@ -167,10 +169,11 @@ class WearEngineTransport(
     }
 
     private fun flushPending() {
-        val i = pending.indexOfFirst { it != null }
-        if (i < 0) return
-        val m = pending[i]!!
-        pending[i] = null
+        val m = synchronized(pending) {
+            val i = pending.indexOfFirst { it != null }
+            if (i < 0) return
+            pending[i]!!.also { pending[i] = null }
+        }
         if (sendLock.tryLock()) {
             scope.launch {
                 try { sendOne(m) } finally { sendLock.unlock() }

@@ -147,6 +147,10 @@ class NavEngine private constructor(private val app: Application) {
                 fail(L("Máy chủ chỉ đường đang lỗi, thử lại sau.", "The routing server has a problem, try again later."))
             } catch (e: IOException) {
                 fail(L("Không kết nối được máy chủ chỉ đường. Kiểm tra mạng.", "Could not reach the routing server. Check your connection."))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                fail(L("Có lỗi khi tìm đường, thử lại.", "Something went wrong finding the route, try again."))
             }
         }
     }
@@ -176,6 +180,14 @@ class NavEngine private constructor(private val app: Application) {
     /** Starts guidance on the selected route; [simulate] drives a fake GPS along it (no location permission needed). */
     fun start(simulate: Boolean) {
         val route = _state.value.route ?: return
+        if (!simulate && !hasLocationPermission()) {
+            // Only "approximate location" was allowed: GPS guidance cannot work with it.
+            fail(L(
+                "Cần quyền vị trí chính xác để dẫn đường. Bật trong Cài đặt của ứng dụng.",
+                "Precise location is needed for guidance. Turn it on in the app settings.",
+            ))
+            return
+        }
         stopNavigation()
         begin(route)
         _state.value = _state.value.copy(phase = NavPhase.NAVIGATING, arrived = false, simulating = simulate)
@@ -303,6 +315,11 @@ class NavEngine private constructor(private val app: Application) {
                 tracker?.rearmOffRoute()
                 _state.value = _state.value.copy(rerouteFailures = _state.value.rerouteFailures + 1)
             } catch (e: IOException) {
+                tracker?.rearmOffRoute()
+                _state.value = _state.value.copy(rerouteFailures = _state.value.rerouteFailures + 1)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 tracker?.rearmOffRoute()
                 _state.value = _state.value.copy(rerouteFailures = _state.value.rerouteFailures + 1)
             } finally {

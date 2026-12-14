@@ -99,6 +99,7 @@ class WatchSession private constructor(app: Application, private val engine: Nav
     private fun liveOptions(p: WatchPrefs) = LiveOptions(
         showSpeedLimit = p.showSpeedLimit, mapMode = p.config.mapMode, roadDetail = p.config.roadDetail.value,
         showStreetNames = p.showStreetNames, showBlocks = p.config.showBlocks, showAlerts = p.config.showAlerts,
+        noViewport = p.config.textOnly || p.config.bigPictureMode,
     )
 
     /** Navigation state, for the Watch tab. */
@@ -169,7 +170,7 @@ class WatchSession private constructor(app: Application, private val engine: Nav
         routeCounter += 1
         val id = routeCounter
         val cfg = WatchConfig.withPlatform(prefs.config.message(L10n.code))
-        val messages = listOf(cfg) + WatchPacker.slimMessages(wr, id, prefs.config.roadDetail.value) + WatchPacker.doneMessage(id)
+        val messages = listOf(cfg) + WatchPacker.slimMessages(wr, id, prefs.config.roadDetail.value, lineOnly = prefs.config.textOnly || prefs.config.bigPictureMode) + WatchPacker.doneMessage(id)
         val bytes = messages.sumOf { it.toByteArray().size }
         run {
             val report = transport.send(messages)
