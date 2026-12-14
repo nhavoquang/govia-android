@@ -53,5 +53,9 @@ class WatchEventsTest {
         assertNull(WatchEvents.parse("""{"id":7}"""))
         assertNull(WatchEvents.parse("""{"t":7}"""))
         assertNull(WatchEvents.parse("""{"t":"hello","id":7}"""))
+        assertEquals(WatchEvent.Look(7, 120.0, -45.0), WatchEvents.parse("""{"t":"look","id":7,"c":[120,-45]}"""))
+        assertEquals(WatchEvent.Look(7, null, null), WatchEvents.parse("""{"t":"look","id":7}"""))
+        assertNull(WatchEvents.parse("""{"t":"look","id":7,"c":[1]}"""))
+        assertNull(WatchEvents.parse("""{"t":"look","id":7,"c":["a",2]}"""))
     }
 }
