@@ -14,7 +14,7 @@ import kotlinx.serialization.json.JsonPrimitive
 internal object OsrmJson {
     class Response(val code: String, val message: String?, val routes: List<Route>?)
     class Route(val distance: Double, val duration: Double, val coordinates: List<List<Double>>, val legs: List<List<Step>>)
-    class Step(val distance: Double, val name: String, val type: String, val modifier: String?, val location: List<Double>)
+    class Step(val distance: Double, val name: String, val type: String, val modifier: String?, val location: List<Double>, val exit: Int? = null)
 
     fun decode(body: String): Response {
         val root = try {
@@ -49,6 +49,7 @@ internal object OsrmJson {
             name = str(o["name"], "name"),
             type = str(m["type"], "type"),
             modifier = optStr(m["modifier"], "modifier"),
+            exit = (m["exit"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull(),
             location = arr(m["location"], "location").map { num(it, "location") },
         )
     }

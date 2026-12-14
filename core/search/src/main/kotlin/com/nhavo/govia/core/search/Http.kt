@@ -20,6 +20,10 @@ interface HttpFetcher {
     /** POST with a form body (Overpass). Fakes that do not need it answer 501. */
     suspend fun postForm(url: String, form: String, timeoutMs: Int = 25_000, maxBytes: Int = 6_000_000): HttpResponse =
         HttpResponse(501, null, "")
+
+    /** POST with a JSON body (Valhalla). Fakes that do not need it answer 501. */
+    suspend fun postJson(url: String, json: String, timeoutMs: Int = 8_000, maxBytes: Int = 32_000_000): HttpResponse =
+        HttpResponse(501, null, "")
 }
 
 object Http {
@@ -77,6 +81,26 @@ class JavaHttpFetcher(private val userAgent: String = Http.USER_AGENT) : HttpFet
                 c.setRequestProperty("User-Agent", userAgent)
                 c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
                 c.outputStream.use { it.write(form.toByteArray(Charsets.UTF_8)) }
+                val code = c.responseCode
+                val stream: InputStream? = try { if (code >= 400) c.errorStream else c.inputStream } catch (e: IOException) { null }
+                val body = stream?.use { readLimited(it, maxBytes) } ?: ""
+                HttpResponse(code, null, body)
+            } finally {
+                c.disconnect()
+            }
+        }
+
+    override suspend fun postJson(url: String, json: String, timeoutMs: Int, maxBytes: Int): HttpResponse =
+        withContext(Dispatchers.IO) {
+            val c = URL(url).openConnection() as HttpURLConnection
+            try {
+                c.requestMethod = "POST"
+                c.doOutput = true
+                c.connectTimeout = timeoutMs
+                c.readTimeout = timeoutMs
+                c.setRequestProperty("User-Agent", userAgent)
+                c.setRequestProperty("Content-Type", "application/json")
+                c.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
                 val code = c.responseCode
                 val stream: InputStream? = try { if (code >= 400) c.errorStream else c.inputStream } catch (e: IOException) { null }
                 val body = stream?.use { readLimited(it, maxBytes) } ?: ""

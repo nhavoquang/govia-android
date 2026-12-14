@@ -72,7 +72,12 @@ class VoicePrompts {
             "right" -> pick(vietnamese, "rẽ phải", "turn right")
             "sharp_left" -> pick(vietnamese, "rẽ ngoặt trái", "make a sharp left")
             "sharp_right" -> pick(vietnamese, "rẽ ngoặt phải", "make a sharp right")
-            "uturn" -> pick(vietnamese, "quay đầu xe", "make a U-turn")
+            "uturn", "uturn_left" -> pick(vietnamese, "quay đầu sang trái", "make a left U-turn")
+            "uturn_right" -> pick(vietnamese, "quay đầu sang phải", "make a right U-turn")
+            "rb1" -> pick(vietnamese, "vào vòng xuyến, rẽ ra lối thứ nhất", "enter the roundabout and take the first exit")
+            "rb2" -> pick(vietnamese, "vào vòng xuyến, rẽ ra lối thứ hai", "enter the roundabout and take the second exit")
+            "rb3" -> pick(vietnamese, "vào vòng xuyến, rẽ ra lối thứ ba", "enter the roundabout and take the third exit")
+            "rb4" -> pick(vietnamese, "vào vòng xuyến, rẽ ra lối thứ tư", "enter the roundabout and take the fourth exit")
             else -> pick(vietnamese, "đi thẳng", "continue straight")
         }
     }

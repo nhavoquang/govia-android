@@ -64,7 +64,7 @@ enum class TravelMode(val raw: String) {
 }
 
 /** Where a route's path came from (port of iOS `RouteSource`; Android has no Apple Maps routes). */
-enum class RouteSource { OSM, VALHALLA }
+enum class RouteSource { OSM, VALHALLA, VALHALLA_ONLINE }
 
 /** A computed route (port of iOS `RouteResult`). */
 data class RouteResult(

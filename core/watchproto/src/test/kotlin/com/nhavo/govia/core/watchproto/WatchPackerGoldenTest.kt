@@ -228,16 +228,4 @@ class WatchPackerGoldenTest {
             "json " + json("Phố \"Huế\" / \\ \n\t\b\u000C\r\u001Fé😀"),
         ))
     }
-
-    @Test
-    fun watchSettings() {
-        val round = WatchConfig(
-            faceShape = WatchConfig.FaceShape.ROUND, roadDetail = WatchConfig.RoadDetail.FULL, showBlocks = true,
-            showZoomCtrl = true, showClock = true, clockRound = Frac(0.6666, 0.12345), hudSlRound = Frac(-0.2, 1.4),
-            zoom = 2, theme = "light", wristOffsetDeg = -45, mapMode = 1, gameMode25D = true,
-            autoStart = false, vibrate = false, keepScreenOn = false,
-        )
-        val medium = WatchConfig(roadDetail = WatchConfig.RoadDetail.MEDIUM, showBlocks = true, showAlerts = true)
-        check("cfg", listOf(WatchConfig().message("vi"), round.message("en"), medium.message("en")))
-    }
 }

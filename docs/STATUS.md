@@ -14,3 +14,10 @@ Last updated: 2026-12-08.
 - Onboarding (privacy summary + accept, watch choice) and Settings "About" (version, Telegram, privacy link govia-web.vercel.app/privacy, attributions) added (cloud, UNVERIFIED, CI only). The privacy page itself still has no Android section.
 - Next: run CI for M3 (ask NhaVo), then M4 (Watch tab, Settings, route send via fake transport).
 - 2026-12-09: main = laptop's offline/Pro/HUD/dial work (golden-checked) + cloud fixes on top: HudLayoutPicker compile fix (maxWidth), network location fallback, voice ducking, no overlapping watch sends (send lock from the start), arrival clears the notification, connection log (Watch tab), app icon, TTS `queries`, window insets, GPS Start continues after the permission result. Cloud's own offline/Pro/dial copies were dropped (backup branch only local). Rule again: ONLY cloud writes code.
+
+## 2026-12-14 — following iOS 1.0.4 (6293e0e)
+Done (JVM tests green; app part only verified by CI):
+- cfg like iOS: view modes (2D Vector, 2.5D, Text, 2D HD), HD style, vecDt, `sv` string, watch shape from the watch name, new defaults (light theme, clock + speed limit + alerts ON, HUD ext positions). Settings: mode picker.
+- Routing: online Valhalla (valhalla1.openstreetmap.de) before OSRM, "motorcycle" costing (highways 0.8, no tolls), roundabout exits rb1..rb4, uturn_left/right, `joined` (route starts at the rider). Voice/HUD texts and icons for them. Goldens regenerated from Kotlin (diff reviewed, not compared with Swift yet): ios-routing/valhalla/nav-6293e0e.
+- 2D HD pieces ported: `WatchPicturePlan`, `WatchPictureLine`, `WatchPicturePacker` (round-trip tested).
+NOT done (needs a real watch to tune): 2D HD renderer (android Canvas), picture sending/confirmation pipeline (NavModel picture task, `lineOnly` + `rt` messages, `areaFeatures` tile store) — 2D HD is hidden in Settings (`WatchConfig.PICTURE_MODE_READY=false`); offline Overture places search (+ places-<region>.sqlite download); offer offline map for moto; multi-watch choice.

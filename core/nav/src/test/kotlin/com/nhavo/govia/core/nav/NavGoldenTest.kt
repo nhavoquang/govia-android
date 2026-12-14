@@ -151,7 +151,7 @@ class NavGoldenTest {
 
     @Test
     fun matchesIosNavigationLogicLineByLine() {
-        val expected = resource("golden/ios-nav-d02126e.txt").replace("\r\n", "\n").trimEnd('\n').split('\n')
+        val expected = resource("golden/ios-nav-6293e0e.txt").replace("\r\n", "\n").trimEnd('\n').split('\n')
         val actual = kotlinLines()
         var ulpLines = 0
         for (i in 0 until minOf(expected.size, actual.size)) {

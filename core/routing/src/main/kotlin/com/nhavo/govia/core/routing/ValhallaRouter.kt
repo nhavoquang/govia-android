@@ -109,11 +109,12 @@ class ValhallaRouter(private val engine: OfflineEngine, private val vietnamese: 
                 })
                 when (mode) {
                     TravelMode.MOTO -> {
-                        // Vietnam motorbike profile: avoid expressways (cao tốc), allow urban streets and alleys.
-                        put("costing", "motor_scooter")
+                        // Vietnam motorbike profile: "motorcycle" (not motor_scooter) so alleys tagged motorcycle-only are used;
+                        // National Highways (trunk) allowed, expressways stay off (use_tolls 0).
+                        put("costing", "motorcycle")
                         putJsonObject("costing_options") {
-                            putJsonObject("motor_scooter") {
-                                put("use_highways", 0.0); put("use_primary", 0.65); put("top_speed", 60); put("use_ferry", 0.5)
+                            putJsonObject("motorcycle") {
+                                put("use_highways", 0.8); put("use_tolls", 0.0); put("use_trails", 0.0); put("top_speed", 60); put("use_ferry", 0.5)
                             }
                         }
                     }
@@ -223,7 +224,14 @@ class ValhallaRouter(private val engine: OfflineEngine, private val vietnamese: 
                                 mergedExit = true
                             }
                         }
-                        val dir = roundaboutDirection(legCoords, beginIdx, exitEndIdx)
+                        val exitCount = m["roundabout_exit_count"].int()
+                        val dir = if (exitCount != null && exitCount >= 1) "rb${min(exitCount, 4)}"
+                        else when (roundaboutDirection(legCoords, beginIdx, exitEndIdx)) {
+                            "right", "sharp_right" -> "rb1"
+                            "left", "sharp_left" -> "rb3"
+                            "uturn" -> "rb4"
+                            else -> "rb2"
+                        }
                         val dist = pendingDistance
                         pendingDistance = segMeters + exitSegMeters
                         turns += RouteTurn(dir, dist, street, coord)
@@ -329,7 +337,8 @@ class ValhallaRouter(private val engine: OfflineEngine, private val vietnamese: 
         /** Valhalla maneuver type codes (1..37) to GoVia's 7 turn directions. */
         private fun mapDirection(type: Int): String = when (type) {
             4, 5, 6 -> "arrive"
-            12, 13 -> "uturn"
+            12 -> "uturn_right"
+            13 -> "uturn_left"
             11, 21 -> "sharp_right"
             14, 17 -> "sharp_left"
             9, 10, 20, 23 -> "right"

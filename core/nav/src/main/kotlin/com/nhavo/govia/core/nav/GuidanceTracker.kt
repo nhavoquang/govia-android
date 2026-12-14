@@ -180,7 +180,12 @@ class GuidanceTracker(val route: RouteResult) {
             "right" -> pick(vietnamese, "rẽ phải", "turn right")
             "sharp_left" -> pick(vietnamese, "rẽ gắt trái", "sharp left")
             "sharp_right" -> pick(vietnamese, "rẽ gắt phải", "sharp right")
-            "uturn" -> pick(vietnamese, "quay đầu", "make a U-turn")
+            "uturn", "uturn_left" -> pick(vietnamese, "quay đầu trái", "make a left U-turn")
+            "uturn_right" -> pick(vietnamese, "quay đầu phải", "make a right U-turn")
+            "rb1" -> pick(vietnamese, "vào vòng xuyến, ra lối thứ nhất", "take the 1st roundabout exit")
+            "rb2" -> pick(vietnamese, "vào vòng xuyến, ra lối thứ hai", "take the 2nd roundabout exit")
+            "rb3" -> pick(vietnamese, "vào vòng xuyến, ra lối thứ ba", "take the 3rd roundabout exit")
+            "rb4" -> pick(vietnamese, "vào vòng xuyến, ra lối thứ tư", "take the 4th roundabout exit")
             "arrive" -> pick(vietnamese, "tới nơi", "arrive")
             else -> pick(vietnamese, "đi thẳng", "go straight")
         }

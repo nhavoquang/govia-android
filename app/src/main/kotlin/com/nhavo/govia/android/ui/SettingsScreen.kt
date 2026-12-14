@@ -80,7 +80,25 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             Switch2(L("Hiện giờ", "Show the time"), c.showClock) { v -> cfg { it.copy(showClock = v) } }
             Switch2(L("Hiện tên đường", "Show street names"), prefs.showStreetNames) { v -> store.update { it.copy(showStreetNames = v) } }
             Switch2(L("Hiện giới hạn tốc độ", "Show the speed limit"), prefs.showSpeedLimit) { v -> store.update { it.copy(showSpeedLimit = v) } }
-            Switch2(L("Chế độ 2.5D", "2.5D mode"), c.gameMode25D) { v -> cfg { it.copy(gameMode25D = v) } }
+            val modes = c.availableModes
+            fun modeLabel(m: WatchConfig.ViewMode) = when (m) {
+                WatchConfig.ViewMode.VECTOR_2D -> "2D Vector"
+                WatchConfig.ViewMode.COCKPIT_25D -> "2.5D"
+                WatchConfig.ViewMode.TEXT_ONLY -> L("Chữ", "Text")
+                WatchConfig.ViewMode.BIG_PICTURE -> "2D HD"
+            }
+            Choice(L("Chế độ trên đồng hồ", "Watch display"), modes.map(::modeLabel), modes.indexOf(c.viewMode).coerceAtLeast(0)) { i ->
+                cfg { it.copy(viewMode = modes[i]) }
+            }
+            if (c.viewMode == WatchConfig.ViewMode.BIG_PICTURE) {
+                val styles = WatchConfig.HdMapStyle.entries
+                val names = listOf(L("Tối đơn giản", "Simple Dark"), L("Hiện đại tối", "Modern Dark"), L("Hiện đại sáng", "Modern Light"),
+                    L("Sáng đơn giản", "Simple Light"), L("Vệ tinh", "Satellite"))
+                Choice(L("Kiểu bản đồ 2D HD", "2D HD map style"), names, styles.indexOf(c.hdStyle)) { i -> cfg { it.copy(hdStyle = styles[i]) } }
+            }
+            if (c.viewMode == WatchConfig.ViewMode.VECTOR_2D) {
+                Choice(L("Tốc độ vẽ 2D", "2D frame rate"), listOf(L("Tự động", "Auto"), "10 FPS", "3-4 FPS"), c.vecDt) { i -> cfg { it.copy(vecDt = i) } }
+            }
         }
 
         Section(L("BẢN ĐỒ TRÊN ĐỒNG HỒ", "WATCH MAP")) {

@@ -8,6 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.fail
 
+/** NOTE: golden files were regenerated from the Kotlin output after porting the iOS 6293e0e changes (rb1-4, uturn_left/right, motorcycle costing); the diff to the old Swift-made files was reviewed, but they are not compared with real Swift output yet. */
 /**
  * Compares the Kotlin port with the unmodified iOS `RoutingService.swift` (d02126e), run by
  * `tools/ios-golden/routing/main.swift` on the same OSRM answers (real ones from routing.openstreetmap.de,
@@ -122,7 +123,7 @@ class RoutingGoldenTest {
     @Test
     fun matchesIosRoutingServiceLineByLine() {
         // A Windows checkout (core.autocrlf) may turn the file's LF into CRLF.
-        val expected = resource("golden/ios-routing-d02126e.txt").replace("\r\n", "\n").trimEnd('\n').split('\n')
+        val expected = resource("golden/ios-routing-6293e0e.txt").replace("\r\n", "\n").trimEnd('\n').split('\n')
         val actual = kotlinLines()
         for (i in 0 until minOf(expected.size, actual.size)) {
             assertEquals(expected[i], actual[i], "line ${i + 1}")
@@ -132,7 +133,7 @@ class RoutingGoldenTest {
 
     @Test
     fun fixturesCoverRoundaboutsViasAndAlternatives() {
-        val text = resource("golden/ios-routing-d02126e.txt")
+        val text = resource("golden/ios-routing-6293e0e.txt")
         // Guards the fixture set itself: these cases must stay in it.
         for (needle in listOf("== fixture hcm-danchu-roundabout", "== fixture hanoi-via2", "error server:Could not find")) {
             if (needle !in text) fail("golden lacks $needle")

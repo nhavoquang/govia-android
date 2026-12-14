@@ -54,11 +54,11 @@ import com.nhavo.govia.core.nav.GuidanceTracker
 import com.nhavo.govia.core.nav.NavText
 
 private fun turnIcon(direction: String): ImageVector = when (direction) {
-    "left" -> Icons.Filled.TurnLeft
-    "right" -> Icons.Filled.TurnRight
+    "left", "rb3" -> Icons.Filled.TurnLeft
+    "right", "rb1" -> Icons.Filled.TurnRight
     "sharp_left" -> Icons.Filled.TurnSharpLeft
     "sharp_right" -> Icons.Filled.TurnSharpRight
-    "uturn" -> Icons.Filled.UTurnLeft
+    "uturn", "uturn_left", "uturn_right", "rb4" -> Icons.Filled.UTurnLeft
     "arrive" -> Icons.Filled.Flag
     else -> Icons.Filled.Straight
 }

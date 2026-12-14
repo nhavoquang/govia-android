@@ -2,6 +2,7 @@ package com.nhavo.govia.core.routing
 
 import com.nhavo.govia.core.model.LatLon
 import com.nhavo.govia.core.model.RouteResult
+import com.nhavo.govia.core.model.RouteSource
 import com.nhavo.govia.core.model.RouteTurn
 import com.nhavo.govia.core.model.TravelMode
 import com.nhavo.govia.core.search.HttpFetcher
@@ -38,7 +39,26 @@ class RoutingService(
     private val http: HttpFetcher,
     private val baseUrl: String = "https://routing.openstreetmap.de",
     private val offline: ValhallaRouter? = null,
+    /** FOSSGIS Valhalla server, asked before OSRM: it has a real motorbike profile ("motorcycle"). */
+    private val valhallaUrl: String = "https://valhalla1.openstreetmap.de/route",
+    private val vietnamese: () -> Boolean = { true },
 ) {
+    /** Routes from the online Valhalla server; null when it is down, busy or finds nothing (then OSRM is asked). */
+    private suspend fun onlineValhalla(
+        from: LatLon, to: LatLon, vias: List<Pair<LatLon, Double>> = emptyList(), mode: TravelMode, heading: Double?, alternates: Int,
+    ): List<RouteResult>? {
+        return try {
+            val body = ValhallaRouter.buildRequestJson(from, to, vias, mode, heading, alternates, vietnamese())
+            val r = http.postJson(valhallaUrl, body, timeoutMs = 8_000, maxBytes = MAX_BYTES)
+            if (r.code != 200) return null
+            ValhallaRouter.parseAll(r.body).map { it.copy(source = RouteSource.VALHALLA_ONLINE) }.takeIf { it.isNotEmpty() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     /** iOS `try? await ValhallaRouter...`: any offline failure means "ask OSRM". */
     private suspend fun <T> tryOffline(block: suspend (ValhallaRouter) -> T): T? {
         val router = offline?.takeIf { it.isAvailable } ?: return null
@@ -58,6 +78,10 @@ class RoutingService(
      */
     suspend fun route(from: LatLon, to: LatLon, mode: TravelMode, heading: Double? = null): RouteResult {
         tryOffline { it.route(from, to, mode, heading) }?.let { return calibrateVietnamDuration(it, mode) }
+        if (heading != null) onlineValhalla(from, to, mode = mode, heading = heading, alternates = 0)?.firstOrNull()
+            ?.let { return calibrateVietnamDuration(it, mode) }
+        onlineValhalla(from, to, mode = mode, heading = null, alternates = 0)?.firstOrNull()
+            ?.let { return calibrateVietnamDuration(it, mode) }
         if (heading != null) {
             try {
                 return calibrateVietnamDuration(parse(download(url(baseUrl, from, to, mode, heading))), mode)
@@ -80,6 +104,9 @@ class RoutingService(
         tryOffline { it.routes(from, to, mode) }?.takeIf { it.isNotEmpty() }?.let { offline ->
             return filterReasonableAlternatives(offline.map { calibrateVietnamDuration(it, mode) })
         }
+        onlineValhalla(from, to, mode = mode, heading = null, alternates = 2)?.let { online ->
+            return filterReasonableAlternatives(online.map { calibrateVietnamDuration(it, mode) })
+        }
         val raw = parseAll(download(url(baseUrl, from, to, mode, null, alternatives = true)))
         return filterReasonableAlternatives(raw.map { calibrateVietnamDuration(it, mode) })
     }
@@ -90,6 +117,7 @@ class RoutingService(
      */
     suspend fun route(from: LatLon, to: LatLon, vias: List<Pair<LatLon, Double>>, mode: TravelMode): RouteResult {
         tryOffline { it.route(from, to, vias, mode) }?.let { return calibrateVietnamDuration(it, mode) }
+        onlineValhalla(from, to, vias, mode, heading = null, alternates = 0)?.firstOrNull()?.let { return calibrateVietnamDuration(it, mode) }
         return calibrateVietnamDuration(parse(download(viaUrl(baseUrl, from, to, vias, mode))), mode)
     }
 
@@ -98,6 +126,21 @@ class RoutingService(
         http.get(url, timeoutMs = TIMEOUT_MS, maxBytes = MAX_BYTES).body
 
     companion object {
+        /**
+         * When the router began the route away from the rider (on a road it does not know or may not use), the route
+         * starts at the rider: a straight piece to where the router began it, so the phone, the watch and the
+         * off-route check agree that the rider is on the route (iOS `NavModel.joined`).
+         */
+        fun joined(r: RouteResult, start: LatLon): RouteResult {
+            val first = r.coordinates.firstOrNull() ?: return r
+            val dLat = (first.lat - start.lat) * 111_320.0
+            val dLon = (first.lon - start.lon) * 111_320.0 * kotlin.math.cos(start.lat * Math.PI / 180)
+            val gap = kotlin.math.sqrt(dLat * dLat + dLon * dLon)
+            if (gap <= 25 || gap >= 300) return r
+            val turns = if (r.turns.isEmpty()) r.turns else listOf(r.turns[0].copy(distance = r.turns[0].distance + gap)) + r.turns.drop(1)
+            return r.copy(coordinates = listOf(start) + r.coordinates, distance = r.distance + gap, duration = r.duration + gap / 4, turns = turns)
+        }
+
         const val MAX_ALTERNATIVES = 3
         const val TIMEOUT_MS = 20_000
 
@@ -184,7 +227,7 @@ class RoutingService(
                 "right", "slight right" -> "right"
                 "sharp left" -> "sharp_left"
                 "sharp right" -> "sharp_right"
-                "uturn" -> "uturn"
+                "uturn" -> "uturn_left"
                 else -> "straight"
             }
         }
@@ -237,7 +280,14 @@ class RoutingService(
                                 if (streetName.isEmpty() && after.name.isNotEmpty()) streetName = after.name
                             }
                         }
-                        if (loc.size > 1) dir = inferRoundaboutDirection(coordinates, turnCoord, exitCoord)
+                        val ex = next.exit
+                        dir = if (ex != null && ex >= 1) "rb${min(ex, 4)}"
+                        else if (loc.size > 1) when (inferRoundaboutDirection(coordinates, turnCoord, exitCoord)) {
+                            "right", "sharp_right" -> "rb1"
+                            "left", "sharp_left" -> "rb3"
+                            "uturn" -> "rb4"
+                            else -> "rb2"
+                        } else "rb2"
                     } else if ((mMod == "slight right" || mMod == "slight left") &&
                         ((streetName.isNotEmpty() && streetName == steps[k].name) || mType == "continue" || mType == "new name") &&
                         loc.size > 1

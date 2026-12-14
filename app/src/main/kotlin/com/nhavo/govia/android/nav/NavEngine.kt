@@ -92,6 +92,7 @@ class NavEngine private constructor(private val app: Application) {
     /** Offline Valhalla first when a region is downloaded (like iOS), else OSRM. */
     private val router = RoutingService(
         JavaHttpFetcher(), offline = ValhallaRouter(ValhallaEngine.get(app)) { L10n.vietnamese },
+        vietnamese = { L10n.vietnamese },
     )
     private val speaker = Speaker(app)
     private val voice = VoicePrompts()
@@ -138,7 +139,7 @@ class NavEngine private constructor(private val app: Application) {
         planJob?.cancel()
         planJob = scope.launch {
             try {
-                val found = router.routes(from, LatLon(place.lat, place.lon), mode)
+                val found = router.routes(from, LatLon(place.lat, place.lon), mode).map { RoutingService.joined(it, from) }
                 _state.value = _state.value.copy(phase = NavPhase.CHOOSING, routes = found, selected = 0)
             } catch (e: RoutingException.NoRoute) {
                 fail(L("Không tìm thấy đường đi tới đây.", "No route to this place."))

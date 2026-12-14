@@ -1,7 +1,7 @@
 == danang-dragonbridge-airport-moto-heading
 route valhalla d=40a87a0000000000 t=407bddbe76c8b439 n=122 first=40300facb4289119,405b0e8a6dacabc5 last=40300ded288ce704,405b0cefa1e3eaf7 sum=991492b813016495
-turn straight|4090cc0000000000|Đường Nguyễn Văn Linh|40300f92d1287c20,405b0de56cd6c2f0
-turn left|4097240000000000|Hướng đi Ga Quốc nội|40300edd15f02c4d,405b0d09635610ae
+turn rb4|4090cc0000000000|Đường Nguyễn Văn Linh|40300f92d1287c20,405b0de56cd6c2f0
+turn rb4|4097240000000000|Hướng đi Ga Quốc nội|40300edd15f02c4d,405b0d09635610ae
 turn right|4071500000000000|Ga Đến Quốc nội|40300e43cc07aaef,405b0d0bb6ed6777
 turn left|4055400000000000|Đường Lối vào Ga đến|40300e2b5a20ddc6,405b0d009b30728f
 turn right|405a400000000000||40300deedcc20d56,405b0cff4fd6d7e9
@@ -16,10 +16,10 @@ turn right|40974c0000000000|Phố Đào Tấn|403507d987c6327f,405a7438c111ada7
 turn left|4093240000000000|Đường Bưởi|403508d8665e02eb,405a73862f5989df
 turn right|4082f00000000000|Đường Cầu Giấy|403507b8c32a8c9c,405a734e11dbca97
 turn left|40a2920000000000|QL.32|4035097460242d06,405a71fab53d640f
-turn uturn|4092ec0000000000|QL.32|40350a00f345069a,405a7142e9899bf6
+turn uturn_left|4092ec0000000000|QL.32|40350a00f345069a,405a7142e9899bf6
 turn right|406d800000000000|Đường Lê Đức Thọ|403509cf4623d0c0,405a716223e18698
-turn straight|4096680000000000|Đường Lê Đức Thọ|403506b2af145522,405a71203e63e8de
-turn straight|4070f00000000000|Đường Lê Đức Thọ|4035062328f9f44d,405a71104d551d69
+turn rb2|4096680000000000|Đường Lê Đức Thọ|403506b2af145522,405a71203e63e8de
+turn rb2|4070f00000000000|Đường Lê Đức Thọ|4035062328f9f44d,405a71104d551d69
 turn right|4070300000000000||4035058ec95bff04,405a7108787485e4
 turn sharp_left|4069800000000000||4035059ec7000432,405a70e8ee6b8306
 turn arrive|4079c00000000000||403504e1b4bb5e0f,405a70e9ee45c359
@@ -34,10 +34,10 @@ turn right|4058000000000000|Phố Huỳnh Thúc Kháng|4035045a2d72ffd2,405a742a
 turn left|4089880000000000|Đường Nguyễn Chí Thanh|4035051947cfa26a,405a73b8950763a2
 turn left|4074f00000000000|Cầu vượt Nguyễn Chí Thanh - Trần Duy Hưng|4035046bbdbe3c10,405a739f98b71b8b
 turn left|4081480000000000|Đường Trần Duy Hưng|403503852f7f498c,405a73630ec31162
-turn straight|40964c0000000000|Đại lộ Thăng Long|40350175e2046c76,405a72b4d48882f1
+turn rb1|40964c0000000000|Đại lộ Thăng Long|40350175e2046c76,405a72b4d48882f1
 turn right|409fc00000000000|Đường Lê Quang Đạo|4035013cddd6e04c,405a7189b951c5c5
-turn straight|40997c0000000000|Đường Lê Đức Thọ|4035046fac6045bb,405a711b25f633ce
-turn uturn|4086500000000000|Đường Lê Đức Thọ|403506107b784663,405a71167ec7863c
+turn rb1|40997c0000000000|Đường Lê Đức Thọ|4035046fac6045bb,405a711b25f633ce
+turn rb4|4086500000000000|Đường Lê Đức Thọ|403506107b784663,405a71167ec7863c
 turn right|4075400000000000||4035058ec95bff04,405a7108787485e4
 turn sharp_left|4069800000000000||4035059ec7000432,405a70e8ee6b8306
 turn arrive|4079c00000000000||403504e1b4bb5e0f,405a70e9ee45c359
@@ -48,14 +48,14 @@ turn left|40921c0000000000|Phố Sơn Tây|403508636b096356,405a751fff79c843
 turn right|40974c0000000000|Phố Đào Tấn|403507d987c6327f,405a7438c111ada7
 turn left|4093240000000000|Đường Bưởi|403508d8665e02eb,405a73862f5989df
 turn right|40960c0000000000|Cầu Cót|40350629f9ce8d97,405a7317df19d66b
-turn right|4054800000000000|Phố Yên Hòa|40350616a4873366,405a730c0ad03d9b
+turn rb2|4054800000000000|Phố Yên Hòa|40350616a4873366,405a730c0ad03d9b
 turn left|407d000000000000|Phố Yên Hòa|4035060902de00d2,405a72c5d6388659
 turn right|4073f00000000000|Phố Trung Kính|40350587f88765ba,405a72a1a500d5e9
 turn left|406be00000000000|Phố Dương Đình Nghệ|403505fa43fe5c92,405a72909aed56b0
-turn straight|4087b80000000000|Phố Dương Đình Nghệ|403504ec636b0963,405a7230c67168f9
+turn rb2|4087b80000000000|Phố Dương Đình Nghệ|403504ec636b0963,405a7230c67168f9
 turn right|40986c0000000000|Đường Lê Quang Đạo|403502d45e9185cf,405a716bb1290258
-turn straight|408b100000000000|Đường Lê Đức Thọ|4035046fac6045bb,405a711b25f633ce
-turn uturn|4086500000000000|Đường Lê Đức Thọ|403506107b784663,405a71167ec7863c
+turn rb1|408b100000000000|Đường Lê Đức Thọ|4035046fac6045bb,405a711b25f633ce
+turn rb4|4086500000000000|Đường Lê Đức Thọ|403506107b784663,405a71167ec7863c
 turn right|4075400000000000||4035058ec95bff04,405a7108787485e4
 turn sharp_left|4069800000000000||4035059ec7000432,405a70e8ee6b8306
 turn arrive|4079c00000000000||403504e1b4bb5e0f,405a70e9ee45c359
@@ -66,7 +66,7 @@ turn left|4083380000000000|Phố Quán Sứ|4035070d51f81a58,405a7624af0bf1a6
 turn right|4061000000000000|Phố Hai Bà Trưng|403506c0a4a05dd9,405a761e8e608073
 turn left|4081b00000000000|Phố Trần Quý Cáp|4035071cda2b5a21,405a75c95bff0457
 turn right|4073900000000000||4035066b3fe9fadb,405a75c026cc1ca4
-turn uturn|402e000000000000||4035066b50b0f27c,405a75bdbe3c1052
+turn uturn_left|402e000000000000||4035066b50b0f27c,405a75bdbe3c1052
 turn right|402e000000000000|Phố Trần Quý Cáp|4035066b3fe9fadb,405a75c026cc1ca4
 turn right|4056400000000000|Ngõ 88 Trần Quý Cáp|4035063704790b85,405a75bf7f06705d
 turn left|403d000000000000|Ngõ 88 Trần Quý Cáp|403506362a5e785b,405a75bb05faebc4
@@ -83,10 +83,10 @@ turn right|4091780000000000|Phố Thái Hà|4035038f14db5958,405a74660a201472
 turn left|4094540000000000|Đường Nguyễn Chí Thanh|4035051947cfa26a,405a73b8950763a2
 turn left|4074f00000000000|Cầu vượt Nguyễn Chí Thanh - Trần Duy Hưng|4035046bbdbe3c10,405a739f98b71b8b
 turn left|4081480000000000|Đường Trần Duy Hưng|403503852f7f498c,405a73630ec31162
-turn straight|40964c0000000000|Đại lộ Thăng Long|40350175e2046c76,405a72b4d48882f1
+turn rb1|40964c0000000000|Đại lộ Thăng Long|40350175e2046c76,405a72b4d48882f1
 turn right|409fc00000000000|Đường Lê Quang Đạo|4035013cddd6e04c,405a7189b951c5c5
-turn straight|40997c0000000000|Đường Lê Đức Thọ|4035046fac6045bb,405a711b25f633ce
-turn uturn|4086500000000000|Đường Lê Đức Thọ|403506107b784663,405a71167ec7863c
+turn rb1|40997c0000000000|Đường Lê Đức Thọ|4035046fac6045bb,405a711b25f633ce
+turn rb4|4086500000000000|Đường Lê Đức Thọ|403506107b784663,405a71167ec7863c
 turn right|4075400000000000||4035058ec95bff04,405a7108787485e4
 turn sharp_left|4069800000000000||4035059ec7000432,405a70e8ee6b8306
 turn arrive|4079c00000000000||403504e1b4bb5e0f,405a70e9ee45c359
@@ -96,9 +96,9 @@ turn left|4053c00000000000|Lê Thánh Tôn|40258bb320535c9e,405aac9e6687f456
 turn right|4063000000000000|Trương Định|40258b50b0f27bb3,405aac8b545c78a7
 turn right|4058800000000000|Lý Tự Trọng|40258babc947064f,405aac82517e77d5
 turn right|4098940000000000|Tôn Đức Thắng|402590cd855970b5,405aad26fa3fcc9f
-turn uturn|4073000000000000|Tôn Đức Thắng|40258fd6d7e889c2,405aad47dc37a3db
+turn uturn_left|4073000000000000|Tôn Đức Thắng|40258fd6d7e889c2,405aad47dc37a3db
 turn right|406da00000000000|Nguyễn Hữu Cảnh|402590900c521dda,405aad36006d0d4a
-turn straight|4098980000000000|Nguyễn Hữu Cảnh|402594156e264e48,405aaddb1209edc0
+turn rb2|4098980000000000|Nguyễn Hữu Cảnh|402594156e264e48,405aaddb1209edc0
 turn right|408be00000000000||4025979acffa7eb7,405aae06466b1e5c
 turn left|4059800000000000|Vạn Hoa 4|4025974a1272c94b,405aae109070fbec
 turn right|4073300000000000||40259760e0eb67c3,405aae372e6a7696
@@ -127,7 +127,7 @@ turn arrive|4054800000000000||40259720c8cd63cc,405aae2f72b45283
 == hcm-danchu-moto-alt
 route valhalla d=408c300000000000 t=4065234bc6a7ef9e n=47 first=40258f51697f1f9b,405aab763a190082 last=40258d4fbdad7519,405aabd70a3d70a4 sum=38d5a2771001d5c5
 turn left|4052400000000000|Cách Mạng Tháng Tám|40258f1151611ba4,405aab6ece13f4aa
-turn straight|4075b00000000000|Cách Mạng Tháng Tám|40258e4f765fd8ae,405aab9ce075f6fd
+turn rb3|4075b00000000000|Cách Mạng Tháng Tám|40258e4f765fd8ae,405aab9ce075f6fd
 turn arrive|407e000000000000||40258d4fbdad7519,405aabd70a3d70a4
 route valhalla d=40915c0000000000 t=406a00f5c28f5c29 n=46 first=40258f51697f1f9b,405aab763a190082 last=40258d4fbdad7519,405aabd70a3d70a4 sum=37a02938433d6c6c
 turn right|405f800000000000|Nguyễn Thông|40258fbefd00713f,405aab831f03d146
@@ -140,7 +140,7 @@ turn right|4045800000000000|Điện Biên Phủ|402599513f8db489,405aad2f5989df1
 turn sharp_right|408ea00000000000||402595fd694ccab4,405aacccea28fe26
 turn sharp_left|4056800000000000|Điện Biên Phủ|402595a07b352a84,405aacc7607c419a
 turn left|4096d00000000000|Cầu vượt Hàng Xanh|40259a1dfb9389b5,405aad66277c45cc
-turn uturn|408da00000000000|Điện Biên Phủ|4025996c1e364bec,405aadee06d93815
+turn uturn_left|408da00000000000|Điện Biên Phủ|4025996c1e364bec,405aadee06d93815
 turn right|4081280000000000|Hẻm 441 Điện Biên Phủ|40259a64c2f837b5,405aada732df505d
 turn left|4062e00000000000|Hẻm 441 Điện Biên Phủ|40259b1572580c31,405aadaac53b0814
 turn right|404b000000000000|Hẻm 441 Điện Biên Phủ|40259b22f2734f83,405aada2db61bb06
@@ -159,8 +159,8 @@ error
 route valhalla d=4097700000000000 t=4056800000000000 n=2 first=3ff0000000000000,3ff0000000000000 last=3ff199999999999a,3ff199999999999a sum=ff86666666666668
 turn right|407f400000000000|B|3ff199999999999a,3ff199999999999a
 turn arrive|408f400000000000||3ff199999999999a,3ff199999999999a
-req moto-alt {"alternates":2,"costing":"motor_scooter","costing_options":{"motor_scooter":{"top_speed":60,"use_ferry":0.5,"use_highways":0,"use_primary":0.65}},"directions_options":{"language":"vi-VN"},"locations":[{"lat":10.779918,"lon":106.679091,"type":"break"},{"lat":10.775999,"lon":106.685,"type":"break"}],"units":"kilometers"}
-req moto-heading {"costing":"motor_scooter","costing_options":{"motor_scooter":{"top_speed":60,"use_ferry":0.5,"use_highways":0,"use_primary":0.65}},"directions_options":{"language":"vi-VN"},"locations":[{"heading":0,"heading_tolerance":60,"lat":10.779918,"lon":106.679091,"type":"break"},{"lat":10.775999,"lon":106.685,"type":"break"}],"units":"kilometers"}
-req moto-heading-neg {"costing":"motor_scooter","costing_options":{"motor_scooter":{"top_speed":60,"use_ferry":0.5,"use_highways":0,"use_primary":0.65}},"directions_options":{"language":"vi-VN"},"locations":[{"heading":269,"heading_tolerance":60,"lat":10.779918,"lon":106.679091,"type":"break"},{"lat":10.775999,"lon":106.685,"type":"break"}],"units":"kilometers"}
+req moto-alt {"alternates":2,"costing":"motorcycle","costing_options":{"motorcycle":{"use_highways":0.8,"use_tolls":0.0,"use_trails":0.0,"top_speed":60,"use_ferry":0.5}},"directions_options":{"language":"vi-VN"},"locations":[{"lat":10.779918,"lon":106.679091,"type":"break"},{"lat":10.775999,"lon":106.685,"type":"break"}],"units":"kilometers"}
+req moto-heading {"costing":"motorcycle","costing_options":{"motorcycle":{"use_highways":0.8,"use_tolls":0.0,"use_trails":0.0,"top_speed":60,"use_ferry":0.5}},"directions_options":{"language":"vi-VN"},"locations":[{"heading":0,"heading_tolerance":60,"lat":10.779918,"lon":106.679091,"type":"break"},{"lat":10.775999,"lon":106.685,"type":"break"}],"units":"kilometers"}
+req moto-heading-neg {"costing":"motorcycle","costing_options":{"motorcycle":{"use_highways":0.8,"use_tolls":0.0,"use_trails":0.0,"top_speed":60,"use_ferry":0.5}},"directions_options":{"language":"vi-VN"},"locations":[{"heading":269,"heading_tolerance":60,"lat":10.779918,"lon":106.679091,"type":"break"},{"lat":10.775999,"lon":106.685,"type":"break"}],"units":"kilometers"}
 req car-via {"costing":"auto","costing_options":{"auto":{"use_ferry":0.5}},"directions_options":{"language":"vi-VN"},"locations":[{"lat":10.779918,"lon":106.679091,"type":"break"},{"heading":13,"heading_tolerance":50,"lat":10.779918,"lon":106.679091,"type":"through"},{"lat":10.775999,"lon":106.685,"type":"through"},{"lat":10.775999,"lon":106.685,"type":"break"}],"units":"kilometers"}
 req car-en {"alternates":2,"costing":"auto","costing_options":{"auto":{"use_ferry":0.5}},"directions_options":{"language":"en-US"},"locations":[{"heading":45,"heading_tolerance":60,"lat":10.779918,"lon":106.679091,"type":"break"},{"lat":10.775999,"lon":106.685,"type":"break"}],"units":"kilometers"}

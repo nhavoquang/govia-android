@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 data class WatchPrefs(
     val config: WatchConfig = WatchConfig(),
     val showStreetNames: Boolean = false,
-    val showSpeedLimit: Boolean = false,
+    val showSpeedLimit: Boolean = true,
 )
 
 /** Persists [WatchPrefs] in SharedPreferences (iOS: UserDefaults keys `watch.*`). */
@@ -66,10 +66,17 @@ class WatchSettingsStore(context: Context) {
             showAlerts = sp.getBoolean("showAlerts", d.showAlerts),
             showZoomCtrl = sp.getBoolean("showZoomCtrl", d.showZoomCtrl),
             mapMode = sp.getInt("mapMode", d.mapMode),
-            gameMode25D = sp.getBoolean("gameMode25D", d.gameMode25D),
+            viewMode = when {
+                sp.contains("viewMode") -> WatchConfig.ViewMode.entries.firstOrNull { it.raw == sp.getInt("viewMode", 3) } ?: d.viewMode
+                sp.contains("gameMode25D") -> if (sp.getBoolean("gameMode25D", false)) WatchConfig.ViewMode.COCKPIT_25D else d.viewMode
+                else -> d.viewMode
+            },
+            hdStyle = runCatching { WatchConfig.HdMapStyle.valueOf(sp.getString("hdStyle", "") ?: "") }.getOrDefault(d.hdStyle),
+            vecDt = sp.getInt("vecDt", d.vecDt).coerceIn(0, WatchConfig.VEC_DT_TABLE.size - 1),
+            connectedShape = runCatching { WatchConfig.FaceShape.valueOf(sp.getString("connectedShape", "") ?: "") }.getOrNull(),
             wristOffsetDeg = sp.getInt("wristOffsetDeg", d.wristOffsetDeg).coerceIn(-90, 90),
         )
-        return WatchPrefs(config, sp.getBoolean("showStreetNames", false), sp.getBoolean("showSpeedLimit", false))
+        return WatchPrefs(config, sp.getBoolean("showStreetNames", false), sp.getBoolean("showSpeedLimit", true))
     }
 
     private fun save(p: WatchPrefs) {
@@ -87,7 +94,8 @@ class WatchSettingsStore(context: Context) {
             .putBoolean("autoStart", c.autoStart).putBoolean("vibrate", c.vibrate).putBoolean("keepScreenOn", c.keepScreenOn)
             .putInt("zoom", c.zoom).putString("theme", c.theme).putInt("roadDetail", c.roadDetail.value)
             .putBoolean("showBlocks", c.showBlocks).putBoolean("showAlerts", c.showAlerts).putBoolean("showZoomCtrl", c.showZoomCtrl)
-            .putInt("mapMode", c.mapMode).putBoolean("gameMode25D", c.gameMode25D).putInt("wristOffsetDeg", c.wristOffsetDeg)
+            .putInt("mapMode", c.mapMode).putInt("viewMode", c.viewMode.raw).putString("hdStyle", c.hdStyle.name).putInt("vecDt", c.vecDt)
+            .putString("connectedShape", c.connectedShape?.name).putInt("wristOffsetDeg", c.wristOffsetDeg)
             .putBoolean("showStreetNames", p.showStreetNames).putBoolean("showSpeedLimit", p.showSpeedLimit)
             .apply()
     }

@@ -21,44 +21,44 @@ f7 p=404e3187e1e40202 n=0 m=4020bec383aa32e8 r=408a75bbd4842906 e=
 f8 p=4051309c6167475e n=1 m=4075909658cdd8ce r=408a32c0c675803a e=
 f9 p=4052a6f4a9388ff7 n=1 m=4075330046d986a8 r=408a03f5bd7b5727 e=
 f10 p=4052d478ca48bc3c n=1 m=4075279f3e957b97 r=4089fe453959519e e=
-  status vi Đi thẳng sau 340 m · Cách Mạng Tháng Tám
-  status en Go straight in 340 m · Cách Mạng Tháng Tám
+  status vi Vào vòng xuyến, ra lối thứ tư sau 340 m · Cách Mạng Tháng Tám
+  status en Take the 4th roundabout exit in 340 m · Cách Mạng Tháng Tám
 f11 p=40574202c31cc1c6 n=1 m=40740c3cc0607a34 r=40897093fa3ed0ed e=
 f12 p=405daaee33870697 n=1 m=40727201e445e900 r=4088a3768c318853 e=approaching(1,300)
-  text vi Sau 300 m: đi thẳng | vào Cách Mạng Tháng Tám
-  text en In 300 m: go straight | onto Cách Mạng Tháng Tám
-  say vi Còn 300 mét nữa, đi thẳng vào Cách Mạng Tháng Tám.
-  say en In 300 meters, continue straight onto Cách Mạng Tháng Tám.
+  text vi Sau 300 m: vào vòng xuyến, ra lối thứ tư | vào Cách Mạng Tháng Tám
+  text en In 300 m: take the 4th roundabout exit | onto Cách Mạng Tháng Tám
+  say vi Còn 300 mét nữa, vào vòng xuyến, rẽ ra lối thứ tư vào Cách Mạng Tháng Tám.
+  say en In 300 meters, enter the roundabout and take the fourth exit onto Cách Mạng Tháng Tám.
 f13 p=405ef1eaf2f69063 n=1 m=40722042b46a068d r=40887a96f443971a e=
 f14 p=40601c73d9331e6a n=1 m=4071ce83848e1b71 r=408851b75c55a18c e=
 f15 p=4062cb0e046e299c n=1 m=407077366ef095d8 r=4087a610d186debf e=
-  status vi Đi thẳng sau 260 m · Cách Mạng Tháng Tám
-  status en Go straight in 260 m · Cách Mạng Tháng Tám
+  status vi Vào vòng xuyến, ra lối thứ tư sau 260 m · Cách Mạng Tháng Tám
+  status en Take the 4th roundabout exit in 260 m · Cách Mạng Tháng Tám
 f16 p=406468d6ec8db581 n=1 m=406f50a3f5c19fcb r=40873e9e977efbc6 e=
 f17 p=4065a8fe721e8ec2 n=1 m=406e107c7030c68a r=4086ee94b61ac576 e=
 f18 p=40681c3f01c6e7a4 n=1 m=406b9d3be0886da8 r=408651c49230af3d e=
 f19 p=4068c35b0347091d n=1 m=406af61fdf084c2f r=408627fd91d0a6df e=
 f20 p=4068c35b0347091d n=1 m=406af61fdf084c2f r=408627fd91d0a6df e=
-  status vi Đi thẳng sau 220 m · Cách Mạng Tháng Tám
-  status en Go straight in 220 m · Cách Mạng Tháng Tám
-f21 p=406c87310aab2a05 n=1 m=40673249d7a42b47 r=408537080ff79ea5 e=
+  status vi Vào vòng xuyến, ra lối thứ tư sau 220 m · Cách Mạng Tháng Tám
+  status en Take the 4th roundabout exit in 220 m · Cách Mạng Tháng Tám
+f21 p=406c87310aab2a06 n=1 m=40673249d7a42b46 r=408537080ff79ea4 e=
 f22 p=406e5bec07d05e44 n=1 m=40655d8eda7ef708 r=4084c1d950ae5195 e=
 f23 p=406e5bec07d05e44 n=1 m=40655d8eda7ef708 r=4084c1d950ae5195 e=
 f24 p=406f6df3318a65bf n=1 m=40644b87b0c4ef8d r=40847d57863fcfb6 e=
 f25 p=40713f9afff2ff5d n=1 m=40613a44e2695692 r=4083b906d2a8e978 e=
-  status vi Đi thẳng sau 140 m · Cách Mạng Tháng Tám
-  status en Go straight in 140 m · Cách Mạng Tháng Tám
+  status vi Vào vòng xuyến, ra lối thứ tư sau 140 m · Cách Mạng Tháng Tám
+  status en Take the 4th roundabout exit in 140 m · Cách Mạng Tháng Tám
 f26 p=4072c83c67210492 n=1 m=405c5204281a9850 r=4082f4b61f11e6dd e=
 f27 p=4076157db395462b n=1 m=404e39fdec9323d8 r=40814e1578d7c610 e=
-  say vi Đi thẳng vào Cách Mạng Tháng Tám.
-  say en Continue straight onto Cách Mạng Tháng Tám.
+  say vi Vào vòng xuyến, rẽ ra lối thứ tư vào Cách Mạng Tháng Tám.
+  say en Enter the roundabout and take the fourth exit onto Cách Mạng Tháng Tám.
 f28 p=4078af0be830373d n=1 m=4032db188f773690 r=4080014e5e8a4d88 e=turnNow(1)
-  text vi Đi thẳng ngay | vào Cách Mạng Tháng Tám
-  text en Go straight now | onto Cách Mạng Tháng Tám
+  text vi Vào vòng xuyến, ra lối thứ tư ngay | vào Cách Mạng Tháng Tám
+  text en Take the 4th roundabout exit now | onto Cách Mạng Tháng Tám
 f29 p=40790a2aa199e4a2 n=1 m=402a5259f1b8c080 r=407fa77e03aaedaa e=
 f30 p=40790a2aa199e4a2 n=1 m=402a5259f1b8c080 r=407fa77e03aaedaa e=
-  status vi Đi thẳng sau 10 m · Cách Mạng Tháng Tám
-  status en Go straight in 10 m · Cách Mạng Tháng Tám
+  status vi Vào vòng xuyến, ra lối thứ tư sau 10 m · Cách Mạng Tháng Tám
+  status en Take the 4th roundabout exit in 10 m · Cách Mạng Tháng Tám
 f31 p=407a194fbb43e99b n=2 m=407e9858ea00e8b1 r=407e9858ea00e8b1 e=
 f32 p=407a25b2d1eb663d n=2 m=407e8bf5d3596c0f r=407e8bf5d3596c0f e=
 f33 p=407a25b2d1eb663d n=2 m=407e8bf5d3596c0f r=407e8bf5d3596c0f e=
@@ -343,36 +343,36 @@ f105 p=409d4125ac443b90 n=3 m=403ddf383d878c80 r=40ab8acc3ad6e8be e=
   status vi Rẽ phải sau 30 m · Tôn Đức Thắng
   status en Turn right in 30 m · Tôn Đức Thắng
 f106 p=409db8a28d3a59c2 n=4 m=4072fd185cc2ea58 r=40ab4f0dca5bd9a5 e=
-  say vi Còn 300 mét nữa, quay đầu xe vào Tôn Đức Thắng.
-  say en In 300 meters, make a U-turn onto Tôn Đức Thắng.
+  say vi Còn 300 mét nữa, quay đầu sang trái vào Tôn Đức Thắng.
+  say en In 300 meters, make a left U-turn onto Tôn Đức Thắng.
 f107 p=409e27814f5ed1bb n=4 m=4071419d54310a74 r=40ab179e69499da8 e=approaching(4,280)
-  text vi Sau 280 m: quay đầu | vào Tôn Đức Thắng
-  text en In 280 m: make a U-turn | onto Tôn Đức Thắng
+  text vi Sau 280 m: quay đầu trái | vào Tôn Đức Thắng
+  text en In 280 m: make a left U-turn | onto Tôn Đức Thắng
 f108 p=409ebabfb23ce0df n=4 m=406de94791719bc8 r=40aacdff37da9616 e=
 f109 p=409edb6a87c7941a n=4 m=406ce3f0e51c01f0 r=40aabda9cd153c79 e=
 f110 p=409efc155d523177 n=4 m=406bde9a38c71708 r=40aaad54624fedca e=
-  status vi Quay đầu sau 220 m · Tôn Đức Thắng
-  status en Make a U-turn in 220 m · Tôn Đức Thắng
+  status vi Quay đầu trái sau 220 m · Tôn Đức Thắng
+  status en Make a left U-turn in 220 m · Tôn Đức Thắng
 f111 p=409efc155d523177 n=4 m=406bde9a38c71708 r=40aaad54624fedca e=
 f112 p=409f2d902b3c8f58 n=4 m=406a52c3c9742800 r=40aa9496fb5abeda e=
 f113 p=409f34af9ca8c468 n=4 m=406a19c83e127f80 r=40aa910742a4a452 e=
 f114 p=409f64d14e4fa5f8 n=4 m=406898bab0db7300 r=40aa78f669d1338a e=
 f115 p=409fa172f8ba58bd n=4 m=4066b3ad5d85dcd8 r=40aa5aa5949bda28 e=
-  status vi Quay đầu sau 180 m · Tôn Đức Thắng
-  status en Make a U-turn in 180 m · Tôn Đức Thắng
+  status vi Quay đầu trái sau 180 m · Tôn Đức Thắng
+  status en Make a left U-turn in 180 m · Tôn Đức Thắng
 f116 p=409fde14a324f81f n=4 m=4064cea00a30e1c8 r=40aa3c54bf668a76 e=
 f117 p=40a0042fcf8e1b9f n=4 m=40637c482a76e8d0 r=40aa272f416aeae7 e=
 f118 p=40a006f37f97af16 n=4 m=4063500d29ddb160 r=40aa246b91615770 e=
 f119 p=40a00cf9f013317f n=4 m=4062efa622258ad0 r=40aa1e6520e5d507 e=
 f120 p=40a023fff64ca424 n=4 m=40617f45be8e6080 r=40aa075f1aac6262 e=
-  status vi Quay đầu sau 140 m · Tôn Đức Thắng
-  status en Make a U-turn in 140 m · Tôn Đức Thắng
+  status vi Quay đầu trái sau 140 m · Tôn Đức Thắng
+  status en Make a left U-turn in 140 m · Tôn Đức Thắng
 f121 p=40a0a5bce836230b n=4 m=4052c6ed3fece420 r=40a985a228c2e37b e=
 f122 p=40a12779da1facd3 n=4 m=40247a7815dd5900 r=40a903e536d959b3 e=turnNow(4)
-  text vi Quay đầu ngay | vào Tôn Đức Thắng
-  text en Make a U-turn now | onto Tôn Đức Thắng
-  say vi Quay đầu xe vào Tôn Đức Thắng.
-  say en Make a U-turn onto Tôn Đức Thắng.
+  text vi Quay đầu trái ngay | vào Tôn Đức Thắng
+  text en Make a left U-turn now | onto Tôn Đức Thắng
+  say vi Quay đầu sang trái vào Tôn Đức Thắng.
+  say en Make a left U-turn onto Tôn Đức Thắng.
 f123 p=40a13ab3c7853499 n=5 m=406dc90b0b41e500 r=40a8f0ab4973d1ed e=approaching(5,240)
   text vi Sau 240 m: rẽ phải | vào Nguyễn Hữu Cảnh
   text en In 240 m: turn right | onto Nguyễn Hữu Cảnh
@@ -433,198 +433,198 @@ f157 p=40a31e691e0827c0 n=6 m=409884c253d77634 r=40a70cf5f2f0dec6 e=
 f158 p=40a32e422720e1be n=6 m=4098651041a60238 r=40a6fd1ce9d824c8 e=
 f159 p=40a32e422720e1be n=6 m=4098651041a60238 r=40a6fd1ce9d824c8 e=
 f160 p=40a330f1594c6215 n=6 m=40985fb1dd4f018a r=40a6fa6db7aca471 e=
-  status vi Đi thẳng sau 1,6 km · Nguyễn Hữu Cảnh
-  status en Go straight in 1,6 km · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 1,6 km · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 1,6 km · Nguyễn Hữu Cảnh
 f161 p=40a33eeb593d4f00 n=6 m=409843bddd6d27b4 r=40a6ec73b7bbb786 e=
 f162 p=40a33eeb593d4f00 n=6 m=409843bddd6d27b4 r=40a6ec73b7bbb786 e=
 f163 p=40a33eeb593d4f00 n=6 m=409843bddd6d27b4 r=40a6ec73b7bbb786 e=
 f164 p=40a3499fdb574dd3 n=6 m=40982e54d9392a0e r=40a6e1bf35a1b8b3 e=
 f165 p=40a3499fdb574dd3 n=6 m=40982e54d9392a0e r=40a6e1bf35a1b8b3 e=
-  status vi Đi thẳng sau 1,5 km · Nguyễn Hữu Cảnh
-  status en Go straight in 1,5 km · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 1,5 km · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 1,5 km · Nguyễn Hữu Cảnh
 f166 p=40a3499fdb574dd3 n=6 m=40982e54d9392a0e r=40a6e1bf35a1b8b3 e=
 f167 p=40a385785affe0f8 n=6 m=4097b6a3d9e803c4 r=40a6a5e6b5f9258e e=
 f168 p=40a3ae9d2b6a8e54 n=6 m=4097645a3912a90c r=40a67cc1e58e7832 e=
 f169 p=40a47776adf3f6f8 n=6 m=4095d2a733ffd7c4 r=40a5b3e863050f8e e=
 f170 p=40a5405ca59c8f36 n=6 m=409440db44aea748 r=40a4eb026b5c7750 e=
-  status vi Đi thẳng sau 1,3 km · Nguyễn Hữu Cảnh
-  status en Go straight in 1,3 km · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 1,3 km · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 1,3 km · Nguyễn Hữu Cảnh
 f171 p=40a5405ca59c8f36 n=6 m=409440db44aea748 r=40a4eb026b5c7750 e=
 f172 p=40a54c85d29eca55 n=6 m=40942888eaaa310a r=40a4ded93e5a3c31 e=
 f173 p=40a555d8228b8065 n=6 m=409415e44ad0c4ea r=40a4d586ee6d8621 e=
 f174 p=40a555d8228b8065 n=6 m=409415e44ad0c4ea r=40a4d586ee6d8621 e=
 f175 p=40a560a7fa2a56f0 n=6 m=409400449b9317d4 r=40a4cab716ceaf96 e=
-  status vi Đi thẳng sau 1,3 km · Nguyễn Hữu Cảnh
-  status en Go straight in 1,3 km · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 1,3 km · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 1,3 km · Nguyễn Hữu Cảnh
 f176 p=40a560a7fa2a56f0 n=6 m=409400449b9317d4 r=40a4cab716ceaf96 e=
 f177 p=40a57cf5a73fa48c n=6 m=4093c7a941687c9c r=40a4ae6969b961fa e=
 f178 p=40a597bc4c1757f9 n=6 m=4093921bf7b915c2 r=40a493a2c4e1ae8d e=
 f179 p=40a5a4756e7120a4 n=6 m=409378a9b305846c r=40a486e9a287e5e2 e=
 f180 p=40a5a4756e7120a4 n=6 m=409378a9b305846c r=40a486e9a287e5e2 e=
-  status vi Đi thẳng sau 1,2 km · Nguyễn Hữu Cảnh
-  status en Go straight in 1,2 km · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 1,2 km · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 1,2 km · Nguyễn Hữu Cảnh
 f181 p=40a5c713e9b7cdb7 n=6 m=4093336cbc782a46 r=40a4644b274138cf e=
 f182 p=40a5f21606a04041 n=6 m=4092dd6882a74532 r=40a439490a58c645 e=
 f183 p=40a5f5991f214cec n=6 m=4092d66251a52bdc r=40a435c5f1d7b99a e=
 f184 p=40a60f5690f27953 n=6 m=4092a2e76e02d30e r=40a41c0880068d33 e=
 f185 p=40a62ac98e01f922 n=6 m=40926c0173e3d370 r=40a4009582f70d64 e=
-  status vi Đi thẳng sau 1,2 km · Nguyễn Hữu Cảnh
-  status en Go straight in 1,2 km · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 1,2 km · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 1,2 km · Nguyễn Hữu Cảnh
 f186 p=40a62f3ba8ee7ac0 n=6 m=4092631d3e0ad034 r=40a3fc23680a8bc6 e=
 f187 p=40a649a82ea8b7e2 n=6 m=40922e44329655f0 r=40a3e1b6e2504ea4 e=
 f188 p=40a66483981563ee n=6 m=4091f88d5fbcfdd8 r=40a3c6db78e3a298 e=
 f189 p=40a66483981563ee n=6 m=4091f88d5fbcfdd8 r=40a3c6db78e3a298 e=
 f190 p=40a69b11e86fea8d n=6 m=40918b70bf07f09a r=40a3904d28891bf9 e=
-  status vi Đi thẳng sau 1,1 km · Nguyễn Hữu Cảnh
-  status en Go straight in 1,1 km · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 1,1 km · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 1,1 km · Nguyễn Hữu Cảnh
 f191 p=40a6ab464e34e5fe n=6 m=40916b07f37df9b8 r=40a38018c2c42088 e=
 f192 p=40a6ab464e34e5fe n=6 m=40916b07f37df9b8 r=40a38018c2c42088 e=
 f193 p=40a6b7439eb2c68c n=6 m=4091530d5282389c r=40a3741b72463ffa e=
 f194 p=40a6cc649b6b41c6 n=6 m=409128cb59114228 r=40a35efa758dc4c0 e=
 f195 p=40a6d27ad6898c9a n=6 m=40911c9ee2d4ac80 r=40a358e43a6f79ec e=
-  status vi Đi thẳng sau 1,1 km · Nguyễn Hữu Cảnh
-  status en Go straight in 1,1 km · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 1,1 km · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 1,1 km · Nguyễn Hữu Cảnh
 f196 p=40a6f283344eb8cb n=6 m=4090dc8e274a541e r=40a338dbdcaa4dbb e=
 f197 p=40a70e3f492ac460 n=6 m=4090a515fd923cf4 r=40a31d1fc7ce4226 e=
 f198 p=40a71101395b3688 n=6 m=40909f921d3158a4 r=40a31a5dd79dcffe e=
 f199 p=40a7487d2c23ea38 n=6 m=4090309a379ff144 r=40a2e2e1e4d51c4e e=
 f200 p=40a77fdf7b7d40b7 n=6 m=408f83ab31da888c r=40a2ab7f957bc5cf e=
-  status vi Đi thẳng sau 1,0 km · Nguyễn Hữu Cảnh
-  status en Go straight in 1,0 km · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 1,0 km · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 1,0 km · Nguyễn Hữu Cảnh
 f201 p=40a7995d2d7f01e8 n=6 m=408f1db469d383c8 r=40a29201e37a049e e=
 f202 p=40a7995d2d7f01e8 n=6 m=408f1db469d383c8 r=40a29201e37a049e e=
 f203 p=40a83850665ff500 n=6 m=408ca1e7864fb768 r=40a1f30eaa991186 e=
 f204 p=40a88c23f2fd46d2 n=6 m=408b529953da7020 r=40a19f3b1dfbbfb4 e=
 f205 p=40a8d31e7240d223 n=6 m=408a36af56cc42dc r=40a158409eb83463 e=
-  status vi Đi thẳng sau 840 m · Nguyễn Hữu Cảnh
-  status en Go straight in 840 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 840 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 840 m · Nguyễn Hữu Cảnh
 f206 p=40a91a0687f9855d n=6 m=40891b0effe975f4 r=40a1115888ff8129 e=
 f207 p=40a91b340f8c9632 n=6 m=40891658e19d32a0 r=40a1102b016c7054 e=
 f208 p=40a9351f1a637a26 n=6 m=4088aeacb641a2d0 r=40a0f63ff6958c60 e=
 f209 p=40a94d1d7c5c02f6 n=6 m=40884eb32e5f7f90 r=40a0de41949d0390 e=
 f210 p=40a94d7f81f962a9 n=6 m=40884d2b17ea00c4 r=40a0dddf8effa3dd e=
-  status vi Đi thẳng sau 780 m · Nguyễn Hữu Cảnh
-  status en Go straight in 780 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 780 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 780 m · Nguyễn Hữu Cảnh
 f211 p=40a9611fe119dd14 n=6 m=4087fea99b681718 r=40a0ca3f2fdf2972 e=
 f212 p=40a974118648abb9 n=6 m=4087b2e306acdc84 r=40a0b74d8ab05acd e=
 f213 p=40a974118648abb9 n=6 m=4087b2e306acdc84 r=40a0b74d8ab05acd e=
 f214 p=40a986cf8987fada n=6 m=408767eaf9afa000 r=40a0a48f87710bac e=
 f215 p=40a986cf8987fada n=6 m=408767eaf9afa000 r=40a0a48f87710bac e=
-  status vi Đi thẳng sau 750 m · Nguyễn Hữu Cảnh
-  status en Go straight in 750 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 750 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 750 m · Nguyễn Hữu Cảnh
 f216 p=40a9a3db886284b4 n=6 m=4086f3bafe457898 r=40a08783889681d2 e=
 f217 p=40a9bd19791a4127 n=6 m=40868ec33b6686cc r=40a06e4597dec55f e=
 f218 p=40a9d5bed5734dfc n=6 m=40862c2dca025378 r=40a055a03b85b88a e=
 f219 p=40a9db66c9ec9223 n=6 m=4086158df81d42dc r=40a04ff8470c7463 e=
 f220 p=40a9f3f4ca688c7c n=6 m=4085b355f62d5978 r=40a0376a46907a0a e=
-  status vi Đi thẳng sau 690 m · Nguyễn Hữu Cảnh
-  status en Go straight in 690 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 690 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 690 m · Nguyễn Hữu Cảnh
 f221 p=40aa0988916e1fc1 n=6 m=40855d06da170c64 r=40a021d67f8ae6c5 e=
 f222 p=40aa0eaa52fc7787 n=6 m=4085487fd3ddad4c r=40a01cb4bdfc8eff e=
 f223 p=40aa227ab573bd10 n=6 m=4084f93e4a009728 r=40a008e45b854976 e=
 f224 p=40aa35a74bafde4a n=6 m=4084ac8bf1101240 r=409feb6f8a925078 e=
 f225 p=40aa3e99f78abe65 n=6 m=408488c141a491d4 r=409fd98a32dc9042 e=
-  status vi Đi thẳng sau 660 m · Nguyễn Hữu Cảnh
-  status en Go straight in 660 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 660 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 660 m · Nguyễn Hữu Cảnh
 f226 p=40aa5613442b8341 n=6 m=40842adc0f217e64 r=409faa97999b068a e=
 f227 p=40aa679743838798 n=6 m=4083e4cc11c16d08 r=409f878f9aeafddc e=
 f228 p=40aa679743838798 n=6 m=4083e4cc11c16d08 r=409f878f9aeafddc e=
 f229 p=40aa73fa74ca0a34 n=6 m=4083b33f4ca76298 r=409f6ec9385df8a4 e=
 f230 p=40aa73fa74ca0a34 n=6 m=4083b33f4ca76298 r=409f6ec9385df8a4 e=
-  status vi Đi thẳng sau 630 m · Nguyễn Hữu Cảnh
-  status en Go straight in 630 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 630 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 630 m · Nguyễn Hữu Cảnh
 f231 p=40aa868550649934 n=6 m=40836913de3d2698 r=409f49b38128daa4 e=
 f232 p=40aa9c1f8635394e n=6 m=408312ab06faa630 r=409f1e7f15879a70 e=
 f233 p=40aaa6e920d0c532 n=6 m=4082e7849c8c76a0 r=409f08ebe05082a8 e=
 f234 p=40aaa86c58acbc73 n=6 m=4082e177bd1c999c r=409f05e570989426 e=
 f235 p=40aabbb321f8eccc n=6 m=4082945c97ebd838 r=409edf57de003374 e=
-  status vi Đi thẳng sau 590 m · Nguyễn Hữu Cảnh
-  status en Go straight in 590 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 590 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 590 m · Nguyễn Hữu Cảnh
 f236 p=40aacddba1013e1f n=6 m=40824bba9bca92ec r=409ebb06dfef90ce e=
 f237 p=40aad6788db43b76 n=6 m=40822946e8fe9d90 r=409ea9cd06899620 e=
 f238 p=40aae500fe5b56c7 n=6 m=4081ef252662304c r=409e8cbc253b5f7e e=
 f239 p=40aaedb23c449fc6 n=6 m=4081cc602ebd0c50 r=409e7b59a968cd80 e=
 f240 p=40aaf6c183526739 n=6 m=4081a8231285ee84 r=409e693b1b4d3e9a e=
-  status vi Đi thẳng sau 570 m · Nguyễn Hữu Cảnh
-  status en Go straight in 570 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 570 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 570 m · Nguyễn Hữu Cảnh
 f241 p=40aaf6c183526739 n=6 m=4081a8231285ee84 r=409e693b1b4d3e9a e=
 f242 p=40ab04f12eace62f n=6 m=40816f64651bf2ac r=409e4cdbc49840ae e=
 f243 p=40ab1ba32cfd00ec n=6 m=4081149c6bdb87b8 r=409e1f77c7f80b34 e=
 f244 p=40ab31f1d92b48bc n=6 m=4080bb61bb226878 r=409df2da6f9b7b94 e=
 f245 p=40ab40dc355c2544 n=6 m=40807fb84a5ef658 r=409dd505b739c284 e=
-  status vi Đi thẳng sau 530 m · Nguyễn Hữu Cảnh
-  status en Go straight in 530 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 530 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 530 m · Nguyễn Hữu Cảnh
 f246 p=40ab50889d6ddee8 n=6 m=40804106aa180fc8 r=409db5ace7164f3c e=
 f247 p=40ab615689f57952 n=6 m=407ffb9deff34c40 r=409d94110e071a68 e=
 f248 p=40ab7224767d13bc n=6 m=407f752e8bb678f0 r=409d727534f7e594 e=
 f249 p=40ab8d77eda138f6 n=6 m=407e9a92d2954f20 r=409d3bce46af9b20 e=
 f250 p=40aba5c20b7105a4 n=6 m=407dd841e416e9b0 r=409d0b3a0b1001c4 e=
-  status vi Đi thẳng sau 480 m · Nguyễn Hữu Cảnh
-  status en Go straight in 480 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 480 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 480 m · Nguyễn Hữu Cảnh
 f251 p=40abb4fc6732f564 n=6 m=407d5e6f06076bb0 r=409cecc5538c2244 e=
 f252 p=40abc862ac45562e n=6 m=407cc33cdd746560 r=409cc5f8c96760b0 e=
 f253 p=40abc862ac45562e n=6 m=407cc33cdd746560 r=409cc5f8c96760b0 e=
 f254 p=40abc862ac45562e n=6 m=407cc33cdd746560 r=409cc5f8c96760b0 e=
 f255 p=40abe4db6c4a9a3b n=6 m=407bdf76dd4a44f8 r=409c8d07495cd896 e=
-  status vi Đi thẳng sau 450 m · Nguyễn Hữu Cảnh
-  status en Go straight in 450 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 450 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 450 m · Nguyễn Hữu Cảnh
 f256 p=40abfe92c4159ff4 n=6 m=407b11bc1ef21730 r=409c599899c6cd24 e=
 f257 p=40ac2ec5f1c14ce7 n=6 m=40799022b194af98 r=409bf9323e6f733e e=
 f258 p=40ac6393a988908f n=6 m=4077e9b4f35a9258 r=409b8f96cee0ebee e=
 f259 p=40acb505b94c5d59 n=6 m=40755e24753c2c08 r=409aecb2af59525a e=
 f260 p=40ad0677c9103744 n=6 m=4072d293f71d5cb0 r=409a49ce8fd19e84 e=
-  say vi Còn 300 mét nữa, đi thẳng vào Nguyễn Hữu Cảnh.
-  status vi Đi thẳng sau 300 m · Nguyễn Hữu Cảnh
-  say en In 300 meters, continue straight onto Nguyễn Hữu Cảnh.
-  status en Go straight in 300 m · Nguyễn Hữu Cảnh
+  say vi Còn 300 mét nữa, vào vòng xuyến, rẽ ra lối thứ hai vào Nguyễn Hữu Cảnh.
+  status vi Vào vòng xuyến, ra lối thứ hai sau 300 m · Nguyễn Hữu Cảnh
+  say en In 300 meters, enter the roundabout and take the second exit onto Nguyễn Hữu Cảnh.
+  status en Take the 2nd roundabout exit in 300 m · Nguyễn Hữu Cảnh
 f261 p=40ad3057cf500998 n=6 m=40718393c51eca10 r=4099f60e8351f9dc e=approaching(6,280)
-  text vi Sau 280 m: đi thẳng | vào Nguyễn Hữu Cảnh
-  text en In 280 m: go straight | onto Nguyễn Hữu Cảnh
+  text vi Sau 280 m: vào vòng xuyến, ra lối thứ hai | vào Nguyễn Hữu Cảnh
+  text en In 280 m: take the 2nd roundabout exit | onto Nguyễn Hữu Cảnh
 f262 p=40ad54d5d63243d7 n=6 m=40705fa38e0cf818 r=4099ad12758d855e e=
 f263 p=40ad7c7675436193 n=6 m=406e453d2b081470 r=40995dd1376b49e6 e=
 f264 p=40adac1efb3d01de n=6 m=406b4ab4cb6e0fc0 r=4098fe802b780950 e=
 f265 p=40adb453cf622adc n=6 m=406ac767891b7fe0 r=4098ee16832db754 e=
-  status vi Đi thẳng sau 210 m · Nguyễn Hữu Cảnh
-  status en Go straight in 210 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 210 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 210 m · Nguyễn Hữu Cảnh
 f266 p=40adbc88a38753da n=6 m=406a441a46c8f000 r=4098ddacdae36558 e=
 f267 p=40adbc88a38753da n=6 m=406a441a46c8f000 r=4098ddacdae36558 e=
 f268 p=40add7c5939befee n=6 m=4068904b457f2ec0 r=4098a732faba2d30 e=
 f269 p=40adea507e088fa8 n=6 m=4067679c9eb53320 r=4098821d25e0edbc e=
 f270 p=40adfff251070d07 n=6 m=40660d7f6ecd5d30 r=409856d97fe3f2fe e=
-  status vi Đi thẳng sau 180 m · Nguyễn Hữu Cảnh
-  status en Go straight in 180 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 180 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 180 m · Nguyễn Hữu Cảnh
 f271 p=40ae020f9ac9e8df n=6 m=4065ebaad29f9fb0 r=4098529eec5e3b4e e=
 f272 p=40ae042ce48cb771 n=6 m=4065c9d63672b690 r=40984e6458d89e2a e=
 f273 p=40ae1c3af80c5934 n=6 m=406448f4fe789a60 r=40981e4831d95aa4 e=
 f274 p=40ae31b7eef9073a n=6 m=4062f1258fadba00 r=4097f34e43fffe98 e=
 f275 p=40ae47ae441892f7 n=6 m=406191c03db4fe30 r=4097c76199c0e71e e=
-  status vi Đi thẳng sau 140 m · Nguyễn Hữu Cảnh
-  status en Go straight in 140 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 140 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 140 m · Nguyễn Hữu Cảnh
 f276 p=40ae5d5ef9f353fc n=6 m=406036b4e008ede0 r=40979c002e0b6514 e=
 f277 p=40ae6e76bc67f89d n=6 m=405e4a71717d47a0 r=409779d0a9221bd2 e=
 f278 p=40ae808e1fff1353 n=6 m=405c0784fe99f0e0 r=409755a1e1f3e666 e=
 f279 p=40ae934f94059b6a n=6 m=4059af567dc8ee00 r=4097301ef9e6d638 e=
 f280 p=40ae934f94059b6a n=6 m=4059af567dc8ee00 r=4097301ef9e6d638 e=
-  status vi Đi thẳng sau 100 m · Nguyễn Hữu Cảnh
-  status en Go straight in 100 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 100 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 100 m · Nguyễn Hữu Cảnh
 f281 p=40aebe7cc5339a65 n=6 m=405449b058090ea0 r=4096d9c4978ad842 e=
 f282 p=40aecd0d2071ac9e n=6 m=405277a4f046c780 r=4096bca3e10eb3d0 e=
 f283 p=40aedd4feb0c93f5 n=6 m=40506f4b9ce9dca0 r=40969c1e4bd8e522 e=
-  say vi Đi thẳng vào Nguyễn Hữu Cảnh.
-  say en Continue straight onto Nguyễn Hữu Cảnh.
+  say vi Vào vòng xuyến, rẽ ra lối thứ hai vào Nguyễn Hữu Cảnh.
+  say en Enter the roundabout and take the second exit onto Nguyễn Hữu Cảnh.
 f284 p=40aeef4a3423ad8e n=6 m=404c6004f40d5300 r=40967829b9aab1f0 e=turnNow(6)
-  text vi Đi thẳng ngay | vào Nguyễn Hữu Cảnh
-  text en Go straight now | onto Nguyễn Hữu Cảnh
+  text vi Vào vòng xuyến, ra lối thứ hai ngay | vào Nguyễn Hữu Cảnh
+  text en Take the 2nd roundabout exit now | onto Nguyễn Hữu Cảnh
 f285 p=40aef0d642ae6c7d n=6 m=404bfd01515d9740 r=409675119c953412 e=
-  status vi Đi thẳng sau 60 m · Nguyễn Hữu Cảnh
-  status en Go straight in 60 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 60 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 60 m · Nguyễn Hữu Cảnh
 f286 p=40aefe1fabeaf8ff n=6 m=4048aaa7023a76c0 r=40965a7eca1c1b0e e=
 f287 p=40af1e5ff94cf77a n=6 m=40409a93a9bad800 r=409619fe2f581e18 e=
 f288 p=40af344d8c6cba6d n=6 m=40363e5dc3943680 r=4095ee2309189832 e=
 f289 p=40af43cc1ce2239f n=6 m=402cfe2b11bf3b00 r=4095cf25e82dc5ce e=
 f290 p=40af521317732752 n=6 m=401d6e6101771000 r=4095b297f30bbe68 e=
-  status vi Đi thẳng sau 10 m · Nguyễn Hữu Cảnh
-  status en Go straight in 10 m · Nguyễn Hữu Cảnh
+  status vi Vào vòng xuyến, ra lối thứ hai sau 10 m · Nguyễn Hữu Cảnh
+  status en Take the 2nd roundabout exit in 10 m · Nguyễn Hữu Cảnh
 f291 p=40af5618b369198d n=6 m=4015632915929a00 r=4095aa8cbb1fd9f2 e=
 f292 p=40af60ca47f3e2da n=7 m=408bce5a9a6b8fa8 r=40959529920a4758 e=
 f293 p=40af60ca47f3e2da n=7 m=408bce5a9a6b8fa8 r=40959529920a4758 e=
@@ -1105,26 +1105,26 @@ f167 p=4098cf98c13cf602 n=4 m=4078339df3954520 r=40ce2e560dcbc294 e=
 f168 p=4098ee8a34fc4019 n=4 m=4077b7d824981cc4 r=40ce2a77df53d951 e=
 f169 p=40993275d9b3c9ef n=4 m=4076a82991b9f56c r=40ce21fa6abce816 e=
 f170 p=409976617e6b53c5 n=4 m=4075987afedbce14 r=40ce197cf625f6db e=
-  status vi Quay đầu sau 350 m
-  status en Make a U-turn in 350 m
+  status vi Quay đầu trái sau 350 m
+  status en Make a left U-turn in 350 m
 f171 p=4099a488e751eb34 n=4 m=4074dfdd5b417058 r=40ce13b8090923ee e=
 f172 p=4099a54e6954d0b3 n=4 m=4074dcc75335da5c r=40ce139f58c8c73e e=
 f173 p=4099bfe8e799657a n=4 m=4074725d5a238740 r=40ce104c090034a5 e=
 f174 p=409a09a4589a2f75 n=4 m=40734b6f96205f54 r=40ce07149ae01b65 e=
-  say vi Còn 300 mét nữa, quay đầu xe.
-  say en In 300 meters, make a U-turn.
+  say vi Còn 300 mét nữa, quay đầu sang trái.
+  say en In 300 meters, make a left U-turn.
 f175 p=409a59a30b3857ef n=4 m=40720b74cba7bd6c r=40cdfd14c48c5656 e=approaching(4,290)
-  text vi Sau 290 m: quay đầu | 
-  text en In 290 m: make a U-turn | 
-  status vi Quay đầu sau 290 m
-  status en Make a U-turn in 290 m
+  text vi Sau 290 m: quay đầu trái | 
+  text en In 290 m: make a left U-turn | 
+  status vi Quay đầu trái sau 290 m
+  status en Make a left U-turn in 290 m
 f176 p=409a59a30b3857ef n=4 m=40720b74cba7bd6c r=40cdfd14c48c5656 e=
 f177 p=409b115b13d71dd8 n=4 m=406e592952594b90 r=40cde61dc3787d99 e=
 f178 p=409b45c8d76527a9 n=4 m=406cb5bb35e8fd08 r=40cddf900b06bc5f e=
 f179 p=409b4894fb378110 n=4 m=406c9f5a175631d0 r=40cddf36868c7132 e=
 f180 p=409b4894fb378110 n=4 m=406c9f5a175631d0 r=40cddf36868c7132 e=
-  status vi Quay đầu sau 230 m
-  status en Make a U-turn in 230 m
+  status vi Quay đầu trái sau 230 m
+  status en Make a left U-turn in 230 m
 f181 p=409bc345a012c0eb n=4 m=4068c9d4f07c32f8 r=40cdcfe071f10937 e=
 f182 p=409c05d95d67f406 n=4 m=4066b53705d29a20 r=40cdc78dfa4662d3 e=
 f183 p=409c8b741bffcdd5 n=4 m=406288611113cba8 r=40cdb6daa2736799 e=
@@ -1328,65 +1328,65 @@ f302 p=40a8b4828bad7d39 n=10 m=408150ee1afaf2cc r=40cb1b2883080206 e=
 f303 p=40a8c6c84f6ee965 n=10 m=408107d70bf5421c r=40cb16971217a6fb e=
 f304 p=40a8c7ab007c6924 n=10 m=4081044c47bf4320 r=40cb165e65d4470b e=
 f305 p=40a8ca26bff61e56 n=10 m=4080fa5d49d86e58 r=40cb15bf75f5d9be e=
-  status vi Rẽ phải sau 540 m · Phố Hào Nam
-  status en Turn right in 540 m · Phố Hào Nam
+  status vi Vào vòng xuyến, ra lối thứ nhất sau 540 m · Phố Hào Nam
+  status en Take the 1st roundabout exit in 540 m · Phố Hào Nam
 f306 p=40a8ca26bff61e56 n=10 m=4080fa5d49d86e58 r=40cb15bf75f5d9be e=
 f307 p=40a90ac2fac7fa6b n=10 m=407fefd8bd21fc08 r=40cb0598674162b9 e=
 f308 p=40a93017861e5ccc n=10 m=407ec534626ee900 r=40cafc43446bca21 e=
 f309 p=40a9827da78115c8 n=10 m=407c320357592120 r=40cae7a9bc131be2 e=
 f310 p=40a9bb2ddaa34a43 n=10 m=407a6c81be477d48 r=40cad97daf4a8ec3 e=
-  status vi Rẽ phải sau 420 m · Phố Hào Nam
-  status en Turn right in 420 m · Phố Hào Nam
+  status vi Vào vòng xuyến, ra lối thứ nhất sau 420 m · Phố Hào Nam
+  status en Take the 1st roundabout exit in 420 m · Phố Hào Nam
 f311 p=40a9c9aa427b3536 n=10 m=4079f89e7f8825b0 r=40cad5de95549406 e=
 f312 p=40a9e1bb61da7007 n=10 m=40793815848e4f28 r=40cacfda4d7cc552 e=
 f313 p=40aa068304c5a5c6 n=10 m=407811d86d34a130 r=40cac6a864c1f7e2 e=
 f314 p=40aa2d9c756698bf n=10 m=4076d90ce82d0968 r=40cabce20899bb24 e=
 f315 p=40aa53f9a076097f n=10 m=4075a6238fb18368 r=40cab34abdd5def4 e=
-  status vi Rẽ phải sau 350 m · Phố Hào Nam
-  status en Turn right in 350 m · Phố Hào Nam
+  status vi Vào vòng xuyến, ra lối thứ nhất sau 350 m · Phố Hào Nam
+  status en Take the 1st roundabout exit in 350 m · Phố Hào Nam
 f316 p=40aa7f001ff62043 n=10 m=40744def93b0cd48 r=40caa8891df5d943 e=
 f317 p=40aaa8c24650db24 n=10 m=4072ffde60daf640 r=40ca9e18945f2a8b e=
-  say vi Còn 300 mét nữa, rẽ phải vào Phố Hào Nam.
-  say en In 300 meters, turn right onto Phố Hào Nam.
+  say vi Còn 300 mét nữa, vào vòng xuyến, rẽ ra lối thứ nhất vào Phố Hào Nam.
+  say en In 300 meters, enter the roundabout and take the first exit onto Phố Hào Nam.
 f318 p=40aacddb5fdcd7e2 n=10 m=4071d715947b1050 r=40ca94d24dfc2b5c e=approaching(10,290)
-  text vi Sau 290 m: rẽ phải | vào Phố Hào Nam
-  text en In 290 m: turn right | onto Phố Hào Nam
+  text vi Sau 290 m: vào vòng xuyến, ra lối thứ nhất | vào Phố Hào Nam
+  text en In 290 m: take the 1st roundabout exit | onto Phố Hào Nam
 f319 p=40aacddb5fdcd7e2 n=10 m=4071d715947b1050 r=40ca94d24dfc2b5c e=
 f320 p=40ab4c74789bfbbc n=10 m=406bc4999d03e300 r=40ca752c07cc6265 e=
-  status vi Rẽ phải sau 220 m · Phố Hào Nam
-  status en Turn right in 220 m · Phố Hào Nam
+  status vi Vào vòng xuyến, ra lối thứ nhất sau 220 m · Phố Hào Nam
+  status en Take the 1st roundabout exit in 220 m · Phố Hào Nam
 f321 p=40ab4cbdd969f228 n=10 m=406bc00390247c40 r=40ca7519af98e4ca e=
 f322 p=40ab51fdcce1a644 n=10 m=406b6c0458a93a80 r=40ca73c9b2baf7c3 e=
 f323 p=40ab52850e0e79b1 n=10 m=406b639045dc03b0 r=40ca73a7e26fc2e8 e=
 f324 p=40ab5a5629ae4b3d n=10 m=406ae67e8bdeeaf0 r=40ca71b39b87ce85 e=
 f325 p=40ab6592fa04b780 n=10 m=406a32b1867826c0 r=40ca6ee467723374 e=
-  status vi Rẽ phải sau 210 m · Phố Hào Nam
-  status en Turn right in 210 m · Phố Hào Nam
+  status vi Vào vòng xuyến, ra lối thứ nhất sau 210 m · Phố Hào Nam
+  status en Take the 1st roundabout exit in 210 m · Phố Hào Nam
 f326 p=40ab70cfca5b16a3 n=10 m=40697ee481123490 r=40ca6c15335c9bab e=
 f327 p=40ab86598bea4796 n=10 m=40682648681f2560 r=40ca66b2c2f8cf6e e=
 f328 p=40ab9178b2215ff5 n=10 m=4067745604ad9f70 r=40ca63eaf96b0957 e=
 f329 p=40abaee94ab67c9c n=10 m=40659d4c7b5bd500 r=40ca5c8ed345c22d e=
 f330 p=40abaee94ab67c9c n=10 m=40659d4c7b5bd500 r=40ca5c8ed345c22d e=
-  status vi Rẽ phải sau 170 m · Phố Hào Nam
-  status en Turn right in 170 m · Phố Hào Nam
+  status vi Vào vòng xuyến, ra lối thứ nhất sau 170 m · Phố Hào Nam
+  status en Take the 1st roundabout exit in 170 m · Phố Hào Nam
 f331 p=40abd6c499a3d9ac n=10 m=40631f978c860400 r=40ca5297ff8a6ae9 e=
 f332 p=40abd6c499a3d9ac n=10 m=40631f978c860400 r=40ca5297ff8a6ae9 e=
 f333 p=40abe1c70d531d8f n=10 m=40626f705191c5d0 r=40ca4fd7629e99f0 e=
 f334 p=40abe266e9ff885c n=10 m=4062657286cb1900 r=40ca4faf6b737f3d e=
 f335 p=40abe95098ea7970 n=10 m=4061f6d7981c07c0 r=40ca4df4ffb8c2f8 e=
-  status vi Rẽ phải sau 140 m · Phố Hào Nam
-  status en Turn right in 140 m · Phố Hào Nam
+  status vi Vào vòng xuyến, ra lối thứ nhất sau 140 m · Phố Hào Nam
+  status en Take the 1st roundabout exit in 140 m · Phố Hào Nam
 f336 p=40abfbf6547dc405 n=10 m=4060cc7bdee75e70 r=40ca494b90d3f053 e=
 f337 p=40ac5ac505e06977 n=10 m=4055bf21917a0ea0 r=40ca3197e47b46f6 e=
 f338 p=40acb993b7430d89 n=10 m=4043ca96ca4b18c0 r=40ca19e438229df2 e=turnNow(10)
-  text vi Rẽ phải ngay | vào Phố Hào Nam
-  text en Turn right now | onto Phố Hào Nam
-  say vi Rẽ phải vào Phố Hào Nam.
-  say en Turn right onto Phố Hào Nam.
+  text vi Vào vòng xuyến, ra lối thứ nhất ngay | vào Phố Hào Nam
+  text en Take the 1st roundabout exit now | onto Phố Hào Nam
+  say vi Vào vòng xuyến, rẽ ra lối thứ nhất vào Phố Hào Nam.
+  say en Enter the roundabout and take the first exit onto Phố Hào Nam.
 f339 p=40acd6d9527d65a2 n=10 m=4038f25ff76a2500 r=40ca1292d15407ec e=
 f340 p=40acdfc7a31c5cea n=10 m=40347b37a7ee8100 r=40ca10573d2c4a1a e=
-  status vi Rẽ phải sau 20 m · Phố Hào Nam
-  status en Turn right in 20 m · Phố Hào Nam
+  status vi Vào vòng xuyến, ra lối thứ nhất sau 20 m · Phố Hào Nam
+  status en Take the 1st roundabout exit in 20 m · Phố Hào Nam
 f341 p=40acec39e42bf424 n=10 m=402c842e4045c800 r=40ca0d3aace8644b e=
 f342 p=40ad08be126c39ec n=11 m=4074a1011adde9b0 r=40ca0619a15852d9 e=
 f343 p=40ad0c3126c2bcdc n=11 m=407485687829d230 r=40ca053cdc42b21d e=
@@ -1463,142 +1463,142 @@ f387 p=40af86bf7627851f n=11 m=40261ebfa0720300 r=40c966994869800c e=
 f388 p=40af9cde35c7f722 n=12 m=4099cefa3fa1f0f8 r=40c961119881638c e=
 f389 p=40afa1acdc552832 n=12 m=4099c55cf2878ed8 r=40c95fddeede1748 e=
 f390 p=40afa92d63ccc8fb n=12 m=4099b65be3984d46 r=40c95dfdcd002f15 e=
-  status vi Quay đầu sau 1,6 km · Phố Láng Hạ
-  status en Make a U-turn in 1,6 km · Phố Láng Hạ
+  status vi Quay đầu trái sau 1,6 km · Phố Láng Hạ
+  status en Make a left U-turn in 1,6 km · Phố Láng Hạ
 f391 p=40afa97e0a98d91a n=12 m=4099b5ba96002d08 r=40c95de9a34d2b0e e=
 f392 p=40afa9ceb164f5c8 n=12 m=4099b5194867f3ac r=40c95dd5799a23e2 e=
 f393 p=40afb1e863a1ec5d n=12 m=4099a4e5e3ee0682 r=40c95bcf0d0ae63d e=
 f394 p=40afb53daf507f40 n=12 m=40999e3b4c90e0bc r=40c95af9ba1f4184 e=
 f395 p=40afbb0ec4da3558 n=12 m=40999299217d748c r=40c9598574bcd3fe e=
-  status vi Quay đầu sau 1,6 km · Phố Láng Hạ
-  status en Make a U-turn in 1,6 km · Phố Láng Hạ
+  status vi Quay đầu trái sau 1,6 km · Phố Láng Hạ
+  status en Make a left U-turn in 1,6 km · Phố Láng Hạ
 f396 p=40afca7ae4a4131c n=12 m=409973c0e1e9b904 r=40c955aa6cca5c8d e=
 f397 p=40afca7ae4a4131c n=12 m=409973c0e1e9b904 r=40c955aa6cca5c8d e=
 f398 p=40afd7fa228761a5 n=12 m=409958c266231bf2 r=40c9524a9d5188eb e=
 f399 p=40afeb85c98dd51f n=12 m=409931ab181634fe r=40c94d67b38fec0c e=
 f400 p=40aff0d18e5294c5 n=12 m=409927138e8cb5b2 r=40c94c14c25ebc23 e=
-  status vi Quay đầu sau 1,6 km · Phố Láng Hạ
-  status en Make a U-turn in 1,6 km · Phố Láng Hạ
+  status vi Quay đầu trái sau 1,6 km · Phố Láng Hạ
+  status en Make a left U-turn in 1,6 km · Phố Láng Hạ
 f401 p=40b0091baa44f37c n=12 m=4098e448021e114c r=40c943bb50d0e796 e=
 f402 p=40b021eb9659015d n=12 m=4098810851cdd9c8 r=40c937535ac6e0a6 e=
 f403 p=40b042fe92c62450 n=12 m=4097fcbc60194dfc r=40c926c9dc904f2c e=
 f404 p=40b064118f334d59 n=12 m=409778706e64a9d8 r=40c916405e59baa8 e=
 f405 p=40b070cd5ef4be72 n=12 m=409745812f5ee574 r=40c90fe27679021b e=
-  status vi Quay đầu sau 1,5 km · Phố Láng Hạ
-  status en Make a U-turn in 1,5 km · Phố Láng Hạ
+  status vi Quay đầu trái sau 1,5 km · Phố Láng Hạ
+  status en Make a left U-turn in 1,5 km · Phố Láng Hạ
 f406 p=40b07594c4712d39 n=12 m=40973263996d2a58 r=40c90d7ec3bacab8 e=
 f407 p=40b07594c4712d39 n=12 m=40973263996d2a58 r=40c90d7ec3bacab8 e=
 f408 p=40b07bb2817839d4 n=12 m=409719eca550f7ec r=40c90a6fe537446a e=
 f409 p=40b07d778e0e9aaa n=12 m=409712d872f77494 r=40c9098d5eec13ff e=
 f410 p=40b07d778e0e9aaa n=12 m=409712d872f77494 r=40c9098d5eec13ff e=
-  status vi Quay đầu sau 1,5 km · Phố Láng Hạ
-  status en Make a U-turn in 1,5 km · Phố Láng Hạ
+  status vi Quay đầu trái sau 1,5 km · Phố Láng Hạ
+  status en Make a left U-turn in 1,5 km · Phố Láng Hạ
 f411 p=40b09edecd0964fa n=12 m=40968d3b770c4b54 r=40c8f8d9bf6eaed7 e=
 f412 p=40b0b6c5d5ee16d0 n=12 m=40962d9f537983fc r=40c8ece63afc55ec e=
 f413 p=40b0c3400434bee5 n=12 m=4095fbb69a5ee3a8 r=40c8e6a923d901e2 e=
 f414 p=40b0d81e66c48f7d n=12 m=4095a83d101fa148 r=40c8dc39f2911996 e=
 f415 p=40b0e6305e19a024 n=12 m=40956ff532cb5eac r=40c8d530f6e69142 e=
-  status vi Quay đầu sau 1,4 km · Phố Láng Hạ
-  status en Make a U-turn in 1,4 km · Phố Láng Hạ
+  status vi Quay đầu trái sau 1,4 km · Phố Láng Hạ
+  status en Make a left U-turn in 1,4 km · Phố Láng Hạ
 f416 p=40b0f442556eb0cc n=12 m=409537ad55771c0c r=40c8ce27fb3c08ee e=
 f417 p=40b10e98f96da28c n=12 m=4094ce52c57b550c r=40c8c0fca93c900e e=
 f418 p=40b12022fd17b9ce n=12 m=4094882ab6d2f804 r=40c8b837a767846d e=
 f419 p=40b1441ab39dd1db n=12 m=4093f84bdcba97d0 r=40c8a63bcc247866 e=
 f420 p=40b170e748521eb8 n=12 m=4093451989e9645c r=40c88fd581ca51f8 e=
-  status vi Quay đầu sau 1,2 km · Phố Láng Hạ
-  status en Make a U-turn in 1,2 km · Phố Láng Hạ
+  status vi Quay đầu trái sau 1,2 km · Phố Láng Hạ
+  status en Make a left U-turn in 1,2 km · Phố Láng Hạ
 f421 p=40b1b809b4c9f962 n=12 m=4092288fd809f9b4 r=40c86c444b8e64a3 e=
 f422 p=40b1ff2c2141d532 n=12 m=40910c06262a8a74 r=40c848b3155276bb e=
 f423 p=40b1ff2c2141d532 n=12 m=40910c06262a8a74 r=40c848b3155276bb e=
 f424 p=40b20a9bf970b029 n=12 m=4090de46c56f1e98 r=40c842fb293b0940 e=
 f425 p=40b20bd7263aa9cc n=12 m=4090d95a1247380c r=40c8425d92d60c6e e=
-  status vi Quay đầu sau 1,1 km · Phố Láng Hạ
-  status en Make a U-turn in 1,1 km · Phố Láng Hạ
+  status vi Quay đầu trái sau 1,1 km · Phố Láng Hạ
+  status en Make a left U-turn in 1,1 km · Phố Láng Hạ
 f426 p=40b2162357ef34bd n=12 m=4090b0294b750c48 r=40c83d3779fbc6f6 e=
 f427 p=40b26189c2a13c80 n=12 m=408f051f4159da78 r=40c8178444a2c314 e=
 f428 p=40b2acf02d533e61 n=12 m=408ca9ebebc9cb70 r=40c7f1d10f49c224 e=
 f429 p=40b2badb719249ea n=12 m=408c3a91c9d16f28 r=40c7eadb6d2a3c5f e=
 f430 p=40b2badb719249ea n=12 m=408c3a91c9d16f28 r=40c7eadb6d2a3c5f e=
-  status vi Quay đầu sau 900 m · Phố Láng Hạ
-  status en Make a U-turn in 900 m · Phố Láng Hạ
+  status vi Quay đầu trái sau 900 m · Phố Láng Hạ
+  status en Make a left U-turn in 900 m · Phố Láng Hạ
 f431 p=40b2db2f4152853f n=12 m=408b37f34bcf9480 r=40c7dab1854a1eb4 e=
 f432 p=40b2ff55dffa1754 n=12 m=408a16be569303d8 r=40c7c89e35f655aa e=
 f433 p=40b315836128668a n=12 m=408965524d208a28 r=40c7bd87755f2e0f e=
 f434 p=40b32bb0e256b259 n=12 m=4088b3e643ae2bb0 r=40c7b270b4c80828 e=
 f435 p=40b3514797724f56 n=12 m=408787309ad143c8 r=40c79fa55a3a39a9 e=
-  status vi Quay đầu sau 750 m · Phố Láng Hạ
-  status en Make a U-turn in 750 m · Phố Láng Hạ
+  status vi Quay đầu trái sau 750 m · Phố Láng Hạ
+  status en Make a left U-turn in 750 m · Phố Láng Hạ
 f436 p=40b3514797724f56 n=12 m=408787309ad143c8 r=40c79fa55a3a39a9 e=
 f437 p=40b37bf3102854e6 n=12 m=408631d4d5211748 r=40c78a4f9ddf36e1 e=
 f438 p=40b3935325834f4a n=12 m=408576d42a494428 r=40c77e9f9331b9af e=
 f439 p=40b39e09271d38c2 n=12 m=408521241d79f868 r=40c779449264c4f3 e=
 f440 p=40b3a8bf28b727e6 n=12 m=4084cb7410aa7f48 r=40c773e99197cd61 e=
-  status vi Quay đầu sau 670 m · Phố Láng Hạ
-  status en Make a U-turn in 670 m · Phố Láng Hạ
+  status vi Quay đầu trái sau 670 m · Phố Láng Hạ
+  status en Make a left U-turn in 670 m · Phố Láng Hạ
 f441 p=40b3c5e55cb11d5d n=12 m=4083e24270dad390 r=40c76556779ad2a6 e=
 f442 p=40b3d92eb7a29d9c n=12 m=408347f7994ed198 r=40c75bb1ca221286 e=
 f443 p=40b3d92eb7a29d9c n=12 m=408347f7994ed198 r=40c75bb1ca221286 e=
 f444 p=40b3e0eab7f27838 n=12 m=40830a1796cffcb8 r=40c757d3c9fa2538 e=
 f445 p=40b3eeb1d28fc050 n=12 m=40829bdec1e5bbf8 r=40c750f03cab812c e=
-  status vi Quay đầu sau 600 m · Phố Láng Hạ
-  status en Make a U-turn in 600 m · Phố Láng Hạ
+  status vi Quay đầu trái sau 600 m · Phố Láng Hạ
+  status en Make a left U-turn in 600 m · Phố Láng Hạ
 f446 p=40b3fc78ed2d06a1 n=12 m=40822da5ecfb8970 r=40c74a0caf5cde04 e=
 f447 p=40b41213e8f3f371 n=12 m=408180ce0ec422f0 r=40c73f3f3179679c e=
 f448 p=40b41c44c0066989 n=12 m=40812f4756307230 r=40c73a26c5f02c90 e=
 f449 p=40b41c44c0066989 n=12 m=40812f4756307230 r=40c73a26c5f02c90 e=
 f450 p=40b4390b8597123a n=12 m=4080491129ab2ca8 r=40c72bc36327d837 e=
-  status vi Quay đầu sau 520 m · Phố Láng Hạ
-  status en Make a U-turn in 520 m · Phố Láng Hạ
+  status vi Quay đầu trái sau 520 m · Phố Láng Hạ
+  status en Make a left U-turn in 520 m · Phố Láng Hạ
 f451 p=40b44db00cc505bd n=12 m=407f47d9e0772120 r=40c721711f90de76 e=
 f452 p=40b4625493f2f5fe n=12 m=407dfd916d981d10 r=40c7171edbf9e655 e=
 f453 p=40b46bc4e764e84b n=12 m=407d668c3678f840 r=40c71266b240ed2e e=
 f454 p=40b46bc4e764e84b n=12 m=407d668c3678f840 r=40c71266b240ed2e e=
 f455 p=40b4916b90413d7e n=12 m=407b0c21a8b3a510 r=40c6ff935dd2c295 e=
-  status vi Quay đầu sau 430 m · Phố Láng Hạ
-  status en Make a U-turn in 430 m · Phố Láng Hạ
+  status vi Quay đầu trái sau 430 m · Phố Láng Hạ
+  status en Make a left U-turn in 430 m · Phố Láng Hạ
 f456 p=40b4c3c7649f5b9c n=12 m=4077e66462d1c330 r=40c6e66573a3b386 e=
 f457 p=40b4d3901c9c983c n=12 m=4076e9d8e2fdf930 r=40c6de8117a51536 e=
 f458 p=40b4e358d499d161 n=12 m=4075ed4d632a66e0 r=40c6d69cbba678a4 e=
 f459 p=40b4f1963c97f27f n=12 m=40750976e3485500 r=40c6cf7e07a76814 e=
 f460 p=40b4f4aae65bb4fb n=12 m=4074d82c470c2d40 r=40c6cdf3b2c586d6 e=
-  status vi Quay đầu sau 330 m · Phố Láng Hạ
-  status en Make a U-turn in 330 m · Phố Láng Hạ
+  status vi Quay đầu trái sau 330 m · Phố Láng Hạ
+  status en Make a left U-turn in 330 m · Phố Láng Hạ
 f461 p=40b4f4aae65bb4fb n=12 m=4074d82c470c2d40 r=40c6cdf3b2c586d6 e=
 f462 p=40b4f4aae65bb4fb n=12 m=4074d82c470c2d40 r=40c6cdf3b2c586d6 e=
 f463 p=40b4fb393959b11b n=12 m=40746f47172c6b40 r=40c6caac894688c6 e=
 f464 p=40b4fb393959b11b n=12 m=40746f47172c6b40 r=40c6caac894688c6 e=
 f465 p=40b515997ac964f9 n=12 m=4072c94300312d60 r=40c6bd7c688eaed8 e=
-  say vi Còn 300 mét nữa, quay đầu xe vào Phố Láng Hạ.
-  status vi Quay đầu sau 300 m · Phố Láng Hạ
-  say en In 300 meters, make a U-turn onto Phố Láng Hạ.
-  status en Make a U-turn in 300 m · Phố Láng Hạ
+  say vi Còn 300 mét nữa, quay đầu sang trái vào Phố Láng Hạ.
+  status vi Quay đầu trái sau 300 m · Phố Láng Hạ
+  say en In 300 meters, make a left U-turn onto Phố Láng Hạ.
+  status en Make a left U-turn in 300 m · Phố Láng Hạ
 f466 p=40b527b56f70b550 n=12 m=4071a783b5bc27f0 r=40c6b46e6e3b06ac e=approaching(12,280)
-  text vi Sau 280 m: quay đầu | vào Phố Láng Hạ
-  text en In 280 m: make a U-turn | onto Phố Láng Hạ
+  text vi Sau 280 m: quay đầu trái | vào Phố Láng Hạ
+  text en In 280 m: make a left U-turn | onto Phố Láng Hạ
 f467 p=40b527b56f70b550 n=12 m=4071a783b5bc27f0 r=40c6b46e6e3b06ac e=
 f468 p=40b52ffeeaf65caa n=12 m=407122ebfd61b250 r=40c6b049b07832ff e=
 f469 p=40b5612263723f33 n=12 m=406c2168eb471380 r=40c697b7f43a41ba e=
 f470 p=40b59245dbee2546 n=12 m=4065fcf9dbca5120 r=40c67f2637fc4eb1 e=
-  status vi Quay đầu sau 180 m · Phố Láng Hạ
-  status en Make a U-turn in 180 m · Phố Láng Hạ
+  status vi Quay đầu trái sau 180 m · Phố Láng Hạ
+  status en Make a left U-turn in 180 m · Phố Láng Hạ
 f471 p=40b59cc00b7aeedf n=12 m=4064adb3ea311e00 r=40c679e92035e9e4 e=
 f472 p=40b59cc00b7aeedf n=12 m=4064adb3ea311e00 r=40c679e92035e9e4 e=
 f473 p=40b5c1a9940e262a n=12 m=40601082d7ca34a0 r=40c667745bec4e3f e=
 f474 p=40b5f21501b5f68f n=12 m=4054062a45a05000 r=40c64f3ea518660c e=
 f475 p=40b5f21501b5f68f n=12 m=4054062a45a05000 r=40c64f3ea518660c e=
-  status vi Quay đầu sau 80 m · Phố Láng Hạ
-  status en Make a U-turn in 80 m · Phố Láng Hạ
+  status vi Quay đầu trái sau 80 m · Phố Láng Hạ
+  status en Make a left U-turn in 80 m · Phố Láng Hạ
 f476 p=40b6269e77aedef5 n=12 m=403b8f331d98da00 r=40c634f9ea1bf1da e=turnNow(12)
-  text vi Quay đầu ngay | vào Phố Láng Hạ
-  text en Make a U-turn now | onto Phố Láng Hạ
-  say vi Quay đầu xe vào Phố Láng Hạ.
-  say en Make a U-turn onto Phố Láng Hạ.
+  text vi Quay đầu trái ngay | vào Phố Láng Hạ
+  text en Make a left U-turn now | onto Phố Láng Hạ
+  say vi Quay đầu sang trái vào Phố Láng Hạ.
+  say en Make a left U-turn onto Phố Láng Hạ.
 f477 p=40b634eaa59a01c6 n=12 m=402a860a64ec1200 r=40c62dd3d3266071 e=
 f478 p=40b6382d31460bf0 n=12 m=402400f30cd7be00 r=40c62c328d505b5c e=
 f479 p=40b63975e3c5ee5e n=12 m=40216f8e0d12e200 r=40c62b8e34106a25 e=
 f480 p=40b63975e3c5ee5e n=12 m=40216f8e0d12e200 r=40c62b8e34106a25 e=
-  status vi Quay đầu sau 10 m · Phố Láng Hạ
-  status en Make a U-turn in 10 m · Phố Láng Hạ
+  status vi Quay đầu trái sau 10 m · Phố Láng Hạ
+  status en Make a left U-turn in 10 m · Phố Láng Hạ
 f481 p=40b648c68bf1cbf2 n=13 m=4081072e7315b130 r=40c623e5dffa7b5b e=
 f482 p=40b65304a957044b n=13 m=4080b53d87ebee68 r=40c61ec6d147df2e e=
 f483 p=40b657c2d010020d n=13 m=40808f4c52240058 r=40c61c67bdeb604e e=
@@ -1695,15 +1695,15 @@ f531 p=40b920d7f472a31b n=15 m=4041fbbf16dbf280 r=40c4b7dd2bba0fc6 e=
 f532 p=40b9269b050030be n=15 m=403e346da02a4200 r=40c4b4fba37348f5 e=
 f533 p=40b9317954d51c18 n=15 m=4033561dcb3ee800 r=40c4af8c7b88d348 e=
 f534 p=40b94627306f7a17 n=16 m=404f42ce10a00400 r=40c4a5358dbba448 e=approaching(16,60)
-  text vi Sau 60 m: quay đầu | 
-  text en In 60 m: make a U-turn | 
-  say vi Quay đầu xe.
-  say en Make a U-turn now.
+  text vi Sau 60 m: quay đầu trái | 
+  text en In 60 m: make a left U-turn | 
+  say vi Quay đầu sang trái.
+  say en Make a left U-turn now.
 f535 p=40b964be1f988ad1 n=16 m=403feeacf82f4e00 r=40c495ea16271bec e=turnNow(16)
-  text vi Quay đầu ngay | 
-  text en Make a U-turn now | 
-  status vi Quay đầu sau 30 m
-  status en Make a U-turn in 30 m
+  text vi Quay đầu trái ngay | 
+  text en Make a left U-turn now | 
+  status vi Quay đầu trái sau 30 m
+  status en Make a left U-turn in 30 m
 f536 p=40b983550ec19b08 n=17 m=40648fa779bbf020 r=40c4869e9e9293d0 e=approaching(17,160)
   text vi Sau 160 m: rẽ phải | vào Đường Vành đai 1
   text en In 160 m: turn right | onto Đường Vành đai 1
@@ -1724,33 +1724,33 @@ f545 p=40b983550ec19b08 n=17 m=40648fa779bbf020 r=40c4869e9e9293d0 e=
   status en Turn right in 160 m · Đường Vành đai 1
 f546 p=40b983550ec19b08 n=17 m=40648fa779bbf020 r=40c4869e9e9293d0 e=
 f547 p=40ba446818ef6849 n=18 m=406a047340c3afc0 r=40c42615197bad30 e=approaching(18,210)
-  text vi Sau 210 m: quay đầu | vào Đường Vành đai 1
-  text en In 210 m: make a U-turn | onto Đường Vành đai 1
-  say vi Còn 200 mét nữa, quay đầu xe vào Đường Vành đai 1.
-  say en In 200 meters, make a U-turn onto Đường Vành đai 1.
+  text vi Sau 210 m: quay đầu trái | vào Đường Vành đai 1
+  text en In 210 m: make a left U-turn | onto Đường Vành đai 1
+  say vi Còn 200 mét nữa, quay đầu sang trái vào Đường Vành đai 1.
+  say en In 200 meters, make a left U-turn onto Đường Vành đai 1.
 f548 p=40ba5f5c9e3a4b17 n=18 m=4066a5e297675600 r=40c4189ad6d63bc8 e=
 f549 p=40ba6dc5cf36b706 n=18 m=4064d8bc77d9d820 r=40c411663e5805d1 e=
 f550 p=40ba775ce781a5e1 n=18 m=4063a5d96e7bfcc0 r=40c40c9ab2328e64 e=
-  status vi Quay đầu sau 160 m · Đường Vành đai 1
-  status en Make a U-turn in 160 m · Đường Vành đai 1
+  status vi Quay đầu trái sau 160 m · Đường Vành đai 1
+  status en Make a left U-turn in 160 m · Đường Vành đai 1
 f551 p=40ba88c9a41c619c n=18 m=40617841db248560 r=40c403e453e53086 e=
 f552 p=40ba9f2ad7ec1050 n=18 m=405d5836c25d5dc0 r=40c3f8b3b9fd592c e=
 f553 p=40ba9f2ad7ec1050 n=18 m=405d5836c25d5dc0 r=40c3f8b3b9fd592c e=
 f554 p=40baa60b0fc7d46e n=18 m=405ba028cb6c5640 r=40c3f5439e0f771d e=
 f555 p=40bab606924d7559 n=18 m=4057a1482a041b80 r=40c3ed45dccca6a8 e=
-  status vi Quay đầu sau 90 m · Đường Vành đai 1
-  status en Make a U-turn in 90 m · Đường Vành đai 1
+  status vi Quay đầu trái sau 90 m · Đường Vành đai 1
+  status en Make a left U-turn in 90 m · Đường Vành đai 1
 f556 p=40bac1124cbb388b n=18 m=4054de598e934f00 r=40c3e7bfff95c50e e=
 f557 p=40bac4779ee87e0b n=18 m=405405050341ef00 r=40c3e60d567f224e e=
 f558 p=40baccc0d1633ac6 n=18 m=4051f2b86492c040 r=40c3e1e8bd41c3f1 e=
 f559 p=40badcb66b52d416 n=18 m=404beaa3d158d880 r=40c3d9edf049f749 e=turnNow(18)
-  text vi Quay đầu ngay | vào Đường Vành đai 1
-  text en Make a U-turn now | onto Đường Vành đai 1
-  say vi Quay đầu xe vào Đường Vành đai 1.
-  say en Make a U-turn onto Đường Vành đai 1.
+  text vi Quay đầu trái ngay | vào Đường Vành đai 1
+  text en Make a left U-turn now | onto Đường Vành đai 1
+  say vi Quay đầu sang trái vào Đường Vành đai 1.
+  say en Make a left U-turn onto Đường Vành đai 1.
 f560 p=40baecac05426d67 n=18 m=4043efd6d98c3000 r=40c3d1f323522aa0 e=
-  status vi Quay đầu sau 40 m · Đường Vành đai 1
-  status en Make a U-turn in 40 m · Đường Vành đai 1
+  status vi Quay đầu trái sau 40 m · Đường Vành đai 1
+  status en Make a left U-turn in 40 m · Đường Vành đai 1
 f561 p=40bb0013cb256ed6 n=18 m=403477e7d016f100 r=40c3c83f4060a9e9 e=
 f562 p=40bb0e4885a1aafb n=18 m=40190cb54f6b3000 r=40c3c124e3228bd6 e=
 f563 p=40bb0f980f742c9b n=19 m=4078d1ae92b01660 r=40c3c07d1e394b06 e=
@@ -1796,28 +1796,28 @@ f585 p=40bc86871ca427ae n=19 m=40362bdbfb065300 r=40c3050597a14d7d e=
   status en Turn right in 20 m · Phố Giảng Võ
 f586 p=40bc8d06ced52409 n=19 m=402f58539413f000 r=40c301c5be88cf50 e=
 f587 p=40bc992a0a392ac4 n=20 m=406dcc2353b4d1e0 r=40c2fbb420d6cbf2 e=approaching(20,240)
-  text vi Sau 240 m: quay đầu | vào Phố Giảng Võ
-  text en In 240 m: make a U-turn | onto Phố Giảng Võ
-  say vi Còn 250 mét nữa, quay đầu xe vào Phố Giảng Võ.
-  say en In 250 meters, make a U-turn onto Phố Giảng Võ.
+  text vi Sau 240 m: quay đầu trái | vào Phố Giảng Võ
+  text en In 240 m: make a left U-turn | onto Phố Giảng Võ
+  say vi Còn 250 mét nữa, quay đầu sang trái vào Phố Giảng Võ.
+  say en In 250 meters, make a left U-turn onto Phố Giảng Võ.
 f588 p=40bc992a0a392ac4 n=20 m=406dcc2353b4d1e0 r=40c2fbb420d6cbf2 e=
 f589 p=40bcae36ed265519 n=20 m=406b2a86f60f8740 r=40c2f12daf6036c8 e=
 f590 p=40bcc2c3198d902f n=20 m=4068990169282480 r=40c2e6e7992c993c e=
-  status vi Quay đầu sau 200 m · Phố Giảng Võ
-  status en Make a U-turn in 200 m · Phố Giảng Võ
+  status vi Quay đầu trái sau 200 m · Phố Giảng Võ
+  status en Make a left U-turn in 200 m · Phố Giảng Võ
 f591 p=40bccbbcece2955e n=20 m=406779c6fe877ea0 r=40c2e26aaf8216a5 e=
 f592 p=40bccbbcece2955e n=20 m=406779c6fe877ea0 r=40c2e26aaf8216a5 e=
 f593 p=40bcec8277b734a3 n=20 m=40636115a3f39600 r=40c2d207ea17c702 e=
 f594 p=40bcf2171908193b n=20 m=4062ae8179d70300 r=40c2cf3d996f54b6 e=
 f595 p=40bd096a685f87eb n=20 m=405f882f1dd25a00 r=40c2c393f1c39d5e e=
-  status vi Quay đầu sau 130 m · Phố Giảng Võ
-  status en Make a U-turn in 130 m · Phố Giảng Võ
+  status vi Quay đầu trái sau 130 m · Phố Giảng Võ
+  status en Make a left U-turn in 130 m · Phố Giảng Võ
 f596 p=40bd20a9498d60f9 n=20 m=4059b876d25c1680 r=40c2b7f4812cb0d8 e=
 f597 p=40bd4fa9a5294440 n=20 m=404bf0bfd6c68980 r=40c2a074535ebf34 e=turnNow(20)
-  text vi Quay đầu ngay | vào Phố Giảng Võ
-  text en Make a U-turn now | onto Phố Giảng Võ
-  say vi Quay đầu xe vào Phố Giảng Võ.
-  say en Make a U-turn onto Phố Giảng Võ.
+  text vi Quay đầu trái ngay | vào Phố Giảng Võ
+  text en Make a left U-turn now | onto Phố Giảng Võ
+  say vi Quay đầu sang trái vào Phố Giảng Võ.
+  say en Make a left U-turn onto Phố Giảng Võ.
 f598 p=40bd878b24d6d153 n=21 m=40732d3cc23a8ce0 r=40c284839387f8aa e=
   say vi Còn 300 mét nữa, rẽ phải.
   say en In 300 meters, turn right.
@@ -1905,35 +1905,35 @@ f647 p=40c0dd597eb7e02c n=22 m=4049bdf9eb9e8500 r=40c06aefa73b8128 e=turnNow(22)
   say vi Rẽ phải vào Đường Nguyễn Chí Thanh.
   say en Turn right onto Đường Nguyễn Chí Thanh.
 f648 p=40c0f66ce3c0eec7 n=23 m=406b18994a7c7c40 r=40c051dc4232728d e=approaching(23,220)
-  text vi Sau 220 m: quay đầu | vào Đường Nguyễn Chí Thanh
-  text en In 220 m: make a U-turn | onto Đường Nguyễn Chí Thanh
-  say vi Còn 200 mét nữa, quay đầu xe vào Đường Nguyễn Chí Thanh.
-  say en In 200 meters, make a U-turn onto Đường Nguyễn Chí Thanh.
+  text vi Sau 220 m: quay đầu trái | vào Đường Nguyễn Chí Thanh
+  text en In 220 m: make a left U-turn | onto Đường Nguyễn Chí Thanh
+  say vi Còn 200 mét nữa, quay đầu sang trái vào Đường Nguyễn Chí Thanh.
+  say en In 200 meters, make a left U-turn onto Đường Nguyễn Chí Thanh.
 f649 p=40c0fcea641046e1 n=23 m=4069793936a675c0 r=40c04b5ec1e31a73 e=
 f650 p=40c10440c236fc5d n=23 m=4067a3a1acf916c0 r=40c0440863bc64f7 e=
-  status vi Quay đầu sau 190 m · Đường Nguyễn Chí Thanh
-  status en Make a U-turn in 190 m · Đường Nguyễn Chí Thanh
+  status vi Quay đầu trái sau 190 m · Đường Nguyễn Chí Thanh
+  status en Make a left U-turn in 190 m · Đường Nguyễn Chí Thanh
 f651 p=40c10460dcba9233 n=23 m=40679b9b0c13a140 r=40c043e84938cf21 e=
 f652 p=40c1090b4f6bf082 n=23 m=406670fe5fbc0d80 r=40c03f3dd68770d2 e=
 f653 p=40c10e596087ffa3 n=23 m=40651d7a18b84540 r=40c039efc56b61b1 e=
 f654 p=40c10e596087ffa3 n=23 m=40651d7a18b84540 r=40c039efc56b61b1 e=
 f655 p=40c1152a85e900a9 n=23 m=40636930c07803c0 r=40c0331ea00a60ab e=
-  status vi Quay đầu sau 160 m · Đường Nguyễn Chí Thanh
-  status en Make a U-turn in 160 m · Đường Nguyễn Chí Thanh
+  status vi Quay đầu trái sau 160 m · Đường Nguyễn Chí Thanh
+  status en Make a left U-turn in 160 m · Đường Nguyễn Chí Thanh
 f656 p=40c11ccca2deaa51 n=23 m=406180a9830d99c0 r=40c02b7c8314b703 e=
 f657 p=40c11ccca2deaa51 n=23 m=406180a9830d99c0 r=40c02b7c8314b703 e=
 f658 p=40c1226355f8691e n=23 m=40601afcbc9de680 r=40c025e5cffaf836 e=
 f659 p=40c12844870ce274 n=23 m=405d4560eeff2200 r=40c020049ee67ee0 e=
 f660 p=40c12844870ce274 n=23 m=405d4560eeff2200 r=40c020049ee67ee0 e=
-  status vi Quay đầu sau 120 m · Đường Nguyễn Chí Thanh
-  status en Make a U-turn in 120 m · Đường Nguyễn Chí Thanh
+  status vi Quay đầu trái sau 120 m · Đường Nguyễn Chí Thanh
+  status en Make a left U-turn in 120 m · Đường Nguyễn Chí Thanh
 f661 p=40c12e2b7a026ae5 n=23 m=405a51e7743ae980 r=40c01a1dabf0f66f e=
 f662 p=40c134ae9f7a0007 n=23 m=40571054b8705880 r=40c0139a8679614d e=
 f663 p=40c145e72b1f9d57 n=23 m=404ce81dcb436100 r=40c00261fad3c3fd e=turnNow(23)
-  text vi Quay đầu ngay | vào Đường Nguyễn Chí Thanh
-  text en Make a U-turn now | onto Đường Nguyễn Chí Thanh
-  say vi Quay đầu xe vào Đường Nguyễn Chí Thanh.
-  say en Make a U-turn onto Đường Nguyễn Chí Thanh.
+  text vi Quay đầu trái ngay | vào Đường Nguyễn Chí Thanh
+  text en Make a left U-turn now | onto Đường Nguyễn Chí Thanh
+  say vi Quay đầu sang trái vào Đường Nguyễn Chí Thanh.
+  say en Make a left U-turn onto Đường Nguyễn Chí Thanh.
 f664 p=40c15d8dd24f6f7b n=23 m=402505da6dc4f400 r=40bfd576a747e3b2 e=
 f665 p=40c16253d5f711c5 n=24 m=4062e5484fe5f940 r=40bfcbea9ff89f1e e=approaching(24,150)
   text vi Sau 150 m: rẽ phải | vào Đường Vành đai 1
@@ -2057,530 +2057,530 @@ f737 p=40c30f3d1bb62b55 n=26 m=40afba0e5c0f63f4 r=40bc7218147a6bfe e=
 f738 p=40c30f3d1bb62b55 n=26 m=40afba0e5c0f63f4 r=40bc7218147a6bfe e=
 f739 p=40c3109941e6c7c2 n=26 m=40afb49dc34cf240 r=40bc6f5fc8193324 e=
 f740 p=40c314fafb52b087 n=26 m=40afa316dd9d4f2c r=40bc669c5541619a e=
-  status vi Quay đầu sau 4,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 4,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 4,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 4,0 km · Đường Hồ Tùng Mậu
 f741 p=40c314fafb52b087 n=26 m=40afa316dd9d4f2c r=40bc669c5541619a e=
 f742 p=40c317b385849e16 n=26 m=40af9834b4d598f0 r=40bc612b40dd867c e=
 f743 p=40c31afcfe1cf7d3 n=26 m=40af8b0ed27431fc r=40bc5a984facd302 e=
 f744 p=40c31afcfe1cf7d3 n=26 m=40af8b0ed27431fc r=40bc5a984facd302 e=
 f745 p=40c31baecaff86db n=26 m=40af88479ee9f5dc r=40bc5934b5e7b4f2 e=
-  status vi Quay đầu sau 4,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 4,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 4,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 4,0 km · Đường Hồ Tùng Mậu
 f746 p=40c31d927277c040 n=26 m=40af80b901091048 r=40bc556d66f74228 e=
 f747 p=40c31d927277c040 n=26 m=40af80b901091048 r=40bc556d66f74228 e=
 f748 p=40c31d927277c040 n=26 m=40af80b901091048 r=40bc556d66f74228 e=
 f749 p=40c320c72a0b9be1 n=26 m=40af73e622b9a1c4 r=40bc4f03f7cf8ae6 e=
 f750 p=40c320c72a0b9be1 n=26 m=40af73e622b9a1c4 r=40bc4f03f7cf8ae6 e=
-  status vi Quay đầu sau 4,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 4,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 4,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 4,0 km · Đường Hồ Tùng Mậu
 f751 p=40c322478c85ef02 n=26 m=40af6de498d05540 r=40bc4c0332dae4a4 e=
 f752 p=40c32409747510fe n=26 m=40af66dcf913cd50 r=40bc487f62fca0ac e=
 f753 p=40c3250bdde5132b n=26 m=40af62d35353c49c r=40bc467a901c9c52 e=
 f754 p=40c328a4005652d7 n=26 m=40af5472c98ec5ec r=40bc3f4a4b3a1cfa e=
 f755 p=40c32b4d66f5f219 n=26 m=40af49cd2f1048e4 r=40bc39f77dfade76 e=
-  status vi Quay đầu sau 4,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 4,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 4,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 4,0 km · Đường Hồ Tùng Mậu
 f756 p=40c32b62b35edf76 n=26 m=40af4977fd6c9370 r=40bc39cce52903bc e=
 f757 p=40c32e7340a3618e n=26 m=40af3d35c85a8b10 r=40bc33abca9fff8c e=
 f758 p=40c33168f5316558 n=26 m=40af315ef6227be8 r=40bc2dc06183f7f8 e=
 f759 p=40c333055058c785 n=26 m=40af2aed8984f334 r=40bc2a87ab35339e e=
 f760 p=40c336e53b936353 n=26 m=40af1b6ddc9a83fc r=40bc22c7d4bffc02 e=
-  status vi Quay đầu sau 4,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 4,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 4,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 4,0 km · Đường Hồ Tùng Mậu
 f761 p=40c336e53b936353 n=26 m=40af1b6ddc9a83fc r=40bc22c7d4bffc02 e=
 f762 p=40c340626d3f3880 n=26 m=40aef57915eb2f48 r=40bc0fcd716851a8 e=
 f763 p=40c34664bb433337 n=26 m=40aedd6fdddb446c r=40bc03c8d5605c3a e=
 f764 p=40c34c99e4427be6 n=26 m=40aec49b39de21b0 r=40bbf75e8361cadc e=
 f765 p=40c350a6c0bfa4b4 n=26 m=40aeb467c7e97e78 r=40bbef44ca677940 e=
-  status vi Quay đầu sau 3,9 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,9 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,9 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,9 km · Đường Hồ Tùng Mậu
 f766 p=40c3571a535dcbe0 n=26 m=40ae9a997d70e1c8 r=40bbe25da52b2ae8 e=
 f767 p=40c35f6415f0b273 n=26 m=40ae79727325477c r=40bbd1ca20055dc2 e=
 f768 p=40c36512d7614098 n=26 m=40ae62b76d630ee8 r=40bbc66c9d244178 e=
 f769 p=40c3764c47acdec3 n=26 m=40ae1dd1ac34963c r=40bba3f9bc8d0522 e=
 f770 p=40c387ad77a7e817 n=26 m=40add84cec4870ec r=40bb81375c96f27a e=
-  status vi Quay đầu sau 3,8 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,8 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,8 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,8 km · Đường Hồ Tùng Mậu
 f771 p=40c38923f00c52d1 n=26 m=40add2730ab6c604 r=40bb7e4a6bce1d06 e=
 f772 p=40c38daca8a15ccc n=26 m=40adc05028629e18 r=40bb7538faa40910 e=
 f773 p=40c39b57dc692297 n=26 m=40ad89a3594386ec r=40bb59e293147d7a e=
 f774 p=40c39b57dc692297 n=26 m=40ad89a3594386ec r=40bb59e293147d7a e=
 f775 p=40c3b2331bac0b59 n=26 m=40ad2e365c37e3e4 r=40bb2c2c148eabf6 e=
-  status vi Quay đầu sau 3,7 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,7 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,7 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,7 km · Đường Hồ Tùng Mậu
 f776 p=40c3be63d824399a n=26 m=40acfd736a572ae0 r=40bb13ca9b9e4f74 e=
 f777 p=40c3bf48e314cc41 n=26 m=40acf9df3e94e044 r=40bb120085bd2a26 e=
 f778 p=40c3c3131ed5ab97 n=26 m=40aceab64f9162ec r=40bb0a6c0e3b6b7a e=
 f779 p=40c3ccaf55e75a21 n=26 m=40acc445734aa8c4 r=40baf733a0180e66 e=
 f780 p=40c3ccaf55e75a21 n=26 m=40acc445734aa8c4 r=40baf733a0180e66 e=
-  status vi Quay đầu sau 3,7 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,7 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,7 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,7 km · Đường Hồ Tùng Mậu
 f781 p=40c3dddb275df872 n=26 m=40ac7f962d702f80 r=40bad4dbfd2ad1c4 e=
 f782 p=40c3e869ece6d467 n=26 m=40ac555b174cbfac r=40babfbe721919da e=
 f783 p=40c3eddb02a8c2a5 n=26 m=40ac3f96c04506b4 r=40bab4dc46953d5e e=
 f784 p=40c3f655a0162b32 n=26 m=40ac1dac4a8f6480 r=40baa3e70bba6c44 e=
 f785 p=40c3f9e93314fdea n=26 m=40ac0f5dfe9419a0 r=40ba9cbfe5bcc6d4 e=
-  status vi Quay đầu sau 3,6 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,6 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,6 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,6 km · Đường Hồ Tùng Mậu
 f786 p=40c3faaac8a7ca28 n=26 m=40ac0c57a848e8a8 r=40ba9b3cba972e58 e=
 f787 p=40c3faaac8a7ca28 n=26 m=40ac0c57a848e8a8 r=40ba9b3cba972e58 e=
 f788 p=40c40238718a4fc8 n=26 m=40abee2104bed228 r=40ba8c2168d22318 e=
 f789 p=40c40238718a4fc8 n=26 m=40abee2104bed228 r=40ba8c2168d22318 e=
 f790 p=40c4027098a5db87 n=26 m=40abed406850a32c r=40ba8bb11a9b0b9a e=
-  status vi Quay đầu sau 3,6 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,6 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,6 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,6 km · Đường Hồ Tùng Mậu
 f791 p=40c40cb1c147891e n=26 m=40abc43bc5c9ecd0 r=40ba772ec957b06c e=
 f792 p=40c413182605a0e4 n=26 m=40abaaa232d18db8 r=40ba6a61ffdb80e0 e=
 f793 p=40c415cc629587f1 n=26 m=40ab9fd14091f184 r=40ba64f986bbb2c6 e=
 f794 p=40c41831f33c2915 n=26 m=40ab963afdf76cf4 r=40ba602e656e707e e=
 f795 p=40c41831f33c2915 n=26 m=40ab963afdf76cf4 r=40ba602e656e707e e=
-  status vi Quay đầu sau 3,5 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,5 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,5 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,5 km · Đường Hồ Tùng Mậu
 f796 p=40c41a8378e0da6b n=26 m=40ab8cf4e764a79c r=40ba5b8b5a250dd2 e=
 f797 p=40c41db4a0bd9220 n=26 m=40ab803047f1c8c8 r=40ba55290a6b9e68 e=
 f798 p=40c41e19d0faad8c n=26 m=40ab7e9b86fd5b18 r=40ba545ea9f16790 e=
 f799 p=40c421b03c765d7c n=26 m=40ab7041d90e9b58 r=40ba4d31d2fa07b0 e=
 f800 p=40c421b03c765d7c n=26 m=40ab7041d90e9b58 r=40ba4d31d2fa07b0 e=
-  status vi Quay đầu sau 3,5 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,5 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,5 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,5 km · Đường Hồ Tùng Mậu
 f801 p=40c425a1bf5b1478 n=26 m=40ab607bcd7bbf68 r=40ba454ecd3099b8 e=
 f802 p=40c429d1512e40f7 n=26 m=40ab4fbd862f0d6c r=40ba3cefa98a40ba e=
 f803 p=40c42f4603c18a85 n=26 m=40ab39eabbe1e734 r=40ba32064463ad9e e=
 f804 p=40c430362e6f1c4d n=26 m=40ab362a112ba014 r=40ba3025ef088a0e e=
 f805 p=40c433dd3ea725f7 n=26 m=40ab278dd04b796c r=40ba28d7ce9876ba e=
-  status vi Quay đầu sau 3,5 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,5 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,5 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,5 km · Đường Hồ Tùng Mậu
 f806 p=40c437950c3a260e n=26 m=40ab18ae99ff7910 r=40ba21683372768c e=
 f807 p=40c437950c3a260e n=26 m=40ab18ae99ff7910 r=40ba21683372768c e=
 f808 p=40c43a30da60ed45 n=26 m=40ab0e3f61645c34 r=40ba1c309724e81e e=
 f809 p=40c44360dc2f34fe n=26 m=40aae97f5a2b3d50 r=40ba09d0938858ac e=
 f810 p=40c447c38570a60c n=26 m=40aad7f4b5257918 r=40ba010b41057690 e=
-  status vi Quay đầu sau 3,4 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,4 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,4 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,4 km · Đường Hồ Tùng Mậu
 f811 p=40c45603970b8726 n=26 m=40aa9ef46eb9f4b0 r=40b9e48b1dcfb45c e=
 f812 p=40c4644c92a5388b n=26 m=40aa65d080532f1c r=40b9c7f9269c5192 e=
 f813 p=40c4644c92a5388b n=26 m=40aa65d080532f1c r=40b9c7f9269c5192 e=
 f814 p=40c47122a4c123e8 n=26 m=40aa327837e381a8 r=40b9ae4d02647ad8 e=
 f815 p=40c4779e2baf0565 n=26 m=40aa188a1c2bfbb4 r=40b9a155f488b7de e=
-  status vi Quay đầu sau 3,3 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,3 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,3 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,3 km · Đường Hồ Tùng Mậu
 f816 p=40c4795c777fa28b n=26 m=40aa1190ece9871c r=40b99dd95ce77d92 e=
 f817 p=40c480e8c4009d2c n=26 m=40a9f35fbae59c98 r=40b98ec0c3e58850 e=
 f818 p=40c4887409e2717c n=26 m=40a9d532a35e4b58 r=40b97faa3821dfb0 e=
 f819 p=40c4887409e2717c n=26 m=40a9d532a35e4b58 r=40b97faa3821dfb0 e=
 f820 p=40c48c8a39ce481c n=26 m=40a9c4d9e3aef0d8 r=40b9777dd84a3270 e=
-  status vi Quay đầu sau 3,3 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,3 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,3 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,3 km · Đường Hồ Tùng Mậu
 f821 p=40c49233ee866295 n=26 m=40a9ae3310ce86f4 r=40b96c2a6ed9fd7e e=
 f822 p=40c492fba76f17c8 n=26 m=40a9ab142d2bb228 r=40b96a9afd089318 e=
 f823 p=40c496a4e88a4195 n=26 m=40a99c6f28bf0af4 r=40b963487ad23f7e e=
 f824 p=40c49a40bfa629d4 n=26 m=40a98dffcc4f69f8 r=40b95c10cc9a6f00 e=
 f825 p=40c49dd434e6062a n=26 m=40a97fb1f74ff8a0 r=40b954e9e21ab654 e=
-  status vi Quay đầu sau 3,3 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,3 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,3 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,3 km · Đường Hồ Tùng Mậu
 f826 p=40c49dd434e6062a n=26 m=40a97fb1f74ff8a0 r=40b954e9e21ab654 e=
 f827 p=40c4b241b82460ea n=26 m=40a92dfbea568da0 r=40b92c0edb9e00d4 e=
 f828 p=40c4b999956b1846 n=26 m=40a9109c753bb030 r=40b91d5f2110921c e=
 f829 p=40c4beebaac39d9c n=26 m=40a8fb541fd99ad8 r=40b912baf65f8770 e=
 f830 p=40c4beebaac39d9c n=26 m=40a8fb541fd99ad8 r=40b912baf65f8770 e=
-  status vi Quay đầu sau 3,2 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,2 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,2 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,2 km · Đường Hồ Tùng Mậu
 f831 p=40c4d798b23862de n=26 m=40a898a0020685d0 r=40b8e160e775fcec e=
 f832 p=40c4efc13b778dfa n=26 m=40a837fddd09d960 r=40b8b10fd4f7a6b4 e=
 f833 p=40c503abde84ffb1 n=26 m=40a7e85350d41284 r=40b8893a8edcc346 e=
 f834 p=40c512c6d0dc1463 n=26 m=40a7abe78777bfbc r=40b86b04aa2e99e2 e=
 f835 p=40c514e012a0193c n=26 m=40a7a3828067ac58 r=40b866d226a69030 e=
-  status vi Quay đầu sau 3,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,0 km · Đường Hồ Tùng Mậu
 f836 p=40c51703d31c8202 n=26 m=40a79af37e760940 r=40b8628aa5adbea4 e=
 f837 p=40c518bc59a9276a n=26 m=40a79411644373a0 r=40b85f19989473d4 e=
 f838 p=40c51f640d155315 n=26 m=40a779729692c4f4 r=40b851ca31bc1c7e e=
 f839 p=40c51f640d155315 n=26 m=40a779729692c4f4 r=40b851ca31bc1c7e e=
 f840 p=40c521405df81d79 n=26 m=40a7720153079b64 r=40b84e118ff687b6 e=
-  status vi Quay đầu sau 3,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,0 km · Đường Hồ Tùng Mậu
 f841 p=40c5244a93bc00f2 n=26 m=40a765d87bf80d80 r=40b847fd246ec0c4 e=
 f842 p=40c5272ad2ab50d5 n=26 m=40a75a57803acdf4 r=40b8423ca69020fe e=
 f843 p=40c5272ad2ab50d5 n=26 m=40a75a57803acdf4 r=40b8423ca69020fe e=
 f844 p=40c529813d5b2763 n=26 m=40a750fdd57b73bc r=40b83d8fd13073e2 e=
 f845 p=40c530f93c70053f n=26 m=40a7331dd927fc4c r=40b82e9fd306b82a e=
-  status vi Quay đầu sau 3,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 3,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 3,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 3,0 km · Đường Hồ Tùng Mậu
 f846 p=40c534bf234d0365 n=26 m=40a724063db403b4 r=40b82714054cbbde e=
 f847 p=40c5394f78a4eb4f n=26 m=40a711c4e854640c r=40b81df35a9cec0a e=
 f848 p=40c53dabe025baf8 n=26 m=40a700534a512568 r=40b8153a8b9b4cb8 e=
 f849 p=40c53edd5f2e702b n=26 m=40a6fb8d4e2e509c r=40b812d78d89e252 e=
 f850 p=40c543252ce9baf1 n=26 m=40a6ea6e17412584 r=40b80a47f2134cc6 e=
-  status vi Quay đầu sau 2,9 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,9 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,9 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,9 km · Đường Hồ Tùng Mậu
 f851 p=40c546dc8e87b526 n=26 m=40a6db9090c93cb0 r=40b802d92ed7585c e=
 f852 p=40c546dc8e87b526 n=26 m=40a6db9090c93cb0 r=40b802d92ed7585c e=
 f853 p=40c54c012e55b0ef n=26 m=40a6c6fe11914d8c r=40b7f88fef3b60ca e=
 f854 p=40c5500112f89a49 n=26 m=40a6b6fe7f05a824 r=40b7f09025f58e16 e=
 f855 p=40c5528292293e4f n=26 m=40a6acf88243180c r=40b7eb8d2794460a e=
-  status vi Quay đầu sau 2,9 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,9 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,9 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,9 km · Đường Hồ Tùng Mậu
 f856 p=40c557510d186568 n=26 m=40a699be96867ba8 r=40b7e1f031b5f7d8 e=
 f857 p=40c5635ad0397ec8 n=26 m=40a669978a021628 r=40b7c9dcab73c518 e=
 f858 p=40c56d4fdbe380e8 n=26 m=40a641c35b5a0da8 r=40b7b5f2941fc0d8 e=
 f859 p=40c56eb77a0e9161 n=26 m=40a63c24e2adcbc4 r=40b7b32357c99fe6 e=
 f860 p=40c5701fcfbfba0a n=26 m=40a636838be92920 r=40b7b052ac674e94 e=
-  status vi Quay đầu sau 2,8 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,8 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,8 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,8 km · Đường Hồ Tùng Mậu
 f861 p=40c575c2833f18b5 n=26 m=40a61ff8bdebae74 r=40b7a50d4568913e e=
 f862 p=40c57d7c14c7e338 n=26 m=40a6011277c88468 r=40b7959a2256fc38 e=
 f863 p=40c594067cc33590 n=26 m=40a5a6e8d7db3b08 r=40b7688552605788 e=
 f864 p=40c5a87b380b7182 n=26 m=40a55515eaba4b40 r=40b73f9bdbcfdfa4 e=
 f865 p=40c5a87b380b7182 n=26 m=40a55515eaba4b40 r=40b73f9bdbcfdfa4 e=
-  status vi Quay đầu sau 2,7 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,7 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,7 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,7 km · Đường Hồ Tùng Mậu
 f866 p=40c5b6c4ac66ca41 n=26 m=40a51bf0194ce844 r=40b72308f3192e26 e=
 f867 p=40c5ccdbb4953742 n=26 m=40a4c393f8933440 r=40b6f6dae2bc5424 e=
 f868 p=40c5e5339a67facc n=26 m=40a4623461482618 r=40b6c62b1716cd10 e=
 f869 p=40c5ef4b269bbe2d n=26 m=40a439d630791894 r=40b6b1fbfeaf464e e=
 f870 p=40c5f71d98b5d64a n=26 m=40a41a8c6810b820 r=40b6a2571a7b1614 e=
-  status vi Quay đầu sau 2,6 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,6 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,6 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,6 km · Đường Hồ Tùng Mậu
 f871 p=40c5fb45050957aa n=26 m=40a409eeb6c2b2a0 r=40b69a0841d41354 e=
 f872 p=40c5ff625f09792d n=26 m=40a3f9794ec22c94 r=40b691cd8dd3d04e e=
 f873 p=40c600482c8edd8c n=26 m=40a3f5e218ac9b18 r=40b69001f2c90790 e=
 f874 p=40c60354dd33c9f4 n=26 m=40a3e9af5618e978 r=40b689e8917f2ec0 e=
 f875 p=40c606a808324b05 n=26 m=40a3dc62aa1ee534 r=40b683423b822c9e e=
-  status vi Quay đầu sau 2,5 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,5 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,5 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,5 km · Đường Hồ Tùng Mậu
 f876 p=40c607f19b33b6a6 n=26 m=40a3d73c5e1936b0 r=40b680af157f555c e=
 f877 p=40c60bbb4c343818 n=26 m=40a3c8159a1730e8 r=40b6791bb37e5278 e=
 f878 p=40c60bbb4c343818 n=26 m=40a3c8159a1730e8 r=40b6791bb37e5278 e=
 f879 p=40c63d265a9fc13a n=26 m=40a3026960690c60 r=40b6164596a74034 e=
 f880 p=40c63d265a9fc13a n=26 m=40a3026960690c60 r=40b6164596a74034 e=
-  status vi Quay đầu sau 2,4 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,4 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,4 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,4 km · Đường Hồ Tùng Mậu
 f881 p=40c66eb110c77b9e n=26 m=40a23c3e87ca22d0 r=40b5b3302a57cb6c e=
 f882 p=40c66eb110c77b9e n=26 m=40a23c3e87ca22d0 r=40b5b3302a57cb6c e=
 f883 p=40c6706f517669b8 n=26 m=40a23545850e6a68 r=40b5afb3a8f9ef38 e=
 f884 p=40c672a28d803e0a n=26 m=40a22c7894e71920 r=40b5ab4d30e64694 e=
 f885 p=40c67579888a1e74 n=26 m=40a2211ca8bf9778 r=40b5a59f3ad285c0 e=
-  status vi Quay đầu sau 2,3 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,3 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,3 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,3 km · Đường Hồ Tùng Mậu
 f886 p=40c67a6af7e60385 n=26 m=40a20d56eb500334 r=40b59bbc5c1abb9e e=
 f887 p=40c68de9597afe91 n=26 m=40a1bf5d64fc1704 r=40b574bf98f0c586 e=
 f888 p=40c69f4472e8ff7d n=26 m=40a179f0ff441354 r=40b552096614c3ae e=
 f889 p=40c6a391a6f713c3 n=26 m=40a168bc2f0bc23c r=40b5496efdf89b22 e=
 f890 p=40c6a7d7200d622a n=26 m=40a157a64ab288a0 r=40b540e40bcbfe54 e=
-  status vi Quay đầu sau 2,2 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,2 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,2 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,2 km · Đường Hồ Tùng Mậu
 f891 p=40c6a7d7200d622a n=26 m=40a157a64ab288a0 r=40b540e40bcbfe54 e=
 f892 p=40c6b12544ee7e36 n=26 m=40a1326db72e1870 r=40b52e47c209c63c e=
 f893 p=40c6b7e72b7776a3 n=26 m=40a117661d0a36bc r=40b520c3f4f7d562 e=
 f894 p=40c6bcd9103cd802 n=26 m=40a1039e89f4b140 r=40b516e02b6d12a4 e=
 f895 p=40c6c01eeba2c397 n=26 m=40a0f6871c5d02ec r=40b5105474a13b7a e=
-  status vi Quay đầu sau 2,2 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,2 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,2 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,2 km · Đường Hồ Tùng Mậu
 f896 p=40c6c350f43dff89 n=26 m=40a0e9bef9f01324 r=40b509f0636ac396 e=
 f897 p=40c6c3706599efb3 n=26 m=40a0e9413480527c r=40b509b180b2e342 e=
 f898 p=40c6c52460595be2 n=26 m=40a0e2714982a1c0 r=40b506498b340ae4 e=
 f899 p=40c6c852fc93bbd5 n=26 m=40a0d5b6d89921f4 r=40b4ffec52bf4afe e=
 f900 p=40c6cad039ba6517 n=26 m=40a0cbc1e3fe7cec r=40b4faf1d871f87a e=
-  status vi Quay đầu sau 2,1 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,1 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,1 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,1 km · Đường Hồ Tùng Mậu
 f901 p=40c6d073a070059e n=26 m=40a0b5344927fad0 r=40b4efab0b06b76c e=
 f902 p=40c6d6164fe188d7 n=26 m=40a09ea98b61edec r=40b4e465ac23b0fa e=
 f903 p=40c6ddc72ae621c3 n=26 m=40a07fe61f4f8a3c r=40b4d503f61a7f22 e=
 f904 p=40c6ddc72ae621c3 n=26 m=40a07fe61f4f8a3c r=40b4d503f61a7f22 e=
 f905 p=40c6e6d56fd330bc n=26 m=40a05bad0b9b4e58 r=40b4c2e76c406130 e=
-  status vi Quay đầu sau 2,1 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,1 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,1 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,1 km · Đường Hồ Tùng Mậu
 f906 p=40c6e7307432166c n=26 m=40a05a40fa1fb798 r=40b4c231638295d0 e=
 f907 p=40c6f4609f45cca9 n=26 m=40a025804dd0dea4 r=40b4a7d10d5b2956 e=
 f908 p=40c701ab807ba640 n=26 m=409fe0a991f2f090 r=40b48d3b4aef7628 e=
 f909 p=40c702fe33ec83d1 n=26 m=409fd613f66c0408 r=40b48a95e40dbb06 e=
 f910 p=40c704f43605f9d6 n=26 m=409fc663e5a053e0 r=40b486a9dfdacefc e=
-  status vi Quay đầu sau 2,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,0 km · Đường Hồ Tùng Mậu
 f911 p=40c706ea381e67e8 n=26 m=409fb6b3d4dce350 r=40b482bddba9f2d8 e=
 f912 p=40c7083ceb8dd573 n=26 m=409fac1e396176f8 r=40b4801874cb17c2 e=
 f913 p=40c7143bb8a87ca2 n=26 m=409f4c27d08c3d80 r=40b4681ada95c964 e=
 f914 p=40c72021d5969025 n=26 m=409eecf6e91ba168 r=40b4504ea0b9a25e e=
 f915 p=40c720f758c750a3 n=26 m=409ee64acf959d78 r=40b44ea39a582162 e=
-  status vi Quay đầu sau 2,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,0 km · Đường Hồ Tùng Mậu
 f916 p=40c722261a1b506f n=26 m=409edcd4c4f59f18 r=40b44c4617b021ca e=
 f917 p=40c722261a1b506f n=26 m=409edcd4c4f59f18 r=40b44c4617b021ca e=
 f918 p=40c7247cc3899b5b n=26 m=409eca1f798347b8 r=40b44798c4d38bf2 e=
 f919 p=40c725bc00889f92 n=26 m=409ec025918b2600 r=40b4451a4ad58384 e=
 f920 p=40c726ff1d4471de n=26 m=409eb60cabac93a0 r=40b44294115ddeec e=
-  status vi Quay đầu sau 2,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 2,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 2,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 2,0 km · Đường Hồ Tùng Mậu
 f921 p=40c72b7cff09e0a5 n=26 m=409e921d9d811d68 r=40b439984dd3015e e=
 f922 p=40c7302e5095bc11 n=26 m=409e6c9311224208 r=40b43035aabb4a86 e=
 f923 p=40c736460791323f n=26 m=409e3bd559469098 r=40b424063cc45e2a e=
 f924 p=40c73b77bf9da165 n=26 m=409e124798e31768 r=40b419a2ccab7fde e=
 f925 p=40c73d53f6ed7e8d n=26 m=409e0365de642e28 r=40b415ea5e0bc58e e=
-  status vi Quay đầu sau 1,9 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,9 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,9 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,9 km · Đường Hồ Tùng Mậu
 f926 p=40c73efe0973c77f n=26 m=409df6154a31e698 r=40b4129638ff33aa e=
 f927 p=40c73ffb3589cc84 n=26 m=409dee2be981be70 r=40b4109be0d329a0 e=
 f928 p=40c74147f2320f56 n=26 m=409de3c6043fa7e0 r=40b40e026782a3fc e=
 f929 p=40c74276b38193ac n=26 m=409dda4ff9c38530 r=40b40ba4e4e39b50 e=
 f930 p=40c74276b38193ac n=26 m=409dda4ff9c38530 r=40b40ba4e4e39b50 e=
-  status vi Quay đầu sau 1,9 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,9 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,9 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,9 km · Đường Hồ Tùng Mậu
 f931 p=40c748a9a96230a9 n=26 m=409da8b84abe9d48 r=40b3ff3ef9226156 e=
 f932 p=40c74dfc2434b585 n=26 m=409d7e24742a7668 r=40b3f49a037d579e e=
 f933 p=40c74f870b6a38eb n=26 m=409d71cd3a7e5b38 r=40b3f184351250d2 e=
 f934 p=40c7514a491a3533 n=26 m=409d63b34cfe78f8 r=40b3edfdb9b25842 e=
 f935 p=40c7523082e30586 n=26 m=409d5c817eb7f660 r=40b3ec314620b79c e=
-  status vi Quay đầu sau 1,9 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,9 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,9 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,9 km · Đường Hồ Tùng Mậu
 f936 p=40c752944365a5c3 n=26 m=409d59637aa2f478 r=40b3eb69c51b7722 e=
 f937 p=40c75d01c2fcbc87 n=26 m=409d05f77dea3e58 r=40b3d68ec5ed499a e=
 f938 p=40c7676b1283f545 n=26 m=409cb2ad01b07868 r=40b3c1bc26ded81e e=
 f939 p=40c767eb189ce9de n=26 m=409caeacd0e8d3a0 r=40b3c0bc1aaceeec e=
 f940 p=40c768e107cc747d n=26 m=409ca6fd576c7ea8 r=40b3bed03c4dd9ae e=
-  status vi Quay đầu sau 1,8 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,8 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,8 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,8 km · Đường Hồ Tùng Mậu
 f941 p=40c76b66572f03ba n=26 m=409c92d2dc5804c0 r=40b3b9c59d88bb34 e=
 f942 p=40c76d9cf08acda3 n=26 m=409c811e1179b578 r=40b3b5586ad12762 e=
 f943 p=40c76d9cf08acda3 n=26 m=409c811e1179b578 r=40b3b5586ad12762 e=
 f944 p=40c76f8b90de48d7 n=26 m=409c71a90edddbd8 r=40b3b17b2a2a30fa e=
 f945 p=40c772a69da55da5 n=26 m=409c58d0a8a53568 r=40b3ab45109c075e e=
-  status vi Quay đầu sau 1,8 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,8 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,8 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,8 km · Đường Hồ Tùng Mậu
 f946 p=40c776176e6ffab6 n=26 m=409c3d4a22504ce0 r=40b3a4636f06cd3c e=
 f947 p=40c777349bb05711 n=26 m=409c3460b84d6a08 r=40b3a22914861486 e=
 f948 p=40c777f184a74c83 n=26 m=409c2e797095be78 r=40b3a0af429829a2 e=
 f949 p=40c7791bf963e48a n=26 m=409c2525cab0fe40 r=40b39e5a591ef994 e=
 f950 p=40c77a443bfa08d8 n=26 m=409c1be3b5ffdbd0 r=40b39c09d3f2b0f8 e=
-  status vi Quay đầu sau 1,8 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,8 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,8 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,8 km · Đường Hồ Tùng Mậu
 f951 p=40c784a53dd6b2a1 n=26 m=409bc8dba71a8d88 r=40b38747d0395d66 e=
 f952 p=40c78f5fed895e9d n=26 m=409b730629852da8 r=40b371d270d4056e e=
 f953 p=40c7907f8b96b0d1 n=26 m=409b6a09391a9c08 r=40b36f9334b96106 e=
 f954 p=40c791727ee04c85 n=26 m=409b62719ecdbe68 r=40b36dad4e26299e e=
 f955 p=40c793f976480c40 n=26 m=409b4e39e38fc090 r=40b3689f5f56aa28 e=
-  status vi Quay đầu sau 1,7 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,7 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,7 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,7 km · Đường Hồ Tùng Mậu
 f956 p=40c793f976480c40 n=26 m=409b4e39e38fc090 r=40b3689f5f56aa28 e=
 f957 p=40c797963bfd271c n=26 m=409b3153b5e6e9b0 r=40b36165d3ec7470 e=
 f958 p=40c798d578ed1d87 n=26 m=409b2759ce673658 r=40b35ee75a0c879a e=
 f959 p=40c79a1c27a981d5 n=26 m=409b1d24588413e8 r=40b35c59fc93befe e=
 f960 p=40c79b1182318650 n=26 m=409b15798443f010 r=40b35a6f4783b608 e=
-  status vi Quay đầu sau 1,7 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,7 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,7 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,7 km · Đường Hồ Tùng Mậu
 f961 p=40c7a7d41f2ec0dc n=26 m=409aaf649c5a1bb0 r=40b340ea0d8940f0 e=
 f962 p=40c7b48bb0607eee n=26 m=409a49a812cc2b20 r=40b3277aeb25c4cc e=
 f963 p=40c7b66522a722f7 n=26 m=409a3adc80970ad8 r=40b323c806987cba e=
 f964 p=40c7b86ec5bfab0f n=26 m=409a2a8f67d2ca18 r=40b31fb4c0676c8a e=
 f965 p=40c7b9e2ac5c25c9 n=26 m=409a1ef032eef448 r=40b31cccf32e7716 e=
-  status vi Quay đầu sau 1,7 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,7 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,7 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,7 km · Đường Hồ Tùng Mậu
 f966 p=40c7bb7ff28790a1 n=26 m=409a120601939d88 r=40b3199266d7a166 e=
 f967 p=40c7bf7351ff3d5c n=26 m=4099f26b05d637b0 r=40b311aba7e847f0 e=
 f968 p=40c7c378628aa3d3 n=26 m=4099d242817b03f8 r=40b309a186d17b02 e=
 f969 p=40c7c378628aa3d3 n=26 m=4099d242817b03f8 r=40b309a186d17b02 e=
 f970 p=40c7c6fcc93767b5 n=26 m=4099b61f4c14e4e8 r=40b30298b977f33e e=
-  status vi Quay đầu sau 1,6 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,6 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,6 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,6 km · Đường Hồ Tùng Mậu
 f971 p=40c7d82034630443 n=26 m=40992d03f2b80078 r=40b2e051e320ba22 e=
 f972 p=40c7e936dd148d1c n=26 m=4098a44ead2bb9b0 r=40b2be2491bda870 e=
 f973 p=40c7eaaac3acdb51 n=26 m=409898af78694808 r=40b2bb3cc48d0c06 e=
 f974 p=40c7ec1eaa45297f n=26 m=40988d1043a6d698 r=40b2b854f75c6faa e=
 f975 p=40c7edae3e003e61 n=26 m=40988093a5ce2f88 r=40b2b535cfe645e6 e=
-  status vi Quay đầu sau 1,6 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,6 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,6 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,6 km · Đường Hồ Tùng Mậu
 f976 p=40c7ef51d13657f3 n=26 m=409873770c1d62f8 r=40b2b1eea97a12c2 e=
 f977 p=40c7f12e8e2674a8 n=26 m=40986491249c7d50 r=40b2ae352f99d958 e=
 f978 p=40c7f2d637dae1a7 n=26 m=40985753d6f91558 r=40b2aae5dc30ff5a e=
 f979 p=40c7f4633503432a n=26 m=40984aebedb60940 r=40b2a7cbe1e03c54 e=
 f980 p=40c7f4633503432a n=26 m=40984aebedb60940 r=40b2a7cbe1e03c54 e=
-  status vi Quay đầu sau 1,6 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,6 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,6 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,6 km · Đường Hồ Tùng Mậu
 f981 p=40c7f725bd59f9e8 n=26 m=409834d7ab005350 r=40b2a246d132ced8 e=
 f982 p=40c7f725bd59f9e8 n=26 m=409834d7ab005350 r=40b2a246d132ced8 e=
 f983 p=40c8012af30ce2d4 n=26 m=4097e4adfd690bf0 r=40b28e3c65ccfd00 e=
 f984 p=40c809997f1d2bb4 n=26 m=4097a1399ce6c4f0 r=40b27d5f4dac6b40 e=
 f985 p=40c80f77b30f4dd2 n=26 m=40977247fd55b400 r=40b271a2e5c82704 e=
-  status vi Quay đầu sau 1,5 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,5 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,5 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,5 km · Đường Hồ Tùng Mậu
 f986 p=40c81558733c9177 n=26 m=40974341fbeb96d8 r=40b265e1656d9fba e=
 f987 p=40c81b3622154136 n=26 m=40971454852618e0 r=40b25a2607bc403c e=
 f988 p=40c82152f1d237c3 n=26 m=4096e36e073e6478 r=40b24dec68425322 e=
 f989 p=40c8290bfe2ec93c n=26 m=4096a5a5a459d8b0 r=40b23e7a4f893030 e=
 f990 p=40c83086c53bf686 n=26 m=409669cf6bf06e60 r=40b22f84c16ed59c e=
-  status vi Quay đầu sau 1,4 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,4 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,4 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,4 km · Đường Hồ Tùng Mậu
 f991 p=40c849e47bda3a8b n=26 m=40959ee1b6fe4e38 r=40b1fcc954324d92 e=
 f992 p=40c8633bdc51d747 n=26 m=4094d426b3416858 r=40b1ca1a9343141a e=
 f993 p=40c86d0557b870f6 n=26 m=409485dad80c9ae0 r=40b1b6879c75e0bc e=
 f994 p=40c876fa15fa72ba n=26 m=40943634e5fc8cc0 r=40b1a29e1ff1dd34 e=
 f995 p=40c876fa15fa72ba n=26 m=40943634e5fc8cc0 r=40b1a29e1ff1dd34 e=
-  status vi Quay đầu sau 1,3 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,3 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,3 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,3 km · Đường Hồ Tùng Mậu
 f996 p=40c87f670d3eb16f n=26 m=4093f2cd2bda9718 r=40b191c431695fca e=
 f997 p=40c881d78bfc932a n=26 m=4093df4935eb8940 r=40b18ce333ed9c54 e=
 f998 p=40c884973e47f08f n=26 m=4093c94ba3909e18 r=40b18763cf56e18a e=
 f999 p=40c885fd29e4958c n=26 m=4093be1c46ab7630 r=40b18497f81d9790 e=
 f1000 p=40c8887266200e16 n=26 m=4093aa7264cfb1e0 r=40b17fad7fa6a67c e=
-  status vi Quay đầu sau 1,3 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,3 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,3 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,3 km · Đường Hồ Tùng Mậu
 f1001 p=40c88c91522178d2 n=26 m=4093897b04c45c00 r=40b1776fa7a3d104 e=
 f1002 p=40c88db870e5ca78 n=26 m=409380420ea1ced0 r=40b175216a1b2db8 e=
 f1003 p=40c891840c191dc4 n=26 m=409361e535073470 r=40b16d8a33b48720 e=
 f1004 p=40c89500cbc781df n=26 m=409345ff37941398 r=40b16690b457beea e=
 f1005 p=40c8965e71f00fa7 n=26 m=40933b12064fa558 r=40b163d56806a35a e=
-  status vi Quay đầu sau 1,2 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,2 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,2 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,2 km · Đường Hồ Tùng Mậu
 f1006 p=40c899c752c6eebb n=26 m=40931fcaff98acb8 r=40b15d03a658e532 e=
 f1007 p=40c89d840699d93c n=26 m=409301e5610158b0 r=40b1558a3eb31030 e=
 f1008 p=40c89d840699d93c n=26 m=409301e5610158b0 r=40b1558a3eb31030 e=
 f1009 p=40c8a35b0e6083b9 n=26 m=4092d32d22cc04c8 r=40b149dc2f25bb36 e=
 f1010 p=40c8a70798249988 n=26 m=4092b5c8d4ab5650 r=40b142831b9d8f98 e=
-  status vi Quay đầu sau 1,2 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,2 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,2 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,2 km · Đường Hồ Tùng Mậu
 f1011 p=40c8af0fe8d38023 n=26 m=409275864f342178 r=40b132727a3fc262 e=
 f1012 p=40c8b77f68766675 n=26 m=4092320a521ceee8 r=40b121937af9f5be e=
 f1013 p=40c8b8c8a0164c46 n=26 m=409227c0951dc060 r=40b11f010bba2a1c e=
 f1014 p=40c8b99262c21505 n=26 m=409221727fbf7a68 r=40b11d6d8662989e e=
 f1015 p=40c8bbdee28dba22 n=26 m=40920f0e81625180 r=40b118d486cb4e64 e=
-  status vi Quay đầu sau 1,2 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,2 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,2 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,2 km · Đường Hồ Tùng Mậu
 f1016 p=40c8be00e608003e n=26 m=4091fdfe659020a0 r=40b114907fd6c22c e=
 f1017 p=40c8c2ef8850be70 n=26 m=4091d689534a2f10 r=40b10ab33b4545c8 e=
 f1018 p=40c8c62119469b4d n=26 m=4091bcfccb9b4828 r=40b1045019598c0e e=
 f1019 p=40c8ca8b003cf136 n=26 m=409199ad93e898e0 r=40b0fb7c4b6ce03c e=
 f1020 p=40c8d1c0728979a0 n=26 m=4091600201845590 r=40b0ed1166d3cf68 e=
-  status vi Quay đầu sau 1,1 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,1 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,1 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,1 km · Đường Hồ Tùng Mậu
 f1021 p=40c8d1c0728979a0 n=26 m=4091600201845590 r=40b0ed1166d3cf68 e=
 f1022 p=40c8dc7f7132ae64 n=26 m=40910a0a0c3aaf70 r=40b0d793698165e0 e=
 f1023 p=40c8e2db0efd0e0f n=26 m=4090d72d1de7b218 r=40b0cadc2deca68a e=
 f1024 p=40c8e74c2da27209 n=26 m=4090b3a428bc9248 r=40b0c1f9f0a1de96 e=
 f1025 p=40c8e92dd44104de n=26 m=4090a496f3c7fba0 r=40b0be36a364b8ec e=
-  status vi Quay đầu sau 1,1 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,1 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,1 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,1 km · Đường Hồ Tùng Mậu
 f1026 p=40c8eba0da57a160 n=26 m=409090fec3131790 r=40b0b95097377fe8 e=
 f1027 p=40c8ec272f34f546 n=26 m=40908ccc1c287860 r=40b0b843ed7cd81c e=
 f1028 p=40c8ecad8412492c n=26 m=40908899753dd930 r=40b0b73743c23050 e=
 f1029 p=40c8edbb11d5dbb1 n=26 m=4090802d07214508 r=40b0b51c283b0b46 e=
 f1030 p=40c8edbb11d5dbb1 n=26 m=4090802d07214508 r=40b0b51c283b0b46 e=
-  status vi Quay đầu sau 1,1 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,1 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,1 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,1 km · Đường Hồ Tùng Mậu
 f1031 p=40c8f24a732249b4 n=26 m=40905bb1fcbdd4f0 r=40b0abfd65a22f40 e=
 f1032 p=40c8f685879f1ba4 n=26 m=409039d958d74570 r=40b0a3873ca88b60 e=
 f1033 p=40c8f9cd417f1198 n=26 m=40901f9b89d795d0 r=40b09cf7c8e89f78 e=
 f1034 p=40c8f9cd417f1198 n=26 m=40901f9b89d795d0 r=40b09cf7c8e89f78 e=
 f1035 p=40c903a3c6a73781 n=26 m=408fa1cec12ccd10 r=40b0894abe9853a6 e=
-  status vi Quay đầu sau 1,0 km · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 1,0 km · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 1,0 km · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 1,0 km · Đường Hồ Tùng Mậu
 f1036 p=40c90a2407d86b22 n=26 m=408f39caae199300 r=40b07c4a3c35ec64 e=
 f1037 p=40c90d3bc71d8e5f n=26 m=408f084eb9c75f30 r=40b0761abdaba5ea e=
 f1038 p=40c9107b8b1de019 n=26 m=408ed45279c24390 r=40b06f9b35ab0276 e=
 f1039 p=40c9192304ec4c76 n=26 m=408e49dadcdb7dc0 r=40b05e4c420e29bc e=
 f1040 p=40c921f0265fd76c n=26 m=408dbd08c5a2ce60 r=40b04cb1ff2713d0 e=
-  status vi Quay đầu sau 950 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 950 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 950 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 950 m · Đường Hồ Tùng Mậu
 f1041 p=40c92647114a2101 n=26 m=408d779a16fe3510 r=40b04404295280a6 e=
 f1042 p=40c92b0ef323cfcc n=26 m=408d2b1bf9634860 r=40b03a74659f2310 e=
 f1043 p=40c931679cbbf24f n=26 m=408cc5915fe12030 r=40b02dc3126ede0a e=
 f1044 p=40c936fcff39cefc n=26 m=408c6c3b38035560 r=40b022984d7324b0 e=
 f1045 p=40c93e5d1a4f0e18 n=26 m=408bf63986af63a0 r=40b013d81748a678 e=
-  status vi Quay đầu sau 890 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 890 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 890 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 890 m · Đường Hồ Tùng Mậu
 f1046 p=40c945e0b6b77909 n=26 m=408b7dffc028b490 r=40b004d0de77d096 e=
 f1047 p=40c945e0b6b77909 n=26 m=408b7dffc028b490 r=40b004d0de77d096 e=
 f1048 p=40c9521956bf5393 n=26 m=408aba75bfab0bf0 r=40afd8bf3cd03704 e=
 f1049 p=40c954ff7b7584d7 n=26 m=408a8c137447f7b0 r=40afcd26a9f771f4 e=
 f1050 p=40c956556206890d n=26 m=408a76b50b37b450 r=40afc7cf0fb3611c e=
-  status vi Quay đầu sau 850 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 850 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 850 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 850 m · Đường Hồ Tùng Mậu
 f1051 p=40c9679708ad505b n=26 m=4089629aa0cb3f70 r=40af82c8751843e4 e=
 f1052 p=40c9790d565dbd4f n=26 m=40884b35c5c47030 r=40af3cef3e569014 e=
 f1053 p=40c98ba1c38b4de2 n=26 m=408721eef2eb6700 r=40aef29d89a04dc8 e=
 f1054 p=40c9a06463fb0609 n=26 m=4085d5c4ebefe490 r=40ae9f9307e16d2c e=
 f1055 p=40c9a431a9343342 n=26 m=408598f0985d1100 r=40ae905df2fcb848 e=
-  status vi Quay đầu sau 690 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 690 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 690 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 690 m · Đường Hồ Tùng Mậu
 f1056 p=40c9a5d22bca26c6 n=26 m=40857ee86efdd8c0 r=40ae89dbe8a4ea38 e=
 f1057 p=40c9a6d19ac146d2 n=26 m=40856ef17f8bd800 r=40ae85de2cc86a08 e=
 f1058 p=40c9a7d5119fb051 n=26 m=40855eba11a54010 r=40ae81d0514ec40c e=
 f1059 p=40c9a89c09b4b1fa n=26 m=4085524a90552580 r=40ae7eb470fabd68 e=
 f1060 p=40c9a89c09b4b1fa n=26 m=4085524a90552580 r=40ae7eb470fabd68 e=
-  status vi Quay đầu sau 680 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 680 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 680 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 680 m · Đường Hồ Tùng Mậu
 f1061 p=40c9ae977e2c84db n=26 m=4084f29348d7f770 r=40ae66c69f1b71e4 e=
 f1062 p=40c9af540a413a3f n=26 m=4084e6ca878ca130 r=40ae63d46ec89c54 e=
 f1063 p=40c9b083ef2830cc n=26 m=4084d3cc391d3860 r=40ae5f14db2cc220 e=
 f1064 p=40c9b194aa0f296a n=26 m=4084c2c08aadae80 r=40ae5ad1ef90dfa8 e=
 f1065 p=40c9b24d81259859 n=26 m=4084b7331946bf90 r=40ae57ee933723ec e=
-  status vi Quay đầu sau 660 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 660 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 660 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 660 m · Đường Hồ Tùng Mậu
 f1066 p=40c9b4e7f0310ca3 n=26 m=40848d8c288f7af0 r=40ae4d84d70952c4 e=
 f1067 p=40c9b89fdb8c2bbc n=26 m=4084520d72dd8960 r=40ae3ea5299cd660 e=
 f1068 p=40c9ba2b8612a1f7 n=26 m=40843952ca7625b0 r=40ae38767f82fd74 e=
 f1069 p=40c9c882a210ddc8 n=26 m=408353e10a9268a0 r=40adff1a0f8a0e30 e=
 f1070 p=40c9d6d8fc2b2cf2 n=26 m=40826e7b68ed7600 r=40adc5c0a720d188 e=
-  status vi Quay đầu sau 590 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 590 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 590 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 590 m · Đường Hồ Tùng Mậu
 f1071 p=40c9db6af483d6dd n=26 m=4082255be362d750 r=40adb378c5be29dc e=
 f1072 p=40c9e226e8056067 n=26 m=4081b99cab4a3eb0 r=40ad9888f7b803b4 e=
 f1073 p=40c9e226e8056067 n=26 m=4081b99cab4a3eb0 r=40ad9888f7b803b4 e=
 f1074 p=40c9e74ec56e988f n=26 m=4081671ed4b6bc30 r=40ad83e982132314 e=
 f1075 p=40c9f5b581476ccc n=26 m=408080b317297860 r=40ad4a4e92afd220 e=
-  status vi Quay đầu sau 530 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 530 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 530 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 530 m · Đường Hồ Tùng Mậu
 f1076 p=40ca041a974283fb n=26 m=407f34c36ef00ae0 r=40ad10ba3ac37564 e=
 f1077 p=40ca0550e0696bda n=26 m=407f0dfa4a130f00 r=40ad0be11627d5e8 e=
 f1078 p=40ca089ab1a3258a n=26 m=407ea4c022dbd900 r=40acfeb9d140ef28 e=
 f1079 p=40ca15e013f580cd n=26 m=407cfc13d89070a0 r=40acc9a447f7821c e=
 f1080 p=40ca15e013f580cd n=26 m=407cfc13d89070a0 r=40acc9a447f7821c e=
-  status vi Quay đầu sau 460 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 460 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 460 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 460 m · Đường Hồ Tùng Mậu
 f1081 p=40ca2857c75b44bb n=26 m=407aad1d6bd7f2e0 r=40ac7fc57a607264 e=
 f1082 p=40ca2f673fb19908 n=26 m=4079cb2e610d6940 r=40ac638799072130 e=
 f1083 p=40ca3511284ca452 n=26 m=407915f14dac0000 r=40ac4cdff69af408 e=
 f1084 p=40ca3c7f322dcb83 n=26 m=40782830118719e0 r=40ac2f27cf165744 e=
 f1085 p=40ca43116ab9040c n=26 m=407755e9002008c0 r=40ac14deece97520 e=
-  status vi Quay đầu sau 370 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 370 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 370 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 370 m · Đường Hồ Tùng Mậu
 f1086 p=40ca43116ab9040c n=26 m=407755e9002008c0 r=40ac14deece97520 e=
 f1087 p=40ca4f597126d953 n=26 m=4075cce832655fe0 r=40abe3bed3322004 e=
 f1088 p=40ca56cea5e2c499 n=26 m=4074de419ae7f720 r=40abc5ea004272ec e=
 f1089 p=40ca58bc68a81344 n=26 m=4074a089423e21c0 r=40abbe32f52d3840 e=
 f1090 p=40ca5c5d5164131b n=26 m=40742c6c2abe26e0 r=40abafaf523d38e4 e=
-  status vi Quay đầu sau 320 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 320 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 320 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 320 m · Đường Hồ Tùng Mậu
 f1091 p=40ca66634470c9dc n=26 m=4072ebadc9274ec0 r=40ab8797860a5de0 e=
-  say vi Còn 300 mét nữa, quay đầu xe vào Đường Hồ Tùng Mậu.
-  say en In 300 meters, make a U-turn onto Đường Hồ Tùng Mậu.
+  say vi Còn 300 mét nữa, quay đầu sang trái vào Đường Hồ Tùng Mậu.
+  say en In 300 meters, make a left U-turn onto Đường Hồ Tùng Mậu.
 f1092 p=40ca6ec8a004c58f n=26 m=4071df0256a7d860 r=40ab660217ba6f14 e=approaching(26,290)
-  text vi Sau 290 m: quay đầu | vào Đường Hồ Tùng Mậu
-  text en In 290 m: make a U-turn | onto Đường Hồ Tùng Mậu
+  text vi Sau 290 m: quay đầu trái | vào Đường Hồ Tùng Mậu
+  text en In 290 m: make a left U-turn | onto Đường Hồ Tùng Mậu
 f1093 p=40ca6fa618c003bb n=26 m=4071c3533f4012e0 r=40ab628c34cd7664 e=
 f1094 p=40ca708407f5100e n=26 m=4071a795589e8880 r=40ab5f1477f94518 e=
 f1095 p=40ca729d6f10366d n=26 m=407164687539bca0 r=40ab56aedb8cab9c e=
-  status vi Quay đầu sau 280 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 280 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 280 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 280 m · Đường Hồ Tùng Mậu
 f1096 p=40ca7658d11188ab n=26 m=4070ecfc350f74e0 r=40ab47c1538762a4 e=
 f1097 p=40ca7b779ec15999 n=26 m=407049227f155720 r=40ab33461cc81eec e=
 f1098 p=40ca7ef6be301a08 n=26 m=406fb27d227a9280 r=40ab25499f0d1d30 e=
 f1099 p=40ca7ef6be301a08 n=26 m=406fb27d227a9280 r=40ab25499f0d1d30 e=
 f1100 p=40ca87373c2162ff n=26 m=406da25da62854c0 r=40ab0447a747f954 e=
-  status vi Quay đầu sau 240 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 240 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 240 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 240 m · Đường Hồ Tùng Mậu
 f1101 p=40ca87373c2162ff n=26 m=406da25da62854c0 r=40ab0447a747f954 e=
 f1102 p=40ca873ad377f4c3 n=26 m=406da177d083e3c0 r=40ab043949edb244 e=
 f1103 p=40ca908ef991d9d7 n=26 m=406b4c6e4a0a9ec0 r=40aadee8b1861df4 e=
 f1104 p=40ca97c66aca457a n=26 m=40697e91fbefb600 r=40aac20aeca46f68 e=
 f1105 p=40caa6fa55e75878 n=26 m=4065b19734aaf680 r=40aa853b40302370 e=
-  status vi Quay đầu sau 170 m · Đường Hồ Tùng Mậu
-  status en Make a U-turn in 170 m · Đường Hồ Tùng Mậu
+  status vi Quay đầu trái sau 170 m · Đường Hồ Tùng Mậu
+  status en Make a left U-turn in 170 m · Đường Hồ Tùng Mậu
 f1106 p=40cab627d43d4ae0 n=26 m=4061e6379f2e5c80 r=40aa488546d859d0 e=
 f1107 p=40cad64a42875184 n=26 m=4053bb3819596700 r=40a9c7fb8db03f40 e=
 f1108 p=40caf8761f5d6f98 n=26 m=40252a4d7252e800 r=40a93f4c1a57c6f0 e=turnNow(26)
-  text vi Quay đầu ngay | vào Đường Hồ Tùng Mậu
-  text en Make a U-turn now | onto Đường Hồ Tùng Mậu
-  say vi Quay đầu xe vào Đường Hồ Tùng Mậu.
-  say en Make a U-turn onto Đường Hồ Tùng Mậu.
+  text vi Quay đầu trái ngay | vào Đường Hồ Tùng Mậu
+  text en Make a left U-turn now | onto Đường Hồ Tùng Mậu
+  say vi Quay đầu sang trái vào Đường Hồ Tùng Mậu.
+  say en Make a left U-turn onto Đường Hồ Tùng Mậu.
 f1109 p=40cafbc94765e477 n=27 m=406df6e5b62262c0 r=40a931ff7a35f374 e=approaching(27,240)
   text vi Sau 240 m: rẽ phải | 
   text en In 240 m: turn right | 
@@ -3096,29 +3096,29 @@ voice vi sharp_right s 4056800000000000 nil
 voice vi sharp_right s 4051800000000000 Rẽ ngoặt phải vào Đường Trần Phú.
 voice vi sharp_right s 4034000000000000 Rẽ ngoặt phải vào Đường Trần Phú.
 voice vi uturn - 4079000000000000 nil
-voice vi uturn - 4074000000000000 Còn 300 mét nữa, quay đầu xe.
-voice vi uturn - 4073fe6666666666 Còn 300 mét nữa, quay đầu xe.
-voice vi uturn - 4072c00000000000 Còn 300 mét nữa, quay đầu xe.
-voice vi uturn - 40712e6666666666 Còn 250 mét nữa, quay đầu xe.
-voice vi uturn - 4071300000000000 Còn 300 mét nữa, quay đầu xe.
-voice vi uturn - 405f400000000000 Còn 150 mét nữa, quay đầu xe.
-voice vi uturn - 405b866666666666 Còn 100 mét nữa, quay đầu xe.
+voice vi uturn - 4074000000000000 Còn 300 mét nữa, quay đầu sang trái.
+voice vi uturn - 4073fe6666666666 Còn 300 mét nữa, quay đầu sang trái.
+voice vi uturn - 4072c00000000000 Còn 300 mét nữa, quay đầu sang trái.
+voice vi uturn - 40712e6666666666 Còn 250 mét nữa, quay đầu sang trái.
+voice vi uturn - 4071300000000000 Còn 300 mét nữa, quay đầu sang trái.
+voice vi uturn - 405f400000000000 Còn 150 mét nữa, quay đầu sang trái.
+voice vi uturn - 405b866666666666 Còn 100 mét nữa, quay đầu sang trái.
 voice vi uturn - 405b800000000000 nil
 voice vi uturn - 4056800000000000 nil
-voice vi uturn - 4051800000000000 Quay đầu xe.
-voice vi uturn - 4034000000000000 Quay đầu xe.
+voice vi uturn - 4051800000000000 Quay đầu sang trái.
+voice vi uturn - 4034000000000000 Quay đầu sang trái.
 voice vi uturn s 4079000000000000 nil
-voice vi uturn s 4074000000000000 Còn 300 mét nữa, quay đầu xe vào Đường Trần Phú.
-voice vi uturn s 4073fe6666666666 Còn 300 mét nữa, quay đầu xe vào Đường Trần Phú.
-voice vi uturn s 4072c00000000000 Còn 300 mét nữa, quay đầu xe vào Đường Trần Phú.
-voice vi uturn s 40712e6666666666 Còn 250 mét nữa, quay đầu xe vào Đường Trần Phú.
-voice vi uturn s 4071300000000000 Còn 300 mét nữa, quay đầu xe vào Đường Trần Phú.
-voice vi uturn s 405f400000000000 Còn 150 mét nữa, quay đầu xe vào Đường Trần Phú.
-voice vi uturn s 405b866666666666 Còn 100 mét nữa, quay đầu xe vào Đường Trần Phú.
+voice vi uturn s 4074000000000000 Còn 300 mét nữa, quay đầu sang trái vào Đường Trần Phú.
+voice vi uturn s 4073fe6666666666 Còn 300 mét nữa, quay đầu sang trái vào Đường Trần Phú.
+voice vi uturn s 4072c00000000000 Còn 300 mét nữa, quay đầu sang trái vào Đường Trần Phú.
+voice vi uturn s 40712e6666666666 Còn 250 mét nữa, quay đầu sang trái vào Đường Trần Phú.
+voice vi uturn s 4071300000000000 Còn 300 mét nữa, quay đầu sang trái vào Đường Trần Phú.
+voice vi uturn s 405f400000000000 Còn 150 mét nữa, quay đầu sang trái vào Đường Trần Phú.
+voice vi uturn s 405b866666666666 Còn 100 mét nữa, quay đầu sang trái vào Đường Trần Phú.
 voice vi uturn s 405b800000000000 nil
 voice vi uturn s 4056800000000000 nil
-voice vi uturn s 4051800000000000 Quay đầu xe vào Đường Trần Phú.
-voice vi uturn s 4034000000000000 Quay đầu xe vào Đường Trần Phú.
+voice vi uturn s 4051800000000000 Quay đầu sang trái vào Đường Trần Phú.
+voice vi uturn s 4034000000000000 Quay đầu sang trái vào Đường Trần Phú.
 voice vi straight - 4079000000000000 nil
 voice vi straight - 4074000000000000 Còn 300 mét nữa, đi thẳng.
 voice vi straight - 4073fe6666666666 Còn 300 mét nữa, đi thẳng.
@@ -3264,29 +3264,29 @@ voice en sharp_right s 4056800000000000 nil
 voice en sharp_right s 4051800000000000 Make a sharp right onto Đường Trần Phú.
 voice en sharp_right s 4034000000000000 Make a sharp right onto Đường Trần Phú.
 voice en uturn - 4079000000000000 nil
-voice en uturn - 4074000000000000 In 300 meters, make a U-turn.
-voice en uturn - 4073fe6666666666 In 300 meters, make a U-turn.
-voice en uturn - 4072c00000000000 In 300 meters, make a U-turn.
-voice en uturn - 40712e6666666666 In 250 meters, make a U-turn.
-voice en uturn - 4071300000000000 In 300 meters, make a U-turn.
-voice en uturn - 405f400000000000 In 150 meters, make a U-turn.
-voice en uturn - 405b866666666666 In 100 meters, make a U-turn.
+voice en uturn - 4074000000000000 In 300 meters, make a left U-turn.
+voice en uturn - 4073fe6666666666 In 300 meters, make a left U-turn.
+voice en uturn - 4072c00000000000 In 300 meters, make a left U-turn.
+voice en uturn - 40712e6666666666 In 250 meters, make a left U-turn.
+voice en uturn - 4071300000000000 In 300 meters, make a left U-turn.
+voice en uturn - 405f400000000000 In 150 meters, make a left U-turn.
+voice en uturn - 405b866666666666 In 100 meters, make a left U-turn.
 voice en uturn - 405b800000000000 nil
 voice en uturn - 4056800000000000 nil
-voice en uturn - 4051800000000000 Make a U-turn now.
-voice en uturn - 4034000000000000 Make a U-turn now.
+voice en uturn - 4051800000000000 Make a left U-turn now.
+voice en uturn - 4034000000000000 Make a left U-turn now.
 voice en uturn s 4079000000000000 nil
-voice en uturn s 4074000000000000 In 300 meters, make a U-turn onto Đường Trần Phú.
-voice en uturn s 4073fe6666666666 In 300 meters, make a U-turn onto Đường Trần Phú.
-voice en uturn s 4072c00000000000 In 300 meters, make a U-turn onto Đường Trần Phú.
-voice en uturn s 40712e6666666666 In 250 meters, make a U-turn onto Đường Trần Phú.
-voice en uturn s 4071300000000000 In 300 meters, make a U-turn onto Đường Trần Phú.
-voice en uturn s 405f400000000000 In 150 meters, make a U-turn onto Đường Trần Phú.
-voice en uturn s 405b866666666666 In 100 meters, make a U-turn onto Đường Trần Phú.
+voice en uturn s 4074000000000000 In 300 meters, make a left U-turn onto Đường Trần Phú.
+voice en uturn s 4073fe6666666666 In 300 meters, make a left U-turn onto Đường Trần Phú.
+voice en uturn s 4072c00000000000 In 300 meters, make a left U-turn onto Đường Trần Phú.
+voice en uturn s 40712e6666666666 In 250 meters, make a left U-turn onto Đường Trần Phú.
+voice en uturn s 4071300000000000 In 300 meters, make a left U-turn onto Đường Trần Phú.
+voice en uturn s 405f400000000000 In 150 meters, make a left U-turn onto Đường Trần Phú.
+voice en uturn s 405b866666666666 In 100 meters, make a left U-turn onto Đường Trần Phú.
 voice en uturn s 405b800000000000 nil
 voice en uturn s 4056800000000000 nil
-voice en uturn s 4051800000000000 Make a U-turn onto Đường Trần Phú.
-voice en uturn s 4034000000000000 Make a U-turn onto Đường Trần Phú.
+voice en uturn s 4051800000000000 Make a left U-turn onto Đường Trần Phú.
+voice en uturn s 4034000000000000 Make a left U-turn onto Đường Trần Phú.
 voice en straight - 4079000000000000 nil
 voice en straight - 4074000000000000 In 300 meters, continue straight.
 voice en straight - 4073fe6666666666 In 300 meters, continue straight.
@@ -3366,7 +3366,7 @@ action left rẽ trái | turn left | Rẽ trái
 action right rẽ phải | turn right | Rẽ phải
 action sharp_left rẽ gắt trái | sharp left | Rẽ gắt trái
 action sharp_right rẽ gắt phải | sharp right | Rẽ gắt phải
-action uturn quay đầu | make a U-turn | Quay đầu
+action uturn quay đầu trái | make a left U-turn | Quay đầu trái
 action arrive tới nơi | arrive | Tới nơi
 action straight đi thẳng | go straight | Đi thẳng
 action x đi thẳng | go straight | Đi thẳng
