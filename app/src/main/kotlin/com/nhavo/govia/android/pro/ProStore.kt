@@ -21,11 +21,23 @@ import kotlin.math.max
 
 /**
  * GoVia Pro (port of iOS `ProStore`): a one-time "lifetime" purchase, here through Google Play Billing, and a
- * 7-day free trial with a clock-rollback guard (the trial dates live in no-backup app storage; iOS uses the
+ * 7-day free trial with a clock-rollback guard (the trial start is the only thing in Auto Backup; iOS uses the
  * Keychain). Sending routes to the watch needs [hasProAccess].
  */
 class ProStore private constructor(private val context: Context) : PurchasesUpdatedListener {
     private val sp = context.getSharedPreferences("govia-pro", Context.MODE_PRIVATE)
+
+    /** Only the trial start lives here: this file alone is in Auto Backup (res/xml/backup_rules), so reinstalling
+     *  with the same Google account restores the trial instead of resetting it. */
+    private val trialSp = context.getSharedPreferences("govia-trial", Context.MODE_PRIVATE)
+
+    private fun readTrialStart(): Long? {
+        val v = trialSp.getLong(KEY_TRIAL, -1).takeIf { it > 0 }
+        if (v != null) return v
+        val old = sp.getLong(KEY_TRIAL, -1).takeIf { it > 0 } ?: return null // installs before this change
+        trialSp.edit().putLong(KEY_TRIAL, old).apply()
+        return old
+    }
 
     data class State(
         val isLifetime: Boolean = false,
@@ -52,7 +64,7 @@ class ProStore private constructor(private val context: Context) : PurchasesUpda
     }
 
     private val _state = MutableStateFlow(
-        State(isLifetime = sp.getBoolean(KEY_LIFETIME, false), trialStartMs = sp.getLong(KEY_TRIAL, -1).takeIf { it > 0 }),
+        State(isLifetime = sp.getBoolean(KEY_LIFETIME, false), trialStartMs = readTrialStart()),
     )
     val state: StateFlow<State> = _state.asStateFlow()
 
@@ -81,7 +93,8 @@ class ProStore private constructor(private val context: Context) : PurchasesUpda
         refreshClockGuard()
         if (!_state.value.canStartTrial) return
         val now = System.currentTimeMillis()
-        sp.edit().putLong(KEY_TRIAL, now).putLong(KEY_HWM, now).apply()
+        trialSp.edit().putLong(KEY_TRIAL, now).apply()
+        sp.edit().putLong(KEY_HWM, now).apply()
         _state.update { it.copy(trialStartMs = now, statusMessage = null, showPaywall = false) }
     }
 

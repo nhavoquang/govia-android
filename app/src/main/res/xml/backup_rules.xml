@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 6-11: back up ONLY the trial start (anti "reinstall for a new trial"). -->
+<full-backup-content>
+    <include domain="sharedpref" path="govia-trial.xml" />
+</full-backup-content>
