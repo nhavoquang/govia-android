@@ -32,8 +32,24 @@ android {
             buildConfigField("String", "WATCH_FINGERPRINT", "\"$fp\"")
         }
     }
+    // Upload-key signing for the Play bundle. Keystore path/passwords come from env vars only (never in the repo);
+    // without them the release build stays unsigned.
+    val ksPath = System.getenv("GOVIA_KEYSTORE")
+    if (ksPath != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("GOVIA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("GOVIA_KEY_ALIAS") ?: "govia"
+                keyPassword = System.getenv("GOVIA_KEY_PASSWORD") ?: System.getenv("GOVIA_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
-        release { isMinifyEnabled = false } // signing config added in M5/M7 (keystore stays off-repo)
+        release {
+            isMinifyEnabled = false
+            if (ksPath != null) signingConfig = signingConfigs.getByName("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
