@@ -51,6 +51,8 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
 
     private var lastPosAtMs = Long.MIN_VALUE / 2
     private var lastViewportCenter: LatLon? = null
+    /** Where the rider looks on the watch's 2D vector map (swipes), or null while it follows the rider. */
+    private var lookCenter: LatLon? = null
     private var seq = 0
     private var lockedHeading: Int? = null
     private var offConsecutive = 0
@@ -115,6 +117,33 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
         this.route = route
         this.routeId = routeId
         lastViewportCenter = null
+        lookCenter = null
+    }
+
+    /**
+     * The watch map was swiped to [x], [y] metres east / north of the route origin (`look` with `c`): returns one
+     * `vp` with the roads around there (radius 420 m); while looking, [onFix] sends no rider-centred `vp`.
+     * Null [x] or [y] (`look` without `c`): the watch follows the rider again and the next fix sends a fresh `vp`.
+     */
+    fun look(x: Double?, y: Double?): String? {
+        val wRoute = route ?: return null
+        val id = routeId ?: return null
+        if (x == null || y == null) {
+            if (lookCenter != null) {
+                lookCenter = null
+                lastViewportCenter = null
+            }
+            return null
+        }
+        if (!x.isFinite() || !y.isFinite() || abs(x) >= 200_000 || abs(y) >= 200_000) return null
+        val o = wRoute.origin
+        val at = LatLon(o.lat + y / 110_540, o.lon + x / max(10_000.0, cos(o.lat * Math.PI / 180) * 111_320))
+        lookCenter = at
+        if (features.roads.isEmpty() || options.noViewport) return null
+        return WatchPacker.viewportMessage(
+            features = features, origin = o, center = at, heading = null, routeId = id, radius = 420.0,
+            roadDetail = options.roadDetail, includeLabels = options.showStreetNames,
+        )
     }
 
     /** Sends a fresh `vp` with the next fix (the watch opened its navigation page). */
@@ -138,6 +167,7 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
         route = null
         routeId = null
         lastViewportCenter = null
+        lookCenter = null
         resetOffRouteState()
     }
 
@@ -308,7 +338,8 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
         val greyChanged = greyZ != sentGreyZ
         if (wRoute != null && !options.noViewport) {
             val lastCenter = lastViewportCenter
-            val needVp = features.roads.isNotEmpty() &&
+            // While the rider looks around on the watch, it keeps the roads sent for that spot.
+            val needVp = features.roads.isNotEmpty() && lookCenter == null &&
                 (force || lastCenter == null || Geo.distanceMeters(here, lastCenter) >= 150)
             if (needVp) {
                 val heading = if (fix.course >= 0 && fix.speed > 0.8) fix.course else null

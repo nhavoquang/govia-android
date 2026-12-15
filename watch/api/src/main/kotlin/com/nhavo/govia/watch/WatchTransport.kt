@@ -23,6 +23,8 @@ sealed interface WatchEvent {
     data class Reroute(val id: Int?, val lat: Double, val lon: Double, val heading: Double?) : WatchEvent
     data class Arrived(val id: Int?) : WatchEvent
     data class Ended(val id: Int?) : WatchEvent
+    /** The 2D vector map was swiped to [x], [y] metres from the route origin; both null: it follows the rider again. */
+    data class Look(val id: Int?, val x: Double?, val y: Double?) : WatchEvent
 }
 
 data class SendReport(val sent: Int, val total: Int, val routeDelivered: Boolean, val extrasFailed: Int)

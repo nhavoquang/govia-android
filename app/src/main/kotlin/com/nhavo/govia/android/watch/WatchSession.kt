@@ -250,6 +250,12 @@ class WatchSession private constructor(app: Application, private val engine: Nav
                     live.watchRerouteRequested(LatLon(e.lat, e.lon))
                 }
             }
+            is WatchEvent.Look -> {
+                val onRoute = e.id
+                if (onRoute != null && onRoute < routeCounter) return
+                live.look(e.x, e.y)?.let { transport.sendLive(it) }
+                if (e.x == null) engine.fix.value?.let { onFix(it, force = true) }
+            }
             is WatchEvent.Arrived -> {
                 note(L("Đồng hồ báo đã đến nơi.", "The watch reports arrival."))
                 endTrip()

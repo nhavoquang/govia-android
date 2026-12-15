@@ -11,7 +11,7 @@ import kotlin.math.abs
 /**
  * Reads a message from the watch (port of iOS `NavModel.handleWatchMessage`, d02126e):
  * `{"t":"ack","id":N}`, `{"t":"started","id":N}`, `{"t":"reroute","id":N,"at":[lat,lon],"h":deg}`,
- * `{"t":"arrived","id":N}`, `{"t":"ended","id":N}`.
+ * `{"t":"arrived","id":N}`, `{"t":"ended","id":N}`, `{"t":"look","id":N,"c":[x,y]}` (or without `c`).
  * Ids are optional, as on iOS. Returns null for broken JSON, an unknown type or a bad reroute point.
  */
 object WatchEvents {
@@ -24,6 +24,13 @@ object WatchEvents {
             "started" -> WatchEvent.Started(id)
             "arrived" -> WatchEvent.Arrived(id)
             "ended" -> WatchEvent.Ended(id)
+            "look" -> {
+                val c = obj["c"] as? JsonArray
+                val x = c?.takeIf { it.size == 2 }?.let { numberOrNull(it[0]) }?.takeIf { it.isFinite() }
+                val y = c?.takeIf { it.size == 2 }?.let { numberOrNull(it[1]) }?.takeIf { it.isFinite() }
+                if (c != null && (x == null || y == null)) return null
+                WatchEvent.Look(id, x, y)
+            }
             "reroute" -> {
                 val at = obj["at"] as? JsonArray ?: return null
                 if (at.size != 2) return null

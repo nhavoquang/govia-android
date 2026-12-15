@@ -2,10 +2,12 @@ package com.nhavo.govia.core.watchproto
 
 import com.nhavo.govia.core.model.LatLon
 import com.nhavo.govia.core.model.MapFeatures
+import com.nhavo.govia.core.model.RoadLine
 import kotlin.math.cos
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WatchLiveTest {
@@ -98,4 +100,26 @@ class WatchLiveTest {
     }
 
     // Case A / Case B after a reroute: WatchLiveGoldenTest (against the iOS code).
+
+    @Test fun lookingAroundSendsRoadsThereAndHoldsTheRiderWindow() {
+        fun at(x: Double, y: Double) = LatLon(origin.lat + y / 110_540.0, origin.lon + x / (cos(Math.toRadians(origin.lat)) * 111_320.0))
+        // One road by the route, one 2 km north of it.
+        val f = MapFeatures(roads = listOf(
+            RoadLine(2, "Near", listOf(at(0.0, 20.0), at(900.0, 20.0))),
+            RoadLine(2, "Far", listOf(at(-300.0, 2000.0), at(300.0, 2000.0))),
+        ))
+        val l = WatchLive()
+        l.routePrepared(emptyList(), route(), f, isReroute = false, nowMs = 0)
+        l.start(route(), routeId = 7)
+        assertEquals(2, l.onFix(fixAt(100.0, 0.0), 10_000, true).packets.size)   // pos + vp
+        val vp = l.look(0.0, 2000.0)!!
+        assertTrue(vp.startsWith("{\"t\":\"vp\",\"id\":7,\"r\":"), vp)
+        assertTrue(vp.toByteArray().size <= 900, vp)
+        // While looking: no rider vp even after moving 200 m.
+        assertEquals(1, l.onFix(fixAt(300.0, 0.0), 20_000, true).packets.size)
+        // Following again: a fresh rider vp at the next fix.
+        assertNull(l.look(null, null))
+        assertEquals(2, l.onFix(fixAt(310.0, 0.0), 30_000, true).packets.size)
+        assertNull(l.look(Double.NaN, 1.0))
+    }
 }
