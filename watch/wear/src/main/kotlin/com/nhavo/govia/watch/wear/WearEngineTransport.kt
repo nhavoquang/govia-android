@@ -26,6 +26,8 @@ class WearEngineTransport(
     private val config: WearConfig,
     private val scope: CoroutineScope,
     private val callTimeoutMs: Long = 8_000,
+    /** authorize() waits for the user to read and accept Huawei Health's consent page, so it gets its own limit. */
+    private val authorizeTimeoutMs: Long = 120_000,
     private val pingWindowMs: Long = 10_000,
     private val pingStepMs: Long = 1_500,
     private val pacingMs: Long = 40,
@@ -43,24 +45,36 @@ class WearEngineTransport(
 
     private val sendLock = Mutex()
     private val connectLock = Mutex()
-    private var fingerprint: String? = null
-    private var receiverRegistered = false
+    @Volatile private var fingerprint: String? = null
+    @Volatile private var receiverRegistered = false
+    /** Fingerprint variant the (single) receiver is registered with. */
+    @Volatile private var receiverFingerprint: String? = null
+    @Volatile private var reregisterQueued = false
     private val pending = arrayOfNulls<String>(3) // 0 cfg, 1 pos, 2 vp
 
     private fun note(s: String) { _log.value = (_log.value + s).takeLast(30) }
 
-    private suspend fun <T> timed(onTimeout: T, block: suspend () -> T): T =
-        withTimeoutOrNull(callTimeoutMs) { block() } ?: onTimeout
+    private suspend fun <T> timed(onTimeout: T, limitMs: Long = callTimeoutMs, block: suspend () -> T): T =
+        withTimeoutOrNull(limitMs) { block() } ?: onTimeout
 
-    /** auth -> find watch -> ping watch app (wait while it opens) -> register receiver. Safe to call repeatedly. */
-    suspend fun connect(): LinkState = connectLock.withLock {
+    /**
+     * auth -> find watch -> ping watch app (wait while it opens) -> register receiver. Safe to call repeatedly.
+     * A call made while another connect is running (it may wait up to [authorizeTimeoutMs] on the consent page)
+     * waits for that one and returns its result instead of opening the consent page a second time.
+     */
+    suspend fun connect(): LinkState {
+        if (connectLock.isLocked) return connectLock.withLock { _state.value }
+        return connectLock.withLock { connectLocked() }
+    }
+
+    private suspend fun connectLocked(): LinkState {
         if (!bridge.sdkAvailable) return fail(-1)
         if (config.missing.isNotEmpty()) {
             note("thiếu cấu hình: ${config.missing.joinToString()}")
             return fail(-2)
         }
         if (!timed(false) { bridge.isAuthorized() }) {
-            val (ok, code) = timed(false to WearStatus.TIMEOUT) { bridge.authorize() }
+            val (ok, code) = timed(false to WearStatus.TIMEOUT, authorizeTimeoutMs) { bridge.authorize() }
             if (!ok) {
                 note("quyền: ${WearStatus.describe(code, true)}")
                 return if (WearStatus.isPermissionError(code) || code == 0) setState(LinkState.NeedAuth) else fail(code)
@@ -87,6 +101,7 @@ class WearEngineTransport(
                 bridge.registerReceiver(fp) { text -> WatchEvents.parse(text)?.let { _incoming.tryEmit(it) } }
             }
             receiverRegistered = WearStatus.isOk(rc)
+            receiverFingerprint = if (receiverRegistered) fp else null
             note("nhận tin: ${if (receiverRegistered) "ok" else WearStatus.describe(rc, true)}")
         }
         return setState(LinkState.Connected)
@@ -103,7 +118,7 @@ class WearEngineTransport(
         if (WearStatus.isFingerprintError(code)) {
             for (v in config.fingerprintVariants.filter { it != fp }) {
                 val c = timed(WearStatus.TIMEOUT) { bridge.send(text, v) }
-                if (WearStatus.isOk(c)) { fingerprint = v; note("fingerprint ok"); return c }
+                if (WearStatus.isOk(c)) { fingerprint = v; note("fingerprint ok"); queueReregister(); return c }
                 code = c
             }
         } else if (code == 16 || code == 17 || code == 4) {
@@ -115,6 +130,33 @@ class WearEngineTransport(
             code = timed(WearStatus.TIMEOUT) { bridge.send(text, fp) }
         }
         return code
+    }
+
+    /**
+     * The receiver was registered with another fingerprint variant than the one that works: register it again,
+     * once, in the background. It takes [sendLock] so it never runs while a bridge send is in flight, and its
+     * result never changes a send's result. The bridge replaces the old receiver, so only one stays active.
+     */
+    private fun queueReregister() {
+        if (!receiverRegistered || receiverFingerprint == fingerprint || reregisterQueued) return
+        reregisterQueued = true
+        scope.launch {
+            try {
+                sendLock.withLock {
+                    val fp = fingerprint ?: return@withLock
+                    if (fp == receiverFingerprint) return@withLock
+                    val rc = timed(WearStatus.TIMEOUT) {
+                        bridge.registerReceiver(fp) { text -> WatchEvents.parse(text)?.let { _incoming.tryEmit(it) } }
+                    }
+                    receiverRegistered = WearStatus.isOk(rc)
+                    receiverFingerprint = if (receiverRegistered) fp else null
+                    note("nhận tin (fingerprint mới): ${if (receiverRegistered) "ok" else WearStatus.describe(rc, true)}")
+                }
+            } finally {
+                reregisterQueued = false
+            }
+            flushPending()
+        }
     }
 
     override suspend fun send(messages: List<String>): SendReport {

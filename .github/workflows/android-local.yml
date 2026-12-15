@@ -2,7 +2,8 @@ name: Android Local (APK to install on a phone)
 # Signed with the release .jks (SHA-256 3C:08:1B:19...), so Huawei Wear Engine accepts it.
 # Manual run: Actions tab -> "Android Local" -> Run workflow. Download the APK from Artifacts.
 # Needs repo secrets: GOVIA_KEYSTORE_BASE64, GOVIA_KEYSTORE_PASSWORD, GOVIA_KEY_ALIAS, GOVIA_KEY_PASSWORD
-# Optional: WATCH_FINGERPRINT (SHA-256 of the watch app signing cert, for the huawei flavor).
+# Required for the huawei flavor to connect: WATCH_FINGERPRINT = the watch app's public signing key, the raw EC
+# point written as 130 hex digits starting with 04 (see WearConfig.fingerprintVariants). Not a SHA-256.
 on:
   workflow_dispatch:
     inputs:
