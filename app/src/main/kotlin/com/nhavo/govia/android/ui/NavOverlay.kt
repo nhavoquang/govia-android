@@ -124,6 +124,7 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
                             Text(NavText.distance(r.distance), style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
                         }
                     }
+                    WatchModeQuickRow()
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         GoPrimaryButton(L("Bắt đầu", "Start"), onClick = { onStart(false) }, modifier = Modifier.weight(1f))
                         if (s.simEnabled) GoSoftButton(L("Giả lập", "Simulate"), onClick = { onStart(true) })
