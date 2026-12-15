@@ -11,7 +11,7 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         // Huawei Wear Engine SDK (flavor huawei only): other groups never query this repo.
-        maven("https://developer.huawei.com/repo/") { content { includeGroup("com.huawei.hms") } }
+        maven("https://developer.huawei.com/repo/") { content { includeGroupByRegex("com\\.huawei(\\..*)?") } }
     }
 }
 rootProject.name = "govia-android"
