@@ -58,6 +58,13 @@ class WatchSession private constructor(app: Application, private val engine: Nav
     /** A new route came while another send was running: sent as soon as that one ends (iOS `pendingSend`). */
     private var pendingSend = false
     private var beacon: Job? = null
+    private val picturePrefs = app.getSharedPreferences("govia-watch-pictures", Context.MODE_PRIVATE)
+    private val pictures = PicturePipeline(
+        scope, transport, PictureRenderer(roadsService), { settings.prefs.value.config }, { _watchRoute.value },
+        { engine.state.value.route?.coordinates ?: emptyList() },
+        { val n = picturePrefs.getInt("number", 0) + 1; picturePrefs.edit().putInt("number", n).apply(); n },
+        { note(it) },
+    )
 
     private val _status = MutableStateFlow<String?>(null)
     /** Last result of a send, for the Watch tab. */
@@ -94,6 +101,11 @@ class WatchSession private constructor(app: Application, private val engine: Nav
         scope.launch { engine.fix.collect { it?.let(::onFix) } }
         scope.launch { transport.incoming.collect(::onEvent) }
         scope.launch { settings.prefs.collect { live.options = liveOptions(it) } }
+        scope.launch {
+            // Pictures drawn with other settings are no longer valid.
+            settings.prefs.map { listOf(it.config.hdStyle, it.config.zoom, it.config.wristOffsetDeg, it.config.watchShape, it.config.viewMode) }
+                .distinctUntilChanged().collect { pictures.reset() }
+        }
     }
 
     private fun liveOptions(p: WatchPrefs) = LiveOptions(
@@ -171,6 +183,7 @@ class WatchSession private constructor(app: Application, private val engine: Nav
             val signals = runCatching { roadsService.trafficSignals(route.coordinates) }.getOrDefault(emptyList())
             if (signals.isNotEmpty() && engine.state.value.route?.id == route.id) engine.hudSignals = signals
         }
+        if (newRoute) pictures.reset()
         if (newRoute) live.routePrepared(route.coordinates, wr, features, isReroute, System.currentTimeMillis())
         // iOS: the route is prepared (phone HUD, preview) for everyone; sending it to the watch needs Pro or the trial.
         if (!pro.hasProAccess) {
@@ -235,6 +248,7 @@ class WatchSession private constructor(app: Application, private val engine: Nav
 
     private fun endTrip() {
         beacon?.cancel(); beacon = null
+        pictures.reset()
         live.stop()
     }
 
@@ -247,6 +261,10 @@ class WatchSession private constructor(app: Application, private val engine: Nav
             now, canReroute = !s.rerouting && s.destination != null, force = force,
         )
         out.packets.forEach { transport.sendLive(it) }
+        if (settings.prefs.value.config.bigPictureMode) {
+            val heading = if (fix.speed * 3.6 >= 7 && fix.bearing != null && fix.bearing >= 0) fix.bearing else (live.lockedHeadingDeg?.toDouble() ?: 0.0)
+            pictures.onFix(LatLon(fix.lat, fix.lon), live.lastTraveledM?.toDouble(), max(0.0, fix.speed), heading)
+        }
         if (out.reroute && !engine.requestReroute(NavFix(fix.lat, fix.lon, out.rerouteHeading, fix.accuracy, fix.speed))) {
             live.rerouteFailed()
         }
@@ -268,6 +286,11 @@ class WatchSession private constructor(app: Application, private val engine: Nav
                     live.watchRerouteRequested(LatLon(e.lat, e.lon))
                 }
             }
+            is WatchEvent.PictureReady -> {
+                pictures.onReady(e.held)
+                engine.fix.value?.let { onFix(it, force = true) }
+            }
+            is WatchEvent.PictureReport -> pictures.onReport(e.id, e.state, e.missing)
             is WatchEvent.Look -> {
                 val onRoute = e.id
                 if (onRoute != null && onRoute < routeCounter) return

@@ -22,7 +22,7 @@ class WatchConfigTest {
         assertEquals(2, round.modeOnWatch)
         assertEquals(0, WatchConfig(viewMode = WatchConfig.ViewMode.TEXT_ONLY).modeOnWatch)
         assertTrue(WatchConfig.ViewMode.VECTOR_2D !in round.availableModes)
-        assertTrue(WatchConfig.ViewMode.BIG_PICTURE !in WatchConfig().availableModes) // until pictures are sent
+        assertTrue(WatchConfig.ViewMode.BIG_PICTURE in WatchConfig().availableModes)
     }
 
     @Test fun shapeFromWatchName() {

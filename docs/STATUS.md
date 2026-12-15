@@ -31,4 +31,5 @@ Note: the central file holds only ~11 "Bách Hóa Xanh" stores; no store near Gi
 
 ## 2026-12-15 map transfer vs iOS
 - Ported iOS 691925f (stale beacon fix sent with speed 0) and 2f4d89d (language change syncs the watch at once).
-- Already on Android: look-around (feb0294), 2D vector. NOT on Android: 2D HD picture pipeline (renderer, tile store, st/pc handling); `PICTURE_MODE_READY=false`. Android file-send (100 MB) needs the real Wear Engine adapter + watch support.
+- 2D HD ported (UNVERIFIED on a real watch; app module compiled only by CI): `RoadsService.areaFeatures` + z14 tile store (core/routing), `WatchPictureSupport` + events rdy/pok/pre/st (core/watchproto, watch/api, JVM tests), `PictureRenderer` (android.graphics, palette quantizer, 3 street labels, pin), `PicturePipeline` (plan, first small picture, one picture in flight, `ask`/st confirmation, 3 ahead), wired in `WatchSession`; `PICTURE_MODE_READY=true`. Left out vs iOS: EarlyPicture (picture before Send). HD route is all blue.
+- Android file-send (100 MB) needs the real Wear Engine adapter + watch support (not done).

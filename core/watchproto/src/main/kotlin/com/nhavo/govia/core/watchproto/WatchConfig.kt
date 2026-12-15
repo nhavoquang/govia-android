@@ -130,8 +130,8 @@ data class WatchConfig(
     companion object {
         val VEC_DT_TABLE = listOf(0, 100, 280)
 
-        /** 2D HD needs the phone to draw and send map pictures: planning and packing are ported, drawing and sending are not. */
-        const val PICTURE_MODE_READY = false
+        /** 2D HD needs the phone to draw and send map pictures: the phone app draws (PictureRenderer) and sends (PicturePipeline) them; unverified on a real watch. */
+        const val PICTURE_MODE_READY = true
 
         /** Route protocol version (`start.v`) this app speaks. */
         const val PROTOCOL_VERSION = 2

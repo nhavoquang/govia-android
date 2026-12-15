@@ -24,6 +24,10 @@ object WatchEvents {
             "started" -> WatchEvent.Started(id)
             "arrived" -> WatchEvent.Arrived(id)
             "ended" -> WatchEvent.Ended(id)
+            "rdy" -> WatchEvent.PictureReady(id, intOrNull(obj["p"]))
+            "pok" -> id?.let { WatchEvent.PictureReport(it, if ((intOrNull(obj["e"]) ?: 0) == 0) 1 else -1, emptyList()) }
+            "pre" -> id?.let { i -> (obj["m"] as? JsonArray)?.let { WatchEvent.PictureReport(i, 0, it.mapNotNull(::intOrNull)) } }
+            "st" -> id?.let { WatchEvent.PictureReport(it, intOrNull(obj["e"]) ?: -1, (obj["m"] as? JsonArray)?.mapNotNull(::intOrNull) ?: emptyList()) }
             "look" -> {
                 val c = obj["c"] as? JsonArray
                 val x = c?.takeIf { it.size == 2 }?.let { numberOrNull(it[0]) }?.takeIf { it.isFinite() }

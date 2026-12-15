@@ -58,4 +58,14 @@ class WatchEventsTest {
         assertNull(WatchEvents.parse("""{"t":"look","id":7,"c":[1]}"""))
         assertNull(WatchEvents.parse("""{"t":"look","id":7,"c":["a",2]}"""))
     }
+
+    @Test fun pictureMessages() {
+        assertEquals(WatchEvent.PictureReady(3, 12), WatchEvents.parse("""{"t":"rdy","id":3,"p":12}"""))
+        assertEquals(WatchEvent.PictureReady(null, null), WatchEvents.parse("""{"t":"rdy"}"""))
+        assertEquals(WatchEvent.PictureReport(5, 1, emptyList()), WatchEvents.parse("""{"t":"pok","id":5,"e":0}"""))
+        assertEquals(WatchEvent.PictureReport(5, -1, emptyList()), WatchEvents.parse("""{"t":"pok","id":5,"e":2}"""))
+        assertEquals(WatchEvent.PictureReport(5, 0, listOf(-1, 4)), WatchEvents.parse("""{"t":"pre","id":5,"m":[-1,4]}"""))
+        assertEquals(WatchEvent.PictureReport(5, 1, emptyList()), WatchEvents.parse("""{"t":"st","id":5,"e":1,"k":"1,2,3,4,5,6"}"""))
+        assertNull(WatchEvents.parse("""{"t":"pre","m":[1]}"""))
+    }
 }

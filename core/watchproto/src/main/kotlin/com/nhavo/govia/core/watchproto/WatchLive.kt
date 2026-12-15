@@ -72,6 +72,11 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
 
     /** True while the watch has a route to stream to. */
     val active: Boolean get() = route != null
+    /** Metres along the route at the last fix that was handled while on the route; null when off route. For the 2D HD pictures. */
+    var lastTraveledM: Int? = null
+        private set
+    /** Heading of the rider locked while moving (iOS `lockedHeading`). */
+    val lockedHeadingDeg: Int? get() = lockedHeading
 
     /** 0 on the route, 1 off the route (watch shows the anchor), 2 reroute requested. */
     val offRouteState: Int get() = offState
@@ -316,6 +321,7 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
 
         lastPosAtMs = nowMs
         seq += 1
+        lastTraveledM = if (offState == 0) snappedTraveledM else null
         var turnNameToSend: String? = null
         if (upcomingStreet.isNotEmpty() && upcomingStreet != lastSentTurnStreet) {
             lastSentTurnStreet = upcomingStreet

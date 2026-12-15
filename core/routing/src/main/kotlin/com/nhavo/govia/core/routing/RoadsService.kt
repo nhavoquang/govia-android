@@ -11,6 +11,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -79,6 +80,83 @@ class RoadsService(
             }
         }
         return emptyList()
+    }
+
+    // MARK: Area features for the watch pictures (iOS `areaFeatures` + `TileStore`)
+
+    private val tileLock = Any()
+    private val rawTiles = LinkedHashMap<Pair<Int, Int>, ByteArray>()
+    private val decodedTiles = LinkedHashMap<Pair<Int, Int>, TileDecoded>()
+    private val loadingTiles = HashMap<Pair<Int, Int>, kotlinx.coroutines.Deferred<ByteArray?>>()
+    private val tileScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+
+    /**
+     * What is at hand after [waitMs] at most for a square around [center], and whether it is everything. Tiles still on
+     * their way go on loading for the next picture. z14 tiles (about 2.4 km wide) are kept, so neighbouring pictures
+     * need no new download.
+     */
+    suspend fun areaFeatures(center: LatLon, halfMeters: Double, waitMs: Long = 15_000): Pair<MapFeatures, Boolean> {
+        val tiles = tilesAlong(listOf(center), halfMeters, 14, 4)
+        for (t in tiles) tileScope.launch { tile(t) }
+        val deadline = System.currentTimeMillis() + waitMs
+        var ready = readyTiles(tiles)
+        while (ready.size < tiles.size && System.currentTimeMillis() < deadline) {
+            kotlinx.coroutines.delay(30)
+            ready = readyTiles(tiles)
+        }
+        val out = MapFeatures(
+            roads = ready.flatMap { it.unnamedRoads + it.namedRoads },
+            water = ready.flatMap { it.water },
+            green = ready.flatMap { it.green },
+        )
+        return out to (ready.size == tiles.size)
+    }
+
+    private fun readyTiles(wanted: List<Pair<Int, Int>>): List<TileDecoded> =
+        synchronized(tileLock) { wanted.mapNotNull { decodedTiles[it] } }
+
+    private suspend fun tile(c: Pair<Int, Int>): TileDecoded? {
+        synchronized(tileLock) { decodedTiles[c] }?.let { return it }
+        val data = tileData(c) ?: return null
+        synchronized(tileLock) { decodedTiles[c] }?.let { return it }
+        val t = MvtTile.decode(data, 14, c.first, c.second)
+        synchronized(tileLock) {
+            decodedTiles[c] = t
+            while (decodedTiles.size > 9) decodedTiles.remove(decodedTiles.keys.first())
+        }
+        return t
+    }
+
+    private suspend fun tileData(c: Pair<Int, Int>): ByteArray? {
+        val running = synchronized(tileLock) {
+            rawTiles[c]?.let { return it }
+            loadingTiles.getOrPut(c) { tileScope.async { downloadTile(c) } }
+        }
+        val d = running.await()
+        synchronized(tileLock) {
+            loadingTiles.remove(c)
+            if (d != null && rawTiles[c] == null) {
+                rawTiles[c] = d
+                while (rawTiles.size > 24) rawTiles.remove(rawTiles.keys.first())
+            }
+        }
+        return d
+    }
+
+    /** A connection can hang without an error: after 2.5 s the tile is asked for again over a second request. */
+    private suspend fun downloadTile(c: Pair<Int, Int>): ByteArray? = coroutineScope {
+        val template = template() ?: return@coroutineScope null
+        val url = template.replace("{z}", "14").replace("{x}", "${c.first}").replace("{y}", "${c.second}")
+        suspend fun fetch(): ByteArray? {
+            val raw = runCatching { http.getBytes(url, timeoutMs = 7_000) }.getOrNull()
+            return if (raw == null || raw.isEmpty()) null else MvtTile.gunzipIfNeeded(raw)
+        }
+        val first = async { fetch() }
+        val second = async { kotlinx.coroutines.delay(2_500); fetch() }
+        val got = kotlinx.coroutines.selects.select<ByteArray?> { first.onAwait { it }; second.onAwait { it } }
+        val result = got ?: (if (first.isCompleted) second.await() else first.await())
+        first.cancel(); second.cancel()
+        result
     }
 
     // MARK: Vector tiles
