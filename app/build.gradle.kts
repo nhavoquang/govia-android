@@ -46,6 +46,10 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // Debug builds also use the release .jks when provided, so the SHA-256 matches Wear Engine registration.
+            if (ksPath != null) signingConfig = signingConfigs.getByName("release")
+        }
         release {
             isMinifyEnabled = false
             if (ksPath != null) signingConfig = signingConfigs.getByName("release")

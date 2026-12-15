@@ -1,7 +1,9 @@
 name: Android Release (AAB for Google Play)
-# Manual run only: Actions tab -> "Android Release" -> Run workflow.
-# Needs 4 repo secrets (Settings -> Secrets and variables -> Actions):
-#   GOVIA_KEYSTORE_BASE64, GOVIA_KEYSTORE_PASSWORD, GOVIA_KEY_ALIAS, GOVIA_KEY_PASSWORD
+# Product build. Manual run: Actions tab -> "Android Release" -> Run workflow.
+# Signed with the .jks as UPLOAD key (3C:08:1B:19...). After upload Google re-signs with the
+# Play App Signing key (SHA-256 DB:60:8F:FB...), which is also registered for Wear Engine.
+# Needs repo secrets: GOVIA_KEYSTORE_BASE64, GOVIA_KEYSTORE_PASSWORD, GOVIA_KEY_ALIAS, GOVIA_KEY_PASSWORD
+# Optional: WATCH_FINGERPRINT (SHA-256 of the watch app signing cert, for the huawei flavor).
 on:
   workflow_dispatch:
 jobs:
@@ -12,21 +14,24 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests
+        run: ./gradlew test --stacktrace
       - name: Decode keystore
         run: echo "${{ secrets.GOVIA_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
-      - name: Build signed AAB
+      - name: Build signed AAB (huawei flavor)
         env:
           GOVIA_KEYSTORE: ${{ runner.temp }}/release.jks
           GOVIA_KEYSTORE_PASSWORD: ${{ secrets.GOVIA_KEYSTORE_PASSWORD }}
           GOVIA_KEY_ALIAS: ${{ secrets.GOVIA_KEY_ALIAS }}
           GOVIA_KEY_PASSWORD: ${{ secrets.GOVIA_KEY_PASSWORD }}
-        run: ./gradlew :app:bundleFakeRelease --stacktrace
-      - name: Show signing certificate (SHA-256 must start D2:71:18:2E)
-        run: keytool -printcert -jarfile app/build/outputs/bundle/fakeRelease/app-fake-release.aab | grep -E "SHA256|Owner"
+          WATCH_FINGERPRINT: ${{ secrets.WATCH_FINGERPRINT }}
+        run: ./gradlew :app:bundleHuaweiRelease --stacktrace
+      - name: Show upload certificate (SHA-256 must start 3C:08:1B:19)
+        run: keytool -printcert -jarfile app/build/outputs/bundle/huaweiRelease/app-huawei-release.aab | grep -E "SHA256|Owner"
       - name: Remove keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
       - uses: actions/upload-artifact@v4
         with:
           name: govia-release-aab
-          path: app/build/outputs/bundle/fakeRelease/*.aab
+          path: app/build/outputs/bundle/huaweiRelease/*.aab

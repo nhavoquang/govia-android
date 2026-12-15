@@ -1,0 +1,47 @@
+name: Android Local (APK to install on a phone)
+# Signed with the release .jks (SHA-256 3C:08:1B:19...), so Huawei Wear Engine accepts it.
+# Manual run: Actions tab -> "Android Local" -> Run workflow. Download the APK from Artifacts.
+# Needs repo secrets: GOVIA_KEYSTORE_BASE64, GOVIA_KEYSTORE_PASSWORD, GOVIA_KEY_ALIAS, GOVIA_KEY_PASSWORD
+# Optional: WATCH_FINGERPRINT (SHA-256 of the watch app signing cert, for the huawei flavor).
+on:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: "huawei = real watch (Wear Engine), fake = emulator/no watch"
+        type: choice
+        options: [huawei, fake]
+        default: huawei
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests
+        run: ./gradlew test --stacktrace
+      - name: Decode keystore
+        run: echo "${{ secrets.GOVIA_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+      - name: Build signed APK
+        env:
+          GOVIA_KEYSTORE: ${{ runner.temp }}/release.jks
+          GOVIA_KEYSTORE_PASSWORD: ${{ secrets.GOVIA_KEYSTORE_PASSWORD }}
+          GOVIA_KEY_ALIAS: ${{ secrets.GOVIA_KEY_ALIAS }}
+          GOVIA_KEY_PASSWORD: ${{ secrets.GOVIA_KEY_PASSWORD }}
+          WATCH_FINGERPRINT: ${{ secrets.WATCH_FINGERPRINT }}
+        run: |
+          F="${{ inputs.flavor }}"
+          ./gradlew ":app:assemble$(echo ${F:0:1} | tr a-z A-Z)${F:1}Release" --stacktrace
+      - name: Show signing certificate (SHA-256 must start 3C:08:1B:19)
+        run: |
+          for f in app/build/outputs/apk/*/release/*.apk; do
+            "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$f" | grep -i "SHA-256"
+          done
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: govia-local-apk
+          path: app/build/outputs/apk/*/release/*.apk
