@@ -55,20 +55,15 @@ fun OfflineMapSection() {
     LaunchedEffect(Unit) { if (manager.manifest.value == null) manager.fetchCatalog() }
     val installed = Region.entries.count { states[it] is RegionState.Installed }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(L("Tối ưu tìm đường Việt Nam & Offline", "Vietnam & Offline routing"))
-                Text(
-                    L(
-                        "Tối ưu tuyến xe máy tránh cao tốc tại Việt Nam, tìm đường cực nhanh cả khi không có mạng 4G",
-                        "Optimized motorbike routing in Vietnam without highways, works fast even offline",
-                    ),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = prefer, onCheckedChange = manager::setPreferOffline)
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        GoSwitchRow(
+            L("Tối ưu tìm đường Việt Nam & Offline", "Vietnam & Offline routing"), prefer,
+            L(
+                "Tối ưu tuyến xe máy tránh cao tốc tại Việt Nam, tìm đường cực nhanh cả khi không có mạng 4G",
+                "Optimized motorbike routing in Vietnam without highways, works fast even offline",
+            ),
+            manager::setPreferOffline,
+        )
         Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }, verticalAlignment = Alignment.CenterVertically) {
             Text(L("Chọn khu vực tải về (3 miền)", "Download regions (3 areas)"), Modifier.weight(1f), fontWeight = FontWeight.Medium)
             if (installed > 0) Text("$installed/3", color = GoViaColors.Teal, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 6.dp))
@@ -99,7 +94,7 @@ private fun RegionRow(manager: OfflineMapManager, region: Region, st: RegionStat
             Column(Modifier.weight(1f)) {
                 Text(region.displayName, fontWeight = FontWeight.SemiBold)
                 Text(subtitle, style = small, color = dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (info != null) Text(manager.formatBytes(info.sizeBytes), style = small, color = dim)
+                if (info != null) Text(manager.formatBytes(info.sizeBytes + info.placesSizeBytes), style = small, color = dim)
                 if (st is RegionState.Failed) Text(st.message, style = small, color = MaterialTheme.colorScheme.error)
             }
             Button(onClick = { manager.startDownload(region) }, colors = tealButton) { Text(L("Tải về", "Download")) }

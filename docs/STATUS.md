@@ -21,3 +21,10 @@ Done (JVM tests green; app part only verified by CI):
 - Routing: online Valhalla (valhalla1.openstreetmap.de) before OSRM, "motorcycle" costing (highways 0.8, no tolls), roundabout exits rb1..rb4, uturn_left/right, `joined` (route starts at the rider). Voice/HUD texts and icons for them. Goldens regenerated from Kotlin (diff reviewed, not compared with Swift yet): ios-routing/valhalla/nav-6293e0e.
 - 2D HD pieces ported: `WatchPicturePlan`, `WatchPictureLine`, `WatchPicturePacker` (round-trip tested).
 NOT done (needs a real watch to tune): 2D HD renderer (android Canvas), picture sending/confirmation pipeline (NavModel picture task, `lineOnly` + `rt` messages, `areaFeatures` tile store) — 2D HD is hidden in Settings (`WatchConfig.PICTURE_MODE_READY=false`); offline Overture places search (+ places-<region>.sqlite download); offer offline map for moto; multi-watch choice.
+
+## 2026-12-15 — UI redesign (uncommitted, unverified until CI)
+New design system (ui/Theme.kt, ui/Components.kt): white rounded cards, soft page wash, segmented controls, gradient primary buttons, floating pill tab bar like iOS. Restyled: tabs, map overlays (search, place card, route choice, nav HUD), settings, watch, paywall buttons. Fixed nav bottom bar text wrapping vertically.
+
+## 2026-12-15 — offline places search (like iOS OfflinePlaces)
+Done: core/search/OfflinePlaces (fold, FTS terms, merge; 5 tests), app OfflinePlacesStore (androidx sqlite-bundled = FTS5), OfflineMapManager downloads places-<region>.sqlite from the govia-tiles manifest for installed regions, MapViewModel merges offline places + Photon (+ Nominatim fallback) and uses them first for shared Google Maps links. Unverified until CI (androidx.sqlite:sqlite-bundled 2.5.0 must resolve).
+Note: the central file holds only ~11 "Bách Hóa Xanh" stores; no store near Gio Linh, so that exact search may still fail.

@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -48,7 +48,7 @@ import org.maplibre.android.maps.MapView
 
 /** Map tab: full-screen map, search on top, locate button, selected-place card at the bottom. */
 @Composable
-fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
+fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier, bottomInset: Dp = 0.dp) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val mapView = remember { MapLibre.getInstance(context); MapView(context) }
@@ -147,7 +147,7 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
     LaunchedEffect(nav.phase, controller) {
         val c = controller ?: return@LaunchedEffect
         if (nav.phase == NavPhase.CHOOSING) {
-            nav.route?.let { c.fitRoute(it, bottomPaddingPx = 520) }
+            nav.route?.let { c.fitRoute(it, bottomPaddingPx = 620) }
             c.showPlace(null)
         }
         c.setNavigating(nav.phase == NavPhase.NAVIGATING)
@@ -165,7 +165,7 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
         }
 
         NavOverlay(
-            engine = engine,
+            engine = engine, bottomInset = bottomInset,
             onStart = { simulate ->
                 requestNotificationPermission()
                 if (!simulate && !hasPermission()) {
@@ -177,12 +177,12 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
             },
         )
 
-        if (nav.phase == NavPhase.IDLE) SmallFloatingActionButton(
+        if (nav.phase == NavPhase.IDLE) GoRoundButton(
             onClick = {
-                val c = controller ?: return@SmallFloatingActionButton
+                val c = controller ?: return@GoRoundButton
                 if (!hasPermission()) {
                     permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                    return@SmallFloatingActionButton
+                    return@GoRoundButton
                 }
                 c.enableLocation(context)
                 // follow -> heading -> north-up -> follow ...
@@ -197,7 +197,7 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
-                .padding(end = 12.dp, bottom = if (selected != null) 190.dp else 16.dp),
+                .padding(end = 16.dp, bottom = bottomInset + (if (selected != null) 236.dp else 12.dp)),
         ) {
             Icon(
                 when (locate) {
@@ -212,7 +212,7 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier) {
         if (nav.phase == NavPhase.IDLE) selected?.let { place ->
             PlaceCard(
                 place = place, vm = vm, onRoute = ::planRoute,
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(12.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = bottomInset + 4.dp),
             )
         }
     }

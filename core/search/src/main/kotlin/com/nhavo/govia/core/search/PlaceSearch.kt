@@ -49,16 +49,24 @@ class PlaceSearch(
     }
 
     /**
-     * Tries each query with Photon and then Nominatim until something is found near [near].
+     * Tries each query with the offline places ([local]), Photon and then Nominatim until something is found near [near].
      * Hits more than [maxKm] from [near] are ignored, nearest first.
      */
-    suspend fun searchCascade(queries: List<String>, near: GeoPoint?, maxKm: Double = 60.0): List<Place> {
+    suspend fun searchCascade(
+        queries: List<String>, near: GeoPoint?, maxKm: Double = 60.0,
+        local: (suspend (String, GeoPoint?) -> List<Place>)? = null,
+    ): List<Place> {
         fun nearby(places: List<Place>): List<Place> {
             if (near == null) return places
             fun km(p: Place) = near.distanceKm(GeoPoint(p.lat, p.lon))
             return places.filter { km(it) <= maxKm }.sortedBy { km(it) }
         }
         for (query in queries) {
+            // The downloaded place file first (shops and cafés that OpenStreetMap often lacks), when there is one.
+            if (local != null) {
+                val offline = nearby(runCatching { local(query, near) }.getOrDefault(emptyList()))
+                if (offline.isNotEmpty()) return offline
+            }
             val photon = nearby(runCatching { search(query, near) }.getOrDefault(emptyList()))
             if (photon.isNotEmpty()) return photon
             val nominatim = nearby(runCatching { searchNominatim(query, near) }.getOrDefault(emptyList()))

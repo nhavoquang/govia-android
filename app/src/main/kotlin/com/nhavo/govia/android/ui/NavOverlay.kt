@@ -1,6 +1,14 @@
 package com.nhavo.govia.android.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,103 +73,113 @@ private fun turnIcon(direction: String): ImageVector = when (direction) {
 
 /** Route planning, route choice and the turn-by-turn HUD, drawn over the map (iOS NavHudOverlay + route sheet). */
 @Composable
-fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier: Modifier = Modifier, bottomInset: Dp = 0.dp) {
     val s by engine.state.collectAsState()
     val vi = L10n.vietnamese
+    val scheme = MaterialTheme.colorScheme
+    val bottomPad = Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = bottomInset + 4.dp)
     Box(modifier.fillMaxSize()) {
         when (s.phase) {
             NavPhase.IDLE -> s.error?.let { message ->
-                Card(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp).fillMaxWidth()) {
-                    Row(Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(message, Modifier.weight(1f))
+                GoCard(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp).fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+                    Row(Modifier.padding(start = 18.dp, top = 8.dp, bottom = 8.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(message, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                         TextButton(onClick = engine::dismissError) { Text("OK") }
                     }
                 }
             }
 
-            NavPhase.ROUTING -> Card(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp).fillMaxWidth()) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
-                    Text(L("Đang tìm đường...", "Finding routes..."), Modifier.weight(1f))
+            NavPhase.ROUTING -> GoCard(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp).fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+                Row(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp, color = GoViaColors.Teal)
+                    Text(L("Đang tìm đường...", "Finding routes..."), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     TextButton(onClick = engine::cancel) { Text(L("Hủy", "Cancel")) }
                 }
             }
 
-            NavPhase.CHOOSING -> Card(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(12.dp)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(s.destination?.name.orEmpty(), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            NavPhase.CHOOSING -> GoCard(Modifier.align(Alignment.BottomCenter).fillMaxWidth().then(bottomPad)) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Filled.Flag, contentDescription = null, Modifier.size(20.dp), tint = GoViaColors.Teal)
+                        Text(s.destination?.name.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     s.routes.forEachIndexed { i, r ->
+                        val on = i == s.selected
                         Row(
-                            Modifier.fillMaxWidth().clickable { engine.selectRoute(i) },
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                                .background(if (on) GoViaColors.Teal.copy(alpha = 0.10f) else scheme.onSurface.copy(alpha = 0.04f))
+                                .border(if (on) 1.5.dp else 0.dp, if (on) GoViaColors.Teal else Color.Transparent, RoundedCornerShape(16.dp))
+                                .clickable { engine.selectRoute(i) }.padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            RadioButton(selected = i == s.selected, onClick = { engine.selectRoute(i) })
                             Column(Modifier.weight(1f)) {
-                                Text(
-                                    NavText.duration(r.duration, vi) + "  ·  " + NavText.distance(r.distance),
-                                    fontWeight = if (i == s.selected) FontWeight.SemiBold else FontWeight.Normal,
-                                )
+                                Text(NavText.duration(r.duration, vi), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                 // iOS: "N rẽ · Offline" for routes from the on-phone Valhalla engine.
                                 val detail = listOfNotNull(
                                     if (i == 0) L("Nhanh nhất", "Fastest") else null,
                                     if (r.source == RouteSource.VALHALLA) L("${r.turns.size} rẽ · Offline", "${r.turns.size} turns · Offline") else null,
                                 ).joinToString("  ·  ")
-                                if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                             }
+                            Text(NavText.distance(r.distance), style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
                         }
                     }
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { onStart(false) }, Modifier.weight(1f)) { Text(L("Bắt đầu", "Start")) }
-                        if (s.simEnabled) OutlinedButton(onClick = { onStart(true) }) { Text(L("Giả lập", "Simulate")) }
-                        TextButton(onClick = engine::cancel) { Text(L("Hủy", "Cancel")) }
+                    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        GoPrimaryButton(L("Bắt đầu", "Start"), onClick = { onStart(false) }, modifier = Modifier.weight(1f))
+                        if (s.simEnabled) GoSoftButton(L("Giả lập", "Simulate"), onClick = { onStart(true) })
+                        GoSoftButton(L("Hủy", "Cancel"), onClick = engine::cancel)
                     }
                 }
             }
 
             NavPhase.NAVIGATING -> {
                 // Top banner: next turn.
-                Card(
-                    Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp).fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = GoViaColors.Deep, contentColor = Color.White),
+                Box(
+                    Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp).fillMaxWidth()
+                        .shadow(10.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(GoViaColors.Gradient),
                 ) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        val turn = s.nextTurn
-                        if (s.arrived) {
-                            Icon(Icons.Filled.Flag, contentDescription = null, Modifier.size(44.dp))
-                            Column {
-                                Text(L("Đã đến nơi", "You have arrived"), fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                                Text(s.destination?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Column {
+                        Row(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            val turn = s.nextTurn
+                            if (s.arrived) {
+                                TurnBadge(Icons.Filled.Flag)
+                                Column(Modifier.weight(1f)) {
+                                    Text(L("Đã đến nơi", "You have arrived"), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Text(s.destination?.name.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, color = Color.White.copy(alpha = 0.85f))
+                                }
+                            } else if (turn != null) {
+                                TurnBadge(turnIcon(turn.direction))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        NavText.distance(s.metersToTurn ?: turn.distance),
+                                        fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                                    )
+                                    val street = if (turn.direction == "arrive") s.destination?.name.orEmpty() else turn.street
+                                    Text(
+                                        GuidanceTracker.action(turn.direction, vi).replaceFirstChar { it.uppercase() } +
+                                            if (street.isNotEmpty()) "  ·  $street" else "",
+                                        maxLines = 2, overflow = TextOverflow.Ellipsis, color = Color.White.copy(alpha = 0.9f),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                }
+                            } else {
+                                TurnBadge(Icons.Filled.Straight)
+                                Text(L("Đi thẳng", "Continue straight"), Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             }
-                        } else if (turn != null) {
-                            Icon(turnIcon(turn.direction), contentDescription = null, Modifier.size(44.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    NavText.distance(s.metersToTurn ?: turn.distance),
-                                    fontSize = 28.sp, fontWeight = FontWeight.Bold,
-                                )
-                                val street = if (turn.direction == "arrive") s.destination?.name.orEmpty() else turn.street
-                                Text(
-                                    GuidanceTracker.action(turn.direction, vi).replaceFirstChar { it.uppercase() } +
-                                        if (street.isNotEmpty()) "  ·  $street" else "",
-                                    maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        } else {
-                            Text(L("Đi thẳng", "Continue straight"), fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         }
-                    }
-                    if (s.rerouting) {
-                        Text(
-                            L("Đang tìm đường mới...", "Finding a new route..."),
-                            Modifier.padding(start = 16.dp, bottom = 12.dp), style = MaterialTheme.typography.bodyMedium,
-                        )
+                        if (s.rerouting) {
+                            Text(
+                                L("Đang tìm đường mới...", "Finding a new route..."),
+                                Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.18f)).padding(horizontal = 18.dp, vertical = 8.dp),
+                                color = Color.White, style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                     }
                 }
 
-                // Bottom bar: remaining, mute, stop; simulator controls.
-                Card(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(12.dp)) {
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                // Bottom bar: remaining time and distance, speed, mute, stop; simulator controls.
+                GoCard(Modifier.align(Alignment.BottomCenter).fillMaxWidth().then(bottomPad)) {
+                    Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (s.simulating && !s.arrived) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 NavEngine.SIM_SPEEDS.forEach { kmh ->
@@ -180,43 +198,72 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
                         s.alert?.let { a ->
                             Text(
                                 "${a.title} · ${NavText.distance(a.distanceMeters.toDouble())}",
-                                Modifier.fillMaxWidth().padding(bottom = 6.dp),
-                                color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold,
+                                Modifier.fillMaxWidth(),
+                                color = scheme.error, fontWeight = FontWeight.SemiBold,
                                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            // Remaining trip: the only part that stretches, so the other items never get squeezed.
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     NavText.duration(s.remainingSeconds, vi),
-                                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+                                    fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     NavText.distance(s.remainingMeters),
-                                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 1,
                                 )
                             }
-                            Column(Modifier.padding(end = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("${s.speedKmh}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                Text(
-                                    if (s.speedLimit > 0) "km/h · ${L("tối đa", "max")} ${s.speedLimit}" else "km/h",
-                                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            IconButton(onClick = engine::toggleMute) {
+                            SpeedBadge(s.speedKmh, s.speedLimit)
+                            Box(
+                                Modifier.size(44.dp).clip(CircleShape).background(scheme.onSurface.copy(alpha = 0.07f)).clickable(onClick = engine::toggleMute),
+                                contentAlignment = Alignment.Center,
+                            ) {
                                 Icon(
                                     if (s.muted) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp,
-                                    contentDescription = L("Giọng nói", "Voice"),
+                                    contentDescription = L("Giọng nói", "Voice"), Modifier.size(22.dp),
                                 )
                             }
-                            Button(onClick = engine::cancel) {
-                                Icon(Icons.Filled.Close, contentDescription = null, Modifier.size(18.dp))
-                                Text(if (s.arrived) L("  Xong", "  Done") else L("  Kết thúc", "  End"))
+                            Box(
+                                Modifier.height(44.dp).clip(CircleShape).background(GoViaColors.Danger).clickable(onClick = engine::cancel).padding(horizontal = 16.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Icon(Icons.Filled.Close, contentDescription = null, Modifier.size(18.dp), tint = Color.White)
+                                    Text(
+                                        if (s.arrived) L("Xong", "Done") else L("Kết thúc", "End"),
+                                        color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TurnBadge(icon: ImageVector) {
+    Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, Modifier.size(36.dp), tint = Color.White)
+    }
+}
+
+/** Current speed with the road's limit next to it as a small red-ring sign. */
+@Composable
+private fun SpeedBadge(speed: Int, limit: Int) {
+    val over = limit > 0 && speed > limit
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("$speed", fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, color = if (over) GoViaColors.Danger else MaterialTheme.colorScheme.onSurface)
+            Text("km/h", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+        }
+        if (limit > 0) Box(
+            Modifier.size(38.dp).background(Color.White, CircleShape).border(3.dp, GoViaColors.Danger, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { Text("$limit", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF101A1C), maxLines = 1, softWrap = false) }
     }
 }

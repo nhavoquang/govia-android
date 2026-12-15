@@ -4,7 +4,13 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.nhavo.govia.core.model.Place
+import com.nhavo.govia.android.offline.OfflineMapManager
+import com.nhavo.govia.android.offline.OfflinePlacesStore
 import com.nhavo.govia.core.search.GeoPoint
+import com.nhavo.govia.core.search.OfflinePlaces
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import com.nhavo.govia.core.search.HttpFetcher
 import com.nhavo.govia.core.search.JavaHttpFetcher
 import com.nhavo.govia.core.search.PlaceSearch
@@ -27,6 +33,20 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = Prefs(app)
     private val http: HttpFetcher = JavaHttpFetcher()
     private fun searcher() = PlaceSearch(http, unnamed = L("Điểm không tên", "Unnamed place"))
+    private val offlinePlaces = OfflinePlacesStore.get(app)
+
+    /**
+     * The downloaded place file (Overture: shops, cafés... OpenStreetMap often lacks) and Photon together; an address
+     * (house number first) is Photon's strength, so it leads then (iOS `NavModel.search`).
+     */
+    private suspend fun searchPlaces(text: String, near: GeoPoint): List<Place> = coroutineScope {
+        val local = async { runCatching { offlinePlaces.search(text, near) }.getOrDefault(emptyList()) }
+        val photon = async { runCatching { searcher().search(text, near) }.getOrDefault(emptyList()) }
+        val addressFirst = text.trim().firstOrNull()?.isDigit() == true
+        val l = local.await()
+        val p = photon.await()
+        OfflinePlaces.merge(if (addressFirst) listOf(p, l) else listOf(l, p))
+    }
 
     val query = MutableStateFlow("")
     private val _suggestions = MutableStateFlow<List<Place>>(emptyList())
@@ -52,6 +72,13 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
     private fun bias(): GeoPoint = userLocation ?: mapCenter ?: DEFAULT_START
 
     init {
+        // Offline maps downloaded before the place files existed get them too (iOS does the same at start).
+        viewModelScope.launch(Dispatchers.IO) {
+            val maps = OfflineMapManager.get(app)
+            if (maps.hasAnyInstalledRegion && OfflineMapManager.Region.entries.any { maps.isInstalledOnDisk(it) && !maps.placesFile(it).isFile }) {
+                maps.fetchCatalog()
+            }
+        }
         viewModelScope.launch {
             query.debounce(350).distinctUntilChanged().collectLatest { q ->
                 val t = q.trim()
@@ -60,7 +87,7 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
                     return@collectLatest
                 }
                 _busy.value = true
-                _suggestions.value = runCatching { searcher().search(t, bias()) }.getOrDefault(emptyList())
+                _suggestions.value = searchPlaces(t, bias())
                 _busy.value = false
             }
         }
@@ -81,7 +108,7 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
             _busy.value = true
             _message.value = null
             val s = searcher()
-            var found = runCatching { s.search(t, bias()) }.getOrDefault(emptyList())
+            var found = searchPlaces(t, bias())
             if (found.isEmpty()) found = runCatching { s.searchNominatim(t, bias()) }.getOrDefault(emptyList())
             _busy.value = false
             _suggestions.value = found
@@ -109,7 +136,8 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
                     _busy.value = true
                     // Bias to Google's map centre or to where you are; with neither, to the map centre.
                     val googleCentre = resolved.near
-                    val found = searcher().searchCascade(resolved.queries, googleCentre ?: userLocation)
+                    val found = searcher().searchCascade(resolved.queries, googleCentre ?: userLocation,
+                        local = { q, n -> offlinePlaces.search(q, n ?: bias()) })
                     _busy.value = false
                     val top = found.firstOrNull()
                     when {

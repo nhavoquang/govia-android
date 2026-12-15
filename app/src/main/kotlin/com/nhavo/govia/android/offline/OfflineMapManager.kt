@@ -54,8 +54,13 @@ class OfflineMapManager private constructor(private val context: Context) {
         fun contains(c: LatLon) = c.lat in minLat..maxLat && c.lon in minLon..maxLon
     }
 
-    data class RegionInfo(val id: String, val name: String, val subtitle: String?, val sizeBytes: Long, val url: String)
-    data class Manifest(val version: String, val regions: List<RegionInfo>)
+    /** [placesUrl] / [placesSizeBytes]: the region's place-search file (OfflinePlaces); null in older manifests. */
+    data class RegionInfo(
+        val id: String, val name: String, val subtitle: String?, val sizeBytes: Long, val url: String,
+        val placesUrl: String? = null, val placesSizeBytes: Long = 0,
+    )
+    /** [placesRelease]: Overture release the place files were built from; a newer one is downloaded for installed regions. */
+    data class Manifest(val version: String, val regions: List<RegionInfo>, val placesRelease: String? = null)
 
     sealed class RegionState {
         data object NotInstalled : RegionState()
@@ -88,6 +93,9 @@ class OfflineMapManager private constructor(private val context: Context) {
 
     val directory: File get() = File(context.noBackupFilesDir, "Valhalla")
     fun tarFile(region: Region) = File(directory, "vietnam-${region.raw}.tar")
+    fun placesFile(region: Region) = File(directory, "places-${region.raw}.sqlite")
+    private val placesDownloading = java.util.concurrent.ConcurrentHashMap.newKeySet<Region>()
+    private fun placesKey(region: Region) = "offline.places.${region.raw}.release"
 
     fun isInstalledOnDisk(region: Region): Boolean = tarFile(region).let { it.isFile && it.length() > 1_000_000 }
     val hasAnyInstalledRegion: Boolean get() = Region.entries.any { isInstalledOnDisk(it) }
@@ -132,9 +140,13 @@ class OfflineMapManager private constructor(private val context: Context) {
                 val arr = root.getJSONArray("regions")
                 val regions = (0 until arr.length()).map { i ->
                     val o = arr.getJSONObject(i)
-                    RegionInfo(o.getString("id"), o.getString("name"), o.optString("subtitle").ifEmpty { null }, o.getLong("sizeBytes"), o.getString("url"))
+                    RegionInfo(
+                        o.getString("id"), o.getString("name"), o.optString("subtitle").ifEmpty { null }, o.getLong("sizeBytes"), o.getString("url"),
+                        o.optString("placesUrl").ifEmpty { null }, o.optLong("placesSizeBytes", 0),
+                    )
                 }
-                _manifest.value = Manifest(root.getString("version"), regions)
+                _manifest.value = Manifest(root.getString("version"), regions, root.optString("placesRelease").ifEmpty { null })
+                updatePlaces()
             } finally {
                 conn.disconnect()
             }
@@ -226,6 +238,7 @@ class OfflineMapManager private constructor(private val context: Context) {
             val version = _manifest.value?.version ?: SimpleDateFormat("yyyy.MM.dd", Locale.US).format(Date())
             sp.edit().putString(versionKey(region), version).apply()
             set(region, diskState(region))
+            updatePlaces()
         } catch (e: Exception) {
             staging.delete()
             set(region, RegionState.Failed(L(
@@ -244,8 +257,64 @@ class OfflineMapManager private constructor(private val context: Context) {
         cancelDownload(region)
         ValhallaEngine.get(context).close()
         tarFile(region).delete()
-        sp.edit().remove(versionKey(region)).apply()
+        OfflinePlacesStore.get(context).close()
+        placesFile(region).delete()
+        sp.edit().remove(versionKey(region)).remove(placesKey(region)).apply()
         set(region, RegionState.NotInstalled)
+    }
+
+    /**
+     * Downloads the place file of every installed region that has none or an older one. Quietly: the map works
+     * without it, and the next catalog check tries again.
+     */
+    private fun updatePlaces() {
+        val manifest = _manifest.value ?: return
+        for (region in Region.entries) {
+            if (!isInstalledOnDisk(region) || !placesDownloading.add(region)) continue
+            val url = info(region)?.placesUrl
+            val release = manifest.placesRelease ?: manifest.version
+            val current = placesFile(region).let { it.isFile && it.length() > 1_000_000 } && sp.getString(placesKey(region), null) == release
+            if (url == null || current) { placesDownloading.remove(region); continue }
+            scope.launch {
+                try {
+                    downloadPlaces(region, url, release)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Quiet: searching still works with Photon and Nominatim.
+                } finally {
+                    placesDownloading.remove(region)
+                }
+            }
+        }
+    }
+
+    private fun downloadPlaces(region: Region, url: String, release: String) {
+        val staging = File(context.cacheDir, "places-${region.raw}-${UUID.randomUUID()}.sqlite")
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 30_000; readTimeout = 60_000; instanceFollowRedirects = true
+        }
+        try {
+            if (conn.responseCode != 200) return
+            val expected = conn.contentLengthLong
+            if (context.cacheDir.usableSpace < maxOf(expected, 0L) * 2 + 50_000_000L) return
+            var written = 0L
+            conn.inputStream.use { input -> staging.outputStream().use { out -> written = input.copyTo(out) } }
+            if (expected > 0 && written != expected) return
+            // Only a real SQLite file replaces the old one.
+            val head = ByteArray(16)
+            staging.inputStream().use { if (it.read(head) != 16) return }
+            if (String(head, Charsets.ISO_8859_1) != "SQLite format 3\u0000") return
+            directory.mkdirs()
+            OfflinePlacesStore.get(context).close()
+            val dest = placesFile(region)
+            if (dest.exists()) dest.delete()
+            if (!staging.renameTo(dest)) staging.copyTo(dest, overwrite = true)
+            sp.edit().putString(placesKey(region), release).apply()
+        } finally {
+            conn.disconnect()
+            staging.delete()
+        }
     }
 
     fun formatBytes(bytes: Long): String = Formatter.formatFileSize(context, bytes)

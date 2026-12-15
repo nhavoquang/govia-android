@@ -77,6 +77,7 @@ dependencies {
     implementation(libs.valhalla.mobile)
     implementation(libs.valhalla.models.config)
     implementation(libs.play.billing)
+    implementation(libs.androidx.sqlite.bundled)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)

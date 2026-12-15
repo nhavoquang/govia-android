@@ -1,5 +1,14 @@
 package com.nhavo.govia.android.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,31 +65,36 @@ fun WatchScreen(openMap: () -> Unit, modifier: Modifier = Modifier) {
     val preview = watchRoute
     if (showPreview && preview != null) {
         Dialog(onDismissRequest = { showPreview = false }) {
-            Card { WatchPreview(preview) }
+            GoCard { WatchPreview(preview) }
         }
     }
 
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(L("Đồng hồ", "Watch"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        GoPageTitle(L("Đồng hồ", "Watch"))
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Filled.Watch, contentDescription = null, Modifier.size(56.dp), tint = if (link == LinkState.Connected) GoViaColors.Teal else MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(linkTitle(link), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text(linkDetail(link), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        GoCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val connected = link == LinkState.Connected
+                Box(
+                    Modifier.size(88.dp).clip(CircleShape).background(if (connected) GoViaColors.Teal.copy(alpha = 0.14f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Filled.Watch, contentDescription = null, Modifier.size(48.dp), tint = if (connected) GoViaColors.Teal else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(linkTitle(link), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                Text(linkDetail(link), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 if (!com.nhavo.govia.android.watch.WatchTransports.isReal) {
                     Text(
                         L("Bản thử: gói tin chỉ được ghi lại, chưa gửi thật. Kết nối đồng hồ thật cần Wear Engine (sau khi Huawei duyệt).",
                             "Test build: packets are only recorded, not sent. A real watch needs Wear Engine (after Huawei approves the app)."),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
                     )
                 }
             }
         }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(L("LỘ TRÌNH", "ROUTE"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        GoSection(L("LỘ TRÌNH", "ROUTE")) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 val route = nav.route
                 if (nav.phase == NavPhase.NAVIGATING && route != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -97,39 +111,39 @@ fun WatchScreen(openMap: () -> Unit, modifier: Modifier = Modifier) {
                     status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     if (needsSync) Text(L("Cài đặt đồng hồ đã đổi, sẽ gửi cùng lần gửi tới.", "Watch settings changed, they go with the next send."), style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(onClick = session::resend, enabled = !sending) {
-                            Icon(Icons.Filled.Send, contentDescription = null, Modifier.size(18.dp))
-                            Text(if (sending) L("  Đang gửi...", "  Sending...") else L("  Gửi lại", "  Send again"))
-                        }
-                        OutlinedButton(onClick = { showPreview = true }, enabled = watchRoute != null) {
-                            Icon(Icons.Filled.Visibility, contentDescription = null, Modifier.size(18.dp))
-                            Text(L("  Xem trước", "  Preview"))
-                        }
+                        GoPrimaryButton(
+                            if (sending) L("Đang gửi...", "Sending...") else L("Gửi lại", "Send again"), onClick = session::resend,
+                            modifier = Modifier.weight(1f), enabled = !sending,
+                            icon = { Icon(Icons.Filled.Send, contentDescription = null, Modifier.size(18.dp), tint = Color.White) },
+                        )
+                        GoSoftButton(
+                            L("Xem trước", "Preview"), onClick = { showPreview = true }, modifier = Modifier.weight(1f), enabled = watchRoute != null,
+                            icon = { Icon(Icons.Filled.Visibility, contentDescription = null, Modifier.size(18.dp)) },
+                        )
                     }
                 } else {
                     Text(L("Chưa dẫn đường. Chọn điểm đến và bấm Bắt đầu, lộ trình sẽ tự gửi sang đồng hồ.", "Not navigating. Pick a destination and tap Start; the route is sent to the watch automatically."),
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Button(onClick = openMap) { Text(L("Chọn điểm đến", "Choose a destination")) }
+                    GoPrimaryButton(L("Chọn điểm đến", "Choose a destination"), onClick = openMap, modifier = Modifier.fillMaxWidth())
                 }
             }
         }
 
         val log by session.log.collectAsState()
-        if (log.isNotEmpty()) Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(L("NHẬT KÝ KẾT NỐI", "CONNECTION LOG"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (log.isNotEmpty()) GoSection(L("NHẬT KÝ KẾT NỐI", "CONNECTION LOG")) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 log.take(12).forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
             }
         }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(L("CÁCH KẾT NỐI", "HOW TO CONNECT"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        GoSection(L("CÁCH KẾT NỐI", "HOW TO CONNECT")) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("1. " + L("Ghép đồng hồ với Huawei Health trên điện thoại này.", "Pair the watch in Huawei Health on this phone."))
                 Text("2. " + L("Cài GoVia trên đồng hồ từ AppGallery trong Huawei Health.", "Install GoVia on the watch from AppGallery in Huawei Health."))
                 Text("3. " + L("Mở GoVia trên đồng hồ, rồi bắt đầu dẫn đường ở đây.", "Open GoVia on the watch, then start navigating here."))
             }
         }
+        Spacer(Modifier.navigationBarsPadding().height(TabBarClearance))
     }
 }
 

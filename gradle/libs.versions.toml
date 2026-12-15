@@ -10,8 +10,11 @@ activityCompose = "1.9.3"
 coreKtx = "1.15.0"
 # Same library and version as iOS (project.yml ValhallaMobile from 0.6.6): offline routing.
 valhallaMobile = "0.6.6"
+# SQLite with FTS5 for the offline place files (the system SQLite of older Androids has no FTS5).
+sqliteBundled = "2.5.0"
 
 [libraries]
+androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqliteBundled" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }

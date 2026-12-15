@@ -8,6 +8,15 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,29 +66,28 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     val c = prefs.config
     fun cfg(change: (WatchConfig) -> WatchConfig) = store.update { it.copy(config = change(it.config)) }
 
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(L("Cài đặt", "Settings"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        GoPageTitle(L("Cài đặt", "Settings"))
 
         ProRow()
 
-        Section(L("BẢN ĐỒ VIỆT NAM NGOẠI TUYẾN", "OFFLINE VIETNAM MAPS")) {
+        GoSection(L("BẢN ĐỒ VIỆT NAM NGOẠI TUYẾN", "OFFLINE VIETNAM MAPS")) {
             OfflineMapSection()
         }
 
-        Section(L("NGÔN NGỮ", "LANGUAGE")) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = L10n.vietnamese, onClick = { setLanguage(context, "vi"); store.markNeedsSync() }, label = { Text("Tiếng Việt") })
-                FilterChip(selected = !L10n.vietnamese, onClick = { setLanguage(context, "en"); store.markNeedsSync() }, label = { Text("English") })
-            }
+        GoSection(L("NGÔN NGỮ", "LANGUAGE")) {
+            GoSegmented(listOf("Tiếng Việt", "English"), if (L10n.vietnamese) 0 else 1, { i ->
+                setLanguage(context, if (i == 0) "vi" else "en"); store.markNeedsSync()
+            })
         }
 
-        Section(L("ĐỒNG HỒ", "WATCH")) {
-            Switch2(L("Tự bắt đầu khi nhận lộ trình", "Start automatically on a route"), c.autoStart) { v -> cfg { it.copy(autoStart = v) } }
-            Switch2(L("Rung khi tới chỗ rẽ", "Vibrate at turns"), c.vibrate) { v -> cfg { it.copy(vibrate = v) } }
-            Switch2(L("Giữ sáng màn hình", "Keep the screen on"), c.keepScreenOn) { v -> cfg { it.copy(keepScreenOn = v) } }
-            Switch2(L("Hiện giờ", "Show the time"), c.showClock) { v -> cfg { it.copy(showClock = v) } }
-            Switch2(L("Hiện tên đường", "Show street names"), prefs.showStreetNames) { v -> store.update { it.copy(showStreetNames = v) } }
-            Switch2(L("Hiện giới hạn tốc độ", "Show the speed limit"), prefs.showSpeedLimit) { v -> store.update { it.copy(showSpeedLimit = v) } }
+        GoSection(L("ĐỒNG HỒ", "WATCH")) {
+            GoSwitchRow(L("Tự bắt đầu khi nhận lộ trình", "Start automatically on a route"), c.autoStart) { v -> cfg { it.copy(autoStart = v) } }
+            GoSwitchRow(L("Rung khi tới chỗ rẽ", "Vibrate at turns"), c.vibrate) { v -> cfg { it.copy(vibrate = v) } }
+            GoSwitchRow(L("Giữ sáng màn hình", "Keep the screen on"), c.keepScreenOn) { v -> cfg { it.copy(keepScreenOn = v) } }
+            GoSwitchRow(L("Hiện giờ", "Show the time"), c.showClock) { v -> cfg { it.copy(showClock = v) } }
+            GoSwitchRow(L("Hiện tên đường", "Show street names"), prefs.showStreetNames) { v -> store.update { it.copy(showStreetNames = v) } }
+            GoSwitchRow(L("Hiện giới hạn tốc độ", "Show the speed limit"), prefs.showSpeedLimit) { v -> store.update { it.copy(showSpeedLimit = v) } }
             val modes = c.availableModes
             fun modeLabel(m: WatchConfig.ViewMode) = when (m) {
                 WatchConfig.ViewMode.VECTOR_2D -> "2D Vector"
@@ -87,46 +95,46 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 WatchConfig.ViewMode.TEXT_ONLY -> L("Chữ", "Text")
                 WatchConfig.ViewMode.BIG_PICTURE -> "2D HD"
             }
-            Choice(L("Chế độ trên đồng hồ", "Watch display"), modes.map(::modeLabel), modes.indexOf(c.viewMode).coerceAtLeast(0)) { i ->
+            GoChoice(L("Chế độ trên đồng hồ", "Watch display"), modes.map(::modeLabel), modes.indexOf(c.viewMode).coerceAtLeast(0)) { i ->
                 cfg { it.copy(viewMode = modes[i]) }
             }
             if (c.viewMode == WatchConfig.ViewMode.BIG_PICTURE) {
                 val styles = WatchConfig.HdMapStyle.entries
                 val names = listOf(L("Tối đơn giản", "Simple Dark"), L("Hiện đại tối", "Modern Dark"), L("Hiện đại sáng", "Modern Light"),
                     L("Sáng đơn giản", "Simple Light"), L("Vệ tinh", "Satellite"))
-                Choice(L("Kiểu bản đồ 2D HD", "2D HD map style"), names, styles.indexOf(c.hdStyle)) { i -> cfg { it.copy(hdStyle = styles[i]) } }
+                GoChoice(L("Kiểu bản đồ 2D HD", "2D HD map style"), names, styles.indexOf(c.hdStyle)) { i -> cfg { it.copy(hdStyle = styles[i]) } }
             }
             if (c.viewMode == WatchConfig.ViewMode.VECTOR_2D) {
-                Choice(L("Tốc độ vẽ 2D", "2D frame rate"), listOf(L("Tự động", "Auto"), "10 FPS", "3-4 FPS"), c.vecDt) { i -> cfg { it.copy(vecDt = i) } }
+                GoChoice(L("Tốc độ vẽ 2D", "2D frame rate"), listOf(L("Tự động", "Auto"), "10 FPS", "3-4 FPS"), c.vecDt) { i -> cfg { it.copy(vecDt = i) } }
             }
         }
 
-        Section(L("BẢN ĐỒ TRÊN ĐỒNG HỒ", "WATCH MAP")) {
-            Choice(L("Độ xa", "Zoom"), listOf(L("Gần", "Near"), L("Vừa", "Medium"), L("Xa", "Far")), c.zoom) { i -> cfg { it.copy(zoom = i) } }
-            Choice(L("Màu bản đồ", "Map theme"), listOf(L("Tối", "Dark"), L("Sáng", "Light")), if (c.theme == "light") 1 else 0) { i ->
+        GoSection(L("BẢN ĐỒ TRÊN ĐỒNG HỒ", "WATCH MAP")) {
+            GoChoice(L("Độ xa", "Zoom"), listOf(L("Gần", "Near"), L("Vừa", "Medium"), L("Xa", "Far")), c.zoom) { i -> cfg { it.copy(zoom = i) } }
+            GoChoice(L("Màu bản đồ", "Map theme"), listOf(L("Tối", "Dark"), L("Sáng", "Light")), if (c.theme == "light") 1 else 0) { i ->
                 cfg { it.copy(theme = if (i == 1) "light" else "dark") }
             }
-            Choice(L("Chi tiết đường", "Road detail"), listOf(L("Nhẹ (Fit 3/4)", "Light"), L("Vừa", "Medium"), L("Đầy đủ (GT)", "Full (GT)")), c.roadDetail.value) { i ->
+            GoChoice(L("Chi tiết đường", "Road detail"), listOf(L("Nhẹ (Fit 3/4)", "Light"), L("Vừa", "Medium"), L("Đầy đủ (GT)", "Full (GT)")), c.roadDetail.value) { i ->
                 cfg { it.copy(roadDetail = WatchConfig.RoadDetail.entries[i]) }
             }
             if (c.roadDetail == WatchConfig.RoadDetail.FULL) {
-                Switch2(L("Khối nhà phẳng 2D (GT)", "2D building blocks (GT)"), c.showBlocks) { v -> cfg { it.copy(showBlocks = v) } }
-                Switch2(L("Cảnh báo camera / đèn đỏ (GT)", "Camera / signal alerts (GT)"), c.showAlerts) { v -> cfg { it.copy(showAlerts = v) } }
-                Switch2(L("Nút +/- trên mặt tròn 466", "+/- buttons on 466 round face"), c.showZoomCtrl) { v -> cfg { it.copy(showZoomCtrl = v) } }
+                GoSwitchRow(L("Khối nhà phẳng 2D (GT)", "2D building blocks (GT)"), c.showBlocks) { v -> cfg { it.copy(showBlocks = v) } }
+                GoSwitchRow(L("Cảnh báo camera / đèn đỏ (GT)", "Camera / signal alerts (GT)"), c.showAlerts) { v -> cfg { it.copy(showAlerts = v) } }
+                GoSwitchRow(L("Nút +/- trên mặt tròn 466", "+/- buttons on 466 round face"), c.showZoomCtrl) { v -> cfg { it.copy(showZoomCtrl = v) } }
             }
         }
 
-        Section(L("BỐ CỤC ĐỒNG HỒ", "WATCH LAYOUT")) {
+        GoSection(L("BỐ CỤC ĐỒNG HỒ", "WATCH LAYOUT")) {
             HudLayoutPicker(store, prefs.showSpeedLimit)
             WristAnglePicker(store)
         }
 
-        Section(L("CHỈ ĐƯỜNG", "NAVIGATION")) {
+        GoSection(L("CHỈ ĐƯỜNG", "NAVIGATION")) {
             val nav by engine.state.collectAsState()
-            Choice(L("Phương tiện mặc định", "Default vehicle"), listOf(L("Xe máy", "Motorbike"), L("Ô tô", "Car")), nav.mode.ordinal) { i ->
+            GoChoice(L("Phương tiện mặc định", "Default vehicle"), listOf(L("Xe máy", "Motorbike"), L("Ô tô", "Car")), nav.mode.ordinal) { i ->
                 engine.setDefaultMode(TravelMode.entries[i])
             }
-            Switch2(
+            GoSwitchRow(
                 L("Dẫn đường bằng giọng nói", "Voice guidance"), !nav.muted,
                 L("Đọc ngã rẽ tiếng Việt / Anh qua tai nghe & loa", "Spoken turn alerts over Bluetooth & speaker"),
             ) { on -> if (on == nav.muted) engine.toggleMute() }
@@ -137,27 +145,23 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch2(
+            GoSwitchRow(
                 L("Giả lập chạy tuyến (Test)", "Route Simulator (Test)"), nav.simEnabled,
                 L("Hiện nút chạy thử tại bàn", "Show the desk-testing Simulate button"),
             ) { on -> engine.setSimEnabled(on) }
         }
 
-        Section(L("QUYỀN", "PERMISSIONS")) {
+        GoSection(L("QUYỀN", "PERMISSIONS")) {
             val location = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             val notifications = NotificationManagerCompat.from(context).areNotificationsEnabled()
             PermissionRow(L("Vị trí", "Location"), location)
             PermissionRow(L("Thông báo", "Notifications"), notifications)
-            Text(
-                L("Mở Cài đặt Android", "Open Android Settings"),
-                Modifier.fillMaxWidth().clickable {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                },
-                color = GoViaColors.Teal, fontWeight = FontWeight.Medium,
-            )
+            GoLinkRow(L("Mở Cài đặt Android", "Open Android Settings")) {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
             Text(
                 L(
                     "Vị trí để tìm đường và báo rẽ khi khoá màn hình. Thông báo để đồng hồ rung báo rẽ.",
@@ -167,29 +171,24 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             )
         }
 
-        Section(L("GIỚI THIỆU", "ABOUT")) {
+        GoSection(L("GIỚI THIỆU", "ABOUT")) {
             val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
-            Row(Modifier.fillMaxWidth()) {
-                Text(L("Phiên bản", "Version"), Modifier.weight(1f))
-                Text(version, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            GoValueRow(L("Phiên bản", "Version"), version)
             LinkRow(L("Nhóm hỗ trợ Telegram", "Telegram support group"), "https://t.me/goviasupport")
             LinkRow(L("Chính sách quyền riêng tư", "Privacy policy"), PRIVACY_URL)
             Text(
-                L("Bản đồ © OpenStreetMap · OpenFreeMap · Tìm đường OSRM", "Map © OpenStreetMap · OpenFreeMap · Routing OSRM"),
+                L("Bản đồ © OpenStreetMap · OpenFreeMap · Tìm đường OSRM, Valhalla · Địa điểm © Overture Maps (Meta, Microsoft, Foursquare)", "Map © OpenStreetMap · OpenFreeMap · Routing OSRM, Valhalla · Places © Overture Maps (Meta, Microsoft, Foursquare)"),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        Spacer(Modifier.navigationBarsPadding().height(TabBarClearance))
     }
 }
 
 @Composable
 private fun LinkRow(label: String, url: String) {
     val context = LocalContext.current
-    Text(
-        label, Modifier.fillMaxWidth().clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
-        color = GoViaColors.Teal, fontWeight = FontWeight.Medium,
-    )
+    GoLinkRow(label) { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }
 
 private fun setLanguage(context: Context, code: String) {
@@ -198,47 +197,11 @@ private fun setLanguage(context: Context, code: String) {
 }
 
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            content()
-        }
-    }
-}
-
-@Composable
-private fun Switch2(label: String, checked: Boolean, detail: String? = null, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(label)
-            if (detail != null) {
-                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
-}
-
-@Composable
 private fun PermissionRow(label: String, granted: Boolean) {
-    Row(Modifier.fillMaxWidth()) {
-        Text(label, Modifier.weight(1f))
-        Text(
-            if (granted) L("Đã cho phép", "Allowed") else L("Chưa cho phép", "Not allowed"),
-            color = if (granted) GoViaColors.Teal else MaterialTheme.colorScheme.error,
-        )
-    }
-}
-
-@Composable
-private fun Choice(label: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            options.forEachIndexed { i, text -> FilterChip(selected = i == selected, onClick = { onSelect(i) }, label = { Text(text) }) }
-        }
-    }
+    GoValueRow(
+        label, if (granted) L("Đã cho phép", "Allowed") else L("Chưa cho phép", "Not allowed"),
+        if (granted) GoViaColors.Teal else MaterialTheme.colorScheme.error,
+    )
 }
 
 /** iOS Settings "GoVia Pro" row: status, price, opens the paywall. */
@@ -253,20 +216,26 @@ private fun ProRow() {
         s.canStartTrial -> L("Dùng thử 7 ngày miễn phí · Trọn đời ${s.priceText}", "7-day free trial · Lifetime ${s.priceText}")
         else -> L("Mở khóa gửi lộ trình lên đồng hồ trọn đời", "Unlock unlimited watch sync for life")
     }
-    Card(Modifier.fillMaxWidth().clickable { store.showPaywall() }) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                if (s.isLifetime) Icons.Filled.Verified else Icons.Filled.WorkspacePremium, null,
-                tint = GoViaColors.Teal, modifier = Modifier.padding(end = 14.dp),
-            )
+    val active = s.isLifetime || s.isTrialActive
+    GoCard(Modifier.fillMaxWidth(), onClick = { store.showPaywall() }) {
+        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(
+                Modifier.size(48.dp).clip(CircleShape).background(GoViaColors.Gradient),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(if (s.isLifetime) Icons.Filled.Verified else Icons.Filled.WorkspacePremium, null, Modifier.size(26.dp), tint = Color.White)
+            }
             Column(Modifier.weight(1f)) {
-                Text("GoVia Pro", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("GoVia Pro", style = MaterialTheme.typography.titleMedium)
                 Text(
                     subtitle, style = MaterialTheme.typography.bodySmall,
-                    color = if (s.isLifetime || s.isTrialActive) GoViaColors.Teal else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (active) GoViaColors.Teal else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (!s.isLifetime) Text(s.priceText, color = GoViaColors.Teal, fontWeight = FontWeight.SemiBold)
+            if (!s.isLifetime) Text(
+                s.priceText, color = GoViaColors.Teal, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
     }
 }

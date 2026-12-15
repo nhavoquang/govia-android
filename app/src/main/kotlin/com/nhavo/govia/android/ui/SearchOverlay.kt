@@ -63,7 +63,7 @@ fun SearchOverlay(vm: MapViewModel) {
     var focused by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Surface(shape = RoundedCornerShape(24.dp), shadowElevation = 6.dp, tonalElevation = 2.dp) {
+        GoCard(shape = RoundedCornerShape(28.dp)) {
             TextField(
                 value = query,
                 onValueChange = vm::setQuery,
@@ -84,12 +84,14 @@ fun SearchOverlay(vm: MapViewModel) {
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
                     unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                    focusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
+                    unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
                 ),
             )
         }
 
         message?.let { text ->
-            Card { Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            GoCard(shape = RoundedCornerShape(20.dp)) { Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 IconButton(onClick = vm::dismissMessage) { Icon(Icons.Filled.Close, contentDescription = L("Đóng", "Dismiss")) }
             } }
@@ -105,7 +107,7 @@ fun SearchOverlay(vm: MapViewModel) {
 
 @Composable
 private fun PlaceList(places: List<Place>, onPick: (Place) -> Unit) {
-    Card {
+    GoCard(shape = RoundedCornerShape(24.dp)) {
         LazyColumn(Modifier.heightIn(max = 320.dp)) {
             items(places, key = { it.id }) { p ->
                 Column(Modifier.fillMaxWidth().clickable { onPick(p) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
@@ -115,7 +117,7 @@ private fun PlaceList(places: List<Place>, onPick: (Place) -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                HorizontalDivider()
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
     }
@@ -125,7 +127,7 @@ private fun PlaceList(places: List<Place>, onPick: (Place) -> Unit) {
 private fun RecentList(vm: MapViewModel) {
     val recents by vm.recents.collectAsState()
     val focus = LocalFocusManager.current
-    Card {
+    GoCard(shape = RoundedCornerShape(24.dp)) {
         LazyColumn(Modifier.heightIn(max = 320.dp)) {
             items(recents.items, key = { it.id }) { r ->
                 Row(Modifier.fillMaxWidth().clickable { focus.clearFocus(); vm.pick(r.toPlace()) }.padding(start = 16.dp),
@@ -138,7 +140,7 @@ private fun RecentList(vm: MapViewModel) {
                     }
                     IconButton(onClick = { vm.removeRecent(r.id) }) { Icon(Icons.Filled.Close, contentDescription = L("Xoá", "Remove")) }
                 }
-                HorizontalDivider()
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
     }
@@ -157,25 +159,23 @@ private fun ShortcutBar(vm: MapViewModel) {
 
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            AssistChip(
-                onClick = { saved.home?.let(vm::pickSaved) ?: hint(vm.homeLabel()) },
-                label = { Text(vm.homeLabel()) },
-                leadingIcon = { Icon(Icons.Filled.Home, contentDescription = null, Modifier.size(18.dp)) },
-            )
+            ShortcutChip(Icons.Filled.Home, vm.homeLabel(), onClick = { saved.home?.let(vm::pickSaved) ?: hint(vm.homeLabel()) })
         }
         item {
-            AssistChip(
-                onClick = { saved.work?.let(vm::pickSaved) ?: hint(vm.workLabel()) },
-                label = { Text(vm.workLabel()) },
-                leadingIcon = { Icon(Icons.Filled.Work, contentDescription = null, Modifier.size(18.dp)) },
-            )
+            ShortcutChip(Icons.Filled.Work, vm.workLabel(), onClick = { saved.work?.let(vm::pickSaved) ?: hint(vm.workLabel()) })
         }
         items(saved.favorites, key = { it.id }) { f ->
-            AssistChip(
-                onClick = { vm.pickSaved(f) },
-                label = { Text(f.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                leadingIcon = { Icon(Icons.Filled.Star, contentDescription = null, Modifier.size(18.dp)) },
-            )
+            ShortcutChip(Icons.Filled.Star, f.name, onClick = { vm.pickSaved(f) })
+        }
+    }
+}
+
+@Composable
+private fun ShortcutChip(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    GoCard(shape = RoundedCornerShape(50), onClick = onClick) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(icon, contentDescription = null, Modifier.size(18.dp), tint = GoViaColors.Teal)
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

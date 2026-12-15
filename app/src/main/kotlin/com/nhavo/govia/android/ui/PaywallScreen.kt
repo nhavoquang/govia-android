@@ -106,21 +106,17 @@ fun PaywallScreen(onClose: () -> Unit) {
                 }
             } else {
                 if (s.canStartTrial) {
-                    Button(
-                        onClick = { store.startFreeTrial(); close() }, enabled = !s.isPurchasing,
-                        modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = teal),
-                    ) { Text(L("Dùng thử miễn phí 7 ngày", "Try Free for 7 Days"), color = Color.White, modifier = Modifier.padding(vertical = 6.dp)) }
-                }
-                Button(
-                    onClick = { context.findActivity()?.let(store::purchaseLifetime) }, enabled = !s.isPurchasing,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = if (s.canStartTrial) teal.copy(alpha = 0.18f) else teal),
-                ) {
-                    if (s.isPurchasing) CircularProgressIndicator(Modifier.size(18.dp).padding(end = 4.dp), color = teal, strokeWidth = 2.dp)
-                    Text(
-                        L("Mua trọn đời · ${s.priceText}", "Buy Once · ${s.priceText}"),
-                        color = if (s.canStartTrial) teal else Color.White, modifier = Modifier.padding(vertical = 6.dp),
+                    GoPrimaryButton(
+                        L("Dùng thử miễn phí 7 ngày", "Try Free for 7 Days"),
+                        onClick = { store.startFreeTrial(); close() }, enabled = !s.isPurchasing, modifier = Modifier.fillMaxWidth(),
                     )
+                }
+                val buyText = L("Mua trọn đời · ${s.priceText}", "Buy Once · ${s.priceText}")
+                val buy = { context.findActivity()?.let(store::purchaseLifetime); Unit }
+                if (s.canStartTrial) {
+                    GoSoftButton(buyText, onClick = buy, enabled = !s.isPurchasing, modifier = Modifier.fillMaxWidth(), tint = teal)
+                } else {
+                    GoPrimaryButton(buyText, onClick = buy, enabled = !s.isPurchasing, modifier = Modifier.fillMaxWidth())
                 }
             }
             Text(
