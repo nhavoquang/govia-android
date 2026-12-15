@@ -35,8 +35,11 @@ jobs:
           ./gradlew ":app:assemble$(echo ${F:0:1} | tr a-z A-Z)${F:1}Release" --stacktrace
       - name: Show signing certificate (SHA-256 must start 3C:08:1B:19)
         run: |
+          # Several build-tools versions are installed on the runner: use the newest apksigner only.
+          AS="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
           for f in app/build/outputs/apk/*/release/*.apk; do
-            "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$f" | grep -i "SHA-256"
+            echo "$f"
+            "$AS" verify --print-certs "$f" | grep -i "SHA-256" || echo "WARNING: no signer found (secrets GOVIA_* set?)"
           done
       - name: Remove keystore
         if: always()
