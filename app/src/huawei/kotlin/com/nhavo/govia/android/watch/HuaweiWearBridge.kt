@@ -5,7 +5,7 @@ import com.huawei.hmf.tasks.Task
 import com.huawei.wearengine.HiWear
 import com.huawei.wearengine.auth.AuthCallback
 import com.huawei.wearengine.auth.Permission
-import com.huawei.wearengine.common.WearEngineException
+import com.huawei.wearengine.WearEngineException
 import com.huawei.wearengine.device.Device
 import com.huawei.wearengine.p2p.Message
 import com.huawei.wearengine.p2p.PingCallback
