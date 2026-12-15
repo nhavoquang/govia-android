@@ -28,3 +28,7 @@ New design system (ui/Theme.kt, ui/Components.kt): white rounded cards, soft pag
 ## 2026-12-15 — offline places search (like iOS OfflinePlaces)
 Done: core/search/OfflinePlaces (fold, FTS terms, merge; 5 tests), app OfflinePlacesStore (androidx sqlite-bundled = FTS5), OfflineMapManager downloads places-<region>.sqlite from the govia-tiles manifest for installed regions, MapViewModel merges offline places + Photon (+ Nominatim fallback) and uses them first for shared Google Maps links. Unverified until CI (androidx.sqlite:sqlite-bundled 2.5.0 must resolve).
 Note: the central file holds only ~11 "Bách Hóa Xanh" stores; no store near Gio Linh, so that exact search may still fail.
+
+## 2026-12-15 map transfer vs iOS
+- Ported iOS 691925f (stale beacon fix sent with speed 0) and 2f4d89d (language change syncs the watch at once).
+- Already on Android: look-around (feb0294), 2D vector. NOT on Android: 2D HD picture pipeline (renderer, tile store, st/pc handling); `PICTURE_MODE_READY=false`. Android file-send (100 MB) needs the real Wear Engine adapter + watch support.

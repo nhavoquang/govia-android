@@ -77,7 +77,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 
         GoSection(L("NGÔN NGỮ", "LANGUAGE")) {
             GoSegmented(listOf("Tiếng Việt", "English"), if (L10n.vietnamese) 0 else 1, { i ->
-                setLanguage(context, if (i == 0) "vi" else "en"); store.markNeedsSync()
+                setLanguage(context, if (i == 0) "vi" else "en"); store.markNeedsSync(); session.syncSettingsNow()
             })
         }
 

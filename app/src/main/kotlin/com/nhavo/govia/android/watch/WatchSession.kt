@@ -105,6 +105,17 @@ class WatchSession private constructor(app: Application, private val engine: Nav
     /** Navigation state, for the Watch tab. */
     fun engineState() = engine.state
 
+    /** iOS `syncWatchSettingsNow`: sends the settings message at once (language change), then refreshes the live view. */
+    fun syncSettingsNow() {
+        if (transport.state.value != com.nhavo.govia.watch.LinkState.Connected || sending) return
+        scope.launch {
+            val cfg = WatchConfig.withPlatform(settings.prefs.value.config.message(L10n.code))
+            transport.sendLive(cfg)
+            settings.markSynced()
+            if (live.active) engine.fix.value?.let { onFix(it, force = true) }
+        }
+    }
+
     /** "Send again" button of the Watch tab. */
     fun resend() {
         val route = engine.state.value.route ?: return
@@ -208,9 +219,16 @@ class WatchSession private constructor(app: Application, private val engine: Nav
     private fun startBeacon() {
         beacon?.cancel()
         beacon = scope.launch {
+            var seen: NavFix? = null
+            var seenAt = System.currentTimeMillis()
             while (live.active) {
                 delay(550)
-                engine.fix.value?.let { onFix(it) }
+                val f = engine.fix.value ?: continue
+                if (f !== seen) { seen = f; seenAt = System.currentTimeMillis() }
+                // iOS `standingIfStale`: a fix GPS has not renewed for 2.5 s means standing, so it goes with speed 0
+                // (with the old speed the watch kept gliding ahead and then jumped back).
+                val stale = f.speed > 0 && System.currentTimeMillis() - seenAt > 2_500
+                onFix(if (stale) f.copy(speed = 0.0) else f)
             }
         }
     }
