@@ -10,7 +10,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // Huawei repo is added in M5 (watch:huawei) only.
+        // Huawei Wear Engine SDK (flavor huawei only): other groups never query this repo.
+        maven("https://developer.huawei.com/repo/") { content { includeGroup("com.huawei.hms") } }
     }
 }
 rootProject.name = "govia-android"

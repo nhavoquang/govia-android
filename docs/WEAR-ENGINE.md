@@ -6,9 +6,12 @@ route core = messages up to `{"t":"end"`, extras failures counted; live cfg > po
 `WearStatus` (code → Vietnamese/English text), `WearConfig` (fingerprint variants), `WearBridge` (SDK-agnostic interface).
 App: flavor `huawei` uses it; `HuaweiWearBridge` is an EMPTY adapter (`sdkAvailable=false`).
 
-Left, after Huawei approves app 120170551 (needs release/debug build signed with the registered keystore, SHA-256 D2:71:18…):
-1. settings.gradle.kts: add `maven("https://developer.huawei.com/repo/")`; app: `"huaweiImplementation"("com.huawei.hms:wearengine:<ver from Huawei docs>")`.
-2. Fill `HuaweiWearBridge` (HiWear.getAuthClient / getDeviceClient / getP2pClient; each Task callback → suspendCancellableCoroutine returning the result code; `P2pClient.setPeerPkgName("com.nhavo.govia")`, `setPeerFingerPrint(fp)`; `Message.Builder().setPayload(text.toByteArray())`).
-3. CI secret `WATCH_FINGERPRINT` (watch app signing fingerprint) → env of the huawei build; signing config from secrets, never in repo.
-4. Watch repo (M6): accept the Android peer (phone_config.js + config.json supportLists: `com.nhavo.govia.android` + SHA-256), resubmit AppGallery.
-5. Test with HUAWEI Health installed (and HMS Core on non-Huawei phones).
+DONE 2026-12-15 (UNVERIFIED, not compiled: cloud has no Android SDK, Huawei maven blocked): Huawei maven repo (content-filtered to
+com.huawei.hms) in settings.gradle.kts, `huaweiImplementation("com.huawei.hms:wearengine:5.0.1.302")`, `HuaweiWearBridge` filled in
+(auth checkPermission/requestPermission, bondedDevices, ping, send via SendCallback, registerReceiver), `<queries>` for com.huawei.health.
+
+Left:
+1. Huawei must approve app 120170551; build signed with a registered cert (SHA-256 3C:08:1B:19… local .jks, DB:60:8F:FB… Play).
+2. CI secret `WATCH_FINGERPRINT` (watch app public key) → env of the huawei build.
+3. Watch repo: `supportLists` in config.json lists the Android peer too (done for 1000088).
+4. Test with HUAWEI Health installed (and HMS Core on non-Huawei phones). If requestPermission needs an Activity, pass one in.

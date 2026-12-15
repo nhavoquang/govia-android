@@ -72,6 +72,7 @@ dependencies {
     implementation(project(":watch:api"))
     "fakeImplementation"(project(":watch:fake"))
     "huaweiImplementation"(project(":watch:wear"))
+    "huaweiImplementation"("com.huawei.hms:wearengine:5.0.1.302")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.lifecycle.viewmodel.compose)

@@ -15,6 +15,8 @@
 
     <!-- Android 11+: lets the app find the text-to-speech engine for voice guidance -->
     <queries>
+        <!-- Wear Engine talks to HUAWEI Health -->
+        <package android:name="com.huawei.health" />
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     </queries>
 
