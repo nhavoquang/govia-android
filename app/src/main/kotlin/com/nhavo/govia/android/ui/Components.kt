@@ -143,7 +143,7 @@ fun GoChoice(label: String, options: List<String>, selected: Int, onSelect: (Int
 }
 
 @Composable
-fun GoSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun GoSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
     val scroll = options.size > 3
     Row(
@@ -160,11 +160,11 @@ fun GoSegmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit, m
                     .clip(CircleShape)
                     .background(if (on) scheme.surface else Color.Transparent)
                     .clickable { onSelect(i) }
-                    .padding(horizontal = 14.dp),
+                    .padding(horizontal = if (compact) 4.dp else 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text, fontSize = 14.sp, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    text, fontSize = if (compact) 13.sp else 14.sp, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                     color = if (on) scheme.onSurface else scheme.onSurfaceVariant,
                 )

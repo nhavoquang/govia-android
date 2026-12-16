@@ -3,6 +3,7 @@ package com.nhavo.govia.watch.wear
 import com.nhavo.govia.watch.LinkState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -118,6 +119,21 @@ class WearEngineTransportTest {
 
     @Test fun liveDroppedWhenNotConnected() = runTest {
         assertFalse(make(FakeBridge()).sendLive("""{"t":"pos"}"""))
+    }
+
+    @Test fun pictureAskIsNotDroppedWhileLinkIsBusy() = runTest {
+        val b = FakeBridge()
+        val t = make(b)
+        assertEquals(LinkState.Connected, t.connect())
+        val big = launch { t.send(List(5) { """{"t":"pc","i":$it}""" }) }
+        delay(1)   // the picture holds the link
+        assertTrue(t.sendLive("""{"t":"pos","seq":1}"""))
+        assertTrue(t.sendLive("""{"t":"ask","id":7}"""))
+        big.join(); advanceUntilIdle()
+        assertTrue(b.sent.contains("""{"t":"ask","id":7}"""))
+        assertTrue(b.sent.contains("""{"t":"pos","seq":1}"""))
+        // The question goes before the position.
+        assertTrue(b.sent.indexOf("""{"t":"ask","id":7}""") < b.sent.indexOf("""{"t":"pos","seq":1}"""))
     }
 
     @Test fun slowAuthorizeStillConnects() = runTest {

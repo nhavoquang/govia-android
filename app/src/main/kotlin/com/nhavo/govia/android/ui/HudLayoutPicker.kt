@@ -20,10 +20,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Navigation
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,8 +71,8 @@ private enum class Slot { TRIP, SL, EXT1, EXT2, CLK }
 private fun Slot.label() = when (this) {
     Slot.TRIP -> L("4 thông số", "Trip box")
     Slot.SL -> L("Tốc độ", "Speed")
-    Slot.EXT1 -> "ext1"
-    Slot.EXT2 -> "ext2"
+    Slot.EXT1 -> "Camera"
+    Slot.EXT2 -> L("Đèn đỏ", "Traffic light")
     Slot.CLK -> L("Giờ", "Clock")
 }
 
@@ -113,23 +111,29 @@ private fun WatchConfig.resetHud(): WatchConfig {
 /** Keeps a widget in its corridor (iOS `HudLayoutPicker.clamp`). */
 private fun clamp(raw: Frac, slot: Slot, shape: FaceShape): Frac {
     if (slot == Slot.CLK) return ClockZone.clamp(raw, shape)
+    val minY = if (shape == FaceShape.ROUND) 0.18 else 0.12
+    val maxY = if (slot == Slot.SL) 0.77 else 0.68
+    val y = min(max(raw.y, minY), maxY)
+    // Camera and traffic light may sit in the left or the right corridor.
+    if ((slot == Slot.EXT1 || slot == Slot.EXT2) && raw.x >= 0.5) {
+        val rMax = if (shape == FaceShape.ROUND) 0.84 else 0.88
+        return Frac(min(max(raw.x, 0.74), rMax), y)
+    }
     // Left corridor: keeps the whole widget inside 0..32 %, above the turn panel.
     val minX = if (shape == FaceShape.ROUND) 0.16 else 0.12
     val maxX = 0.26
-    val minY = if (shape == FaceShape.ROUND) 0.18 else 0.12
-    val maxY = if (slot == Slot.SL) 0.77 else 0.68
-    return Frac(min(max(raw.x, minX), maxX), min(max(raw.y, minY), maxY))
+    return Frac(min(max(raw.x, minX), maxX), y)
 }
 
 /** Look of one widget box: size as fractions of the screen and colours. */
 private class Widget(
     val slot: Slot, val text: String, val w: Float, val h: Float, val tint: Color,
-    val textColor: Color = Color.White, val border: Color? = null, val circle: Boolean = false,
+    val textColor: Color = Color.White, val border: Color? = null, val circle: Boolean = false, val dim: Boolean = false,
 )
 
 /**
- * HUD layout editor for the watch screen (port of iOS `HudLayoutPicker`): the trip box, the speed limit and the
- * spare slots move in the left corridor (x 0..32 %), the time pill in the right one (x ≥ 66 %, [ClockZone]);
+ * HUD layout editor for the watch screen (port of iOS `HudLayoutPicker`): the trip box and the speed limit move in
+ * the left corridor (x 0..32 %), the time pill in the right one (x ≥ 66 %, [ClockZone]), camera and traffic light in either;
  * the middle stays free for the arrow and the route. A drag moves the widget under the finger and is saved when
  * the finger lifts.
  */
@@ -142,16 +146,13 @@ fun HudLayoutPicker(store: WatchSettingsStore, showSpeedLimit: Boolean) {
     val config = dragging?.let { (slot, p) -> saved.withPoint(slot, p) } ?: saved
     val shape = config.faceShape
     var selected by rememberSaveable { mutableStateOf(Slot.TRIP) }
-    var showSpare by rememberSaveable { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
 
     val widgets = buildList {
         add(Widget(Slot.TRIP, "42 km/h\n3,2 km\n6 phút", 0.22f, 0.24f, Color(0.16f, 0.16f, 0.16f)))
-        add(Widget(Slot.SL, "50", 0.14f, 0.12f, Color.White, textColor = Color.Black, border = Color.Red, circle = true))
-        if (showSpare) {
-            add(Widget(Slot.EXT1, "EXT 1", 0.20f, 0.08f, Color(0xFF5856D6)))
-            add(Widget(Slot.EXT2, "EXT 2", 0.20f, 0.08f, Color(0xFFFF9500)))
-        }
+        add(Widget(Slot.SL, "50", 0.14f, 0.12f, Color.White, textColor = Color.Black, border = Color.Red, circle = true, dim = !showSpeedLimit))
+        add(Widget(Slot.EXT1, "CAM", 0.14f, 0.12f, Color.Red, border = Color.White, circle = true, dim = !config.showAlerts))
+        add(Widget(Slot.EXT2, "\uD83D\uDEA6", 0.12f, 0.15f, Color(0.14f, 0.14f, 0.14f), border = Color.White.copy(alpha = 0.4f), dim = !config.showAlerts))
         if (config.showClock) add(Widget(Slot.CLK, "09:41", 0.19f, 0.07f, Color(0.18f, 0.18f, 0.18f)))
     }
     val latestWidgets by rememberUpdatedState(widgets)
@@ -165,13 +166,9 @@ fun HudLayoutPicker(store: WatchSettingsStore, showSpeedLimit: Boolean) {
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Segmented(listOf(L("Vuông", "Square"), L("Tròn", "Round")), shape.ordinal) { i ->
+        GoSegmented(listOf(L("Mặt vuông", "Square face"), L("Mặt tròn", "Round face")), shape.ordinal, { i ->
             store.update { it.copy(config = it.config.copy(faceShape = FaceShape.entries[i])) }
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(L("Hiện khung mẫu ext1 / ext2", "Preview spare slots ext1 / ext2"), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-            Switch(checked = showSpare, onCheckedChange = { showSpare = it })
-        }
+        })
 
         val (sw, sh) = ClockZone.screen(shape)
         val aspect = (sw / sh).toFloat()
@@ -216,7 +213,7 @@ fun HudLayoutPicker(store: WatchSettingsStore, showSpeedLimit: Boolean) {
                     }
                 },
             ) {
-                Canvas(Modifier.fillMaxSize().clip(faceShapeUi)) { drawFace(config.showClock) }
+                Canvas(Modifier.fillMaxSize().clip(faceShapeUi)) { drawFace() }
                 Box(Modifier.fillMaxSize().border(3.5.dp, Color(0.35f, 0.35f, 0.35f), faceShapeUi))
                 Icon(
                     Icons.Filled.Navigation, null, tint = Color.White,
@@ -243,7 +240,7 @@ fun HudLayoutPicker(store: WatchSettingsStore, showSpeedLimit: Boolean) {
                                 )
                             }
                             .size(boxW, boxH)
-                            .alpha(if (wd.slot == Slot.SL && !showSpeedLimit) 0.45f else 1f)
+                            .alpha(if (wd.dim) 0.45f else 1f)
                             .background(wd.tint, boxShape)
                             .border(strokeWidth, stroke, boxShape),
                         contentAlignment = Alignment.Center,
@@ -273,7 +270,7 @@ fun HudLayoutPicker(store: WatchSettingsStore, showSpeedLimit: Boolean) {
 private fun centered(cx: Float, cy: Float, sizePx: Int) = IntOffset((cx - sizePx / 2f).roundToInt(), (cy - sizePx / 2f).roundToInt())
 
 /** The fake watch screen: face, route and arrow, bottom turn panel, corridor highlights. */
-private fun DrawScope.drawFace(showClock: Boolean) {
+private fun DrawScope.drawFace() {
     val w = size.width
     val h = size.height
     drawRect(Color(0.08f, 0.08f, 0.08f))
@@ -294,12 +291,6 @@ private fun DrawScope.drawFace(showClock: Boolean) {
         drawRect(edge, topLeft + Offset(inset, inset), Size(sz.width - 2 * inset, sz.height - 2 * inset), style = Stroke(1.dp.toPx(), pathEffect = dash))
     }
     corridor(0.16f, 0.32f, GoViaColors.Teal.copy(alpha = 0.08f), GoViaColors.Teal.copy(alpha = 0.35f))
-    if (showClock) corridor(0.83f, 0.34f, Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.28f))
-}
-
-@Composable
-private fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEachIndexed { i, text -> FilterChip(selected = i == selected, onClick = { onSelect(i) }, label = { Text(text) }) }
-    }
+    // Right corridor: clock, camera and traffic light (iOS draws it always).
+    corridor(0.83f, 0.34f, Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.28f))
 }

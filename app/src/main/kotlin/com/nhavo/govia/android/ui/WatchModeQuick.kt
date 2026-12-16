@@ -46,17 +46,18 @@ fun WatchModeQuickRow(modifier: Modifier = Modifier) {
         WatchConfig.ViewMode.BIG_PICTURE -> "2D HD"
     }
     var menu by remember { mutableStateOf(false) }
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Filled.Watch, contentDescription = null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Filled.Watch, contentDescription = null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         GoSegmented(
             modes.map(::modeLabel), modes.indexOf(c.viewMode).coerceAtLeast(0),
             { i ->
                 session.settings.update { it.copy(config = it.config.copy(viewMode = modes[i])) }
             },
             Modifier.weight(1f),
+            compact = true,   // "2D Vector" fits beside the watch icon and the palette
         )
         if (c.viewMode == WatchConfig.ViewMode.BIG_PICTURE) {
-            IconButton(onClick = { menu = true }) {
+            IconButton(onClick = { menu = true }, modifier = Modifier.size(36.dp)) {
                 Icon(Icons.Filled.Palette, contentDescription = L("Kiểu bản đồ 2D HD", "2D HD map style"), tint = GoViaColors.Teal)
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

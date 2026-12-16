@@ -71,7 +71,7 @@ class WearEngineTransport(
     private val interactiveRunning = java.util.concurrent.atomic.AtomicBoolean(false)
     private var connectJob: Job? = null
     private var keeper: Job? = null
-    private val pending = arrayOfNulls<String>(3) // 0 cfg, 1 pos, 2 vp
+    private val pending = arrayOfNulls<String>(4) // 0 cfg, 1 ask (2D HD picture check), 2 pos, 3 vp
 
     private fun note(s: String) { _log.value = (_log.value + s).takeLast(30) }
 
@@ -291,17 +291,22 @@ class WearEngineTransport(
         return code
     }
 
-    /** cfg > pos > vp. A message that arrives while a send is running replaces a lower-or-equal pending one. */
+    /**
+     * cfg > ask > pos > vp. A message that arrives while a send is running replaces a lower-or-equal pending one.
+     * `ask` (is picture N there?) must not be dropped: without the answer the phone takes silence for "fast mode" and
+     * never sends the missing pieces again.
+     */
     override fun sendLive(message: String): Boolean {
         if (_state.value !is LinkState.Connected) return false
         val kind = when {
             message.startsWith("{\"t\":\"cfg\"") -> 0
-            message.startsWith("{\"t\":\"pos\"") -> 1
-            else -> 2
+            message.startsWith("{\"t\":\"ask\"") -> 1
+            message.startsWith("{\"t\":\"pos\"") -> 2
+            else -> 3
         }
         if (!sendLock.tryLock()) {
             synchronized(pending) {
-                if (kind == 2 && pending.any { it != null }) return false // vp never displaces anything
+                if (kind == 3 && pending.any { it != null }) return false // vp never displaces anything
                 pending[kind] = message
             }
             return true
