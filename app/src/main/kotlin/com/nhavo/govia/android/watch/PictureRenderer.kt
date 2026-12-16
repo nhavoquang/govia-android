@@ -107,8 +107,8 @@ class PictureRenderer(private val roads: RoadsService) {
             if (closed) p.close()
             return if (RectF(x0 - 1, y0 - 1, x1 + 1, y1 + 1).let { RectF.intersects(it, visible) }) p else null
         }
-        // No service roads and alleys: the route is drawn whatever it is, and the small streets made the picture bigger.
-        val roadList = map.roads.filter { it.cls >= 1 }.map { Road(min(it.cls, 3), it.name.orEmpty(), it.points.map(::project)) }
+        // Every street, alleys too (more detail than iOS: the pictures stay small and the link is quick enough).
+        val roadList = map.roads.map { Road(it.cls.coerceIn(0, 3), it.name.orEmpty(), it.points.map(::project)) }
         // Only the segments of a long route that pass near the picture.
         val nearby = RectF(visible).also { it.inset(-w.toFloat(), -h.toFloat()) }
         val routeParts = ArrayList<MutableList<PointF2>>()
@@ -126,6 +126,8 @@ class PictureRenderer(private val roads: RoadsService) {
         val paint = Paint().apply { isAntiAlias = false; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         cv.drawColor(colors.land)
         paint.style = Paint.Style.FILL
+        paint.color = colors.green
+        for (a in map.green) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint) }
         paint.color = colors.water
         for (a in map.water) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint) }
 
@@ -208,9 +210,9 @@ class PictureRenderer(private val roads: RoadsService) {
         val taken = ArrayList<Disc>()
         val used = HashMap<String, MutableList<PointF2>>()
         var drawn = 0
-        // Cap at 3 key street labels: cleaner map and a smaller payload.
+        // Up to 5 street names.
         for (p in places) {
-            if (drawn >= 3) break
+            if (drawn >= 5) break
             if (used[p.name]?.any { hypot(it.x - p.mx, it.y - p.my) < 320 * unit } == true) continue
             // The text as a row of circles: cheap to test against other rotated texts.
             val r = p.th / 2

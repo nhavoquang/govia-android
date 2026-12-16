@@ -313,7 +313,6 @@ private fun RouteBar(engine: NavEngine, s: com.nhavo.govia.android.nav.NavState,
     val context = androidx.compose.ui.platform.LocalContext.current
     val session = androidx.compose.runtime.remember { com.nhavo.govia.android.watch.WatchSession.get(context) }
     val sending by session.isSending.collectAsState()
-    val status by session.status.collectAsState()
     var expanded by rememberSaveable { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
     val vi = L10n.vietnamese
@@ -339,7 +338,6 @@ private fun RouteBar(engine: NavEngine, s: com.nhavo.govia.android.nav.NavState,
                         Icon(if (s.muted) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp, contentDescription = L("Giọng nói", "Voice"), Modifier.size(22.dp))
                     }
                 }
-                status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2) }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val eta = remember(s.remainingSeconds.toLong() / 60) {
