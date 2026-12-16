@@ -30,6 +30,9 @@ interface WearBridge {
     /** Sends one text message (<= 900 bytes) to the watch app, which has [watchFingerprint]. */
     suspend fun send(text: String, watchFingerprint: String): Int
 
+    /** Detailed lines for the connection log (signing SHA-256, Huawei app versions, SDK error messages). May block. */
+    fun details(): List<String> = emptyList()
+
     /** Listens for messages from the watch app until the process ends. Returns the registration code. */
     suspend fun registerReceiver(watchFingerprint: String, onMessage: (String) -> Unit): Int
 }

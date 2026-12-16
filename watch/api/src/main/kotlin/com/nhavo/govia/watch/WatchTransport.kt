@@ -55,6 +55,8 @@ interface WatchTransport {
     val busy: StateFlow<Boolean> get() = NOT_BUSY
     /** Short connection log (permission, watch, error codes) for the Watch tab. */
     val log: StateFlow<List<String>> get() = NO_LOG
+    /** Detailed lines for the connection log (app signature, Huawei apps, SDK errors). May block: call off the main thread. */
+    fun details(): List<String> = emptyList()
 
     /** "Connect watch" button: asks Huawei Health for permission the first time, finds the watch, checks the watch app. */
     fun startConnect() {}

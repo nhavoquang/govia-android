@@ -224,7 +224,13 @@ private fun ConnectionLogDialog(session: WatchSession, onClose: () -> Unit) {
     val appLog by session.log.collectAsState()
     val wearLog by session.transport.log.collectAsState()
     // Newest first: the app's lines carry their time; the Wear Engine steps come after, newest first too.
-    val text = (appLog + wearLog.asReversed().map { "Wear Engine: $it" }).joinToString("\n")
+    // Details (app signature, Huawei apps, SDK errors and log lines) are read once when the log opens, off the main thread.
+    var details by remember { mutableStateOf<List<String>>(emptyList()) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        details = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { session.transport.details() }.getOrDefault(emptyList()) }
+    }
+    val text = (appLog + wearLog.asReversed().map { "Wear Engine: $it" } +
+        (if (details.isEmpty()) emptyList() else listOf("", "--- Chi tiết ---") + details)).joinToString("\n")
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),

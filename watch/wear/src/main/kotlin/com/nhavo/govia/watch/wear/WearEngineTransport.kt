@@ -73,7 +73,9 @@ class WearEngineTransport(
     private var keeper: Job? = null
     private val pending = arrayOfNulls<String>(4) // 0 cfg, 1 ask (2D HD picture check), 2 pos, 3 vp
 
-    private fun note(s: String) { _log.value = (_log.value + s).takeLast(30) }
+    private fun note(s: String) { _log.value = (_log.value + s).takeLast(100) }
+
+    override fun details(): List<String> = bridge.details()
 
     private suspend fun <T> timed(onTimeout: T, limitMs: Long = callTimeoutMs, block: suspend () -> T): T =
         withTimeoutOrNull(limitMs) { block() } ?: onTimeout
@@ -151,7 +153,7 @@ class WearEngineTransport(
             if (!interactive) return setState(LinkState.NeedAuth)
             val (ok, code) = timed(false to WearStatus.TIMEOUT, authorizeTimeoutMs) { bridge.authorize() }
             if (!ok) {
-                note("quyền: ${WearStatus.describe(code, true)}")
+                note("quyền: ${WearStatus.describe(code, true)} (mã $code)")
                 return if (WearStatus.isPermissionError(code) || code == 0) setState(LinkState.NeedAuth) else fail(code)
             }
         }
@@ -160,7 +162,7 @@ class WearEngineTransport(
         _watches.value = bridge.watchNames()
         if (name == null) {
             _watchName.value = null
-            if (interactive || before !is LinkState.NoDevice) note("tìm đồng hồ: ${WearStatus.describe(fcode, true)}")
+            if (interactive || before !is LinkState.NoDevice) note("tìm đồng hồ: ${WearStatus.describe(fcode, true)} (mã $fcode)")
             return if (fcode == 0 || fcode == 4 || fcode == 211) setState(LinkState.NoDevice) else fail(fcode)
         }
         val newWatch = _watchName.value != name
@@ -181,7 +183,7 @@ class WearEngineTransport(
         }
         if (!interactive && !WearStatus.isOk(code) && code != 201 && code != 202) {
             // The watch went away or does not answer: say so once, try again on the next check.
-            if (before is LinkState.Connected) note("đồng hồ: ${WearStatus.describe(code, true)}")
+            if (before is LinkState.Connected) note("đồng hồ: ${WearStatus.describe(code, true)} (mã $code)")
             return if (WearStatus.isPermissionError(code)) setState(LinkState.NeedAuth) else fail(code)
         }
         // 201 after the window = app not open yet; 202/0/207 = fine. Sending works once the app opens.
@@ -265,7 +267,7 @@ class WearEngineTransport(
                     sent++
                     if (i < coreCount) coreOk++
                 } else {
-                    note("gửi ${i + 1}/${messages.size}: ${WearStatus.describe(code, true)}")
+                    note("gửi ${i + 1}/${messages.size}: ${WearStatus.describe(code, true)} (mã $code)")
                     if (i < coreCount) {
                         if (WearStatus.isPermissionError(code)) setState(LinkState.NeedAuth) else fail(code)
                         return@withLock SendReport(sent, messages.size, false, extrasFailed)
