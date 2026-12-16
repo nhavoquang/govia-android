@@ -10,8 +10,8 @@ android {
     defaultConfig {
         applicationId = "com.nhavo.govia.android"
         minSdk = 24          // Play automatic protection needs 24 (Wear Engine needs 23)
-        targetSdk = 35
-        versionCode = 3
+        targetSdk = 36
+        versionCode = 4
         versionName = "1.0.0"
         // Valhalla's native library is ~130 MB per CPU type: ship arm64 only (every phone the watch pairs with).
         ndk { abiFilters += "arm64-v8a" }

@@ -34,7 +34,7 @@ valhalla-mobile = { module = "io.github.rallista:valhalla-mobile", version.ref =
 # Runtime-only in valhalla-mobile's POM, but its config types are needed to compile.
 valhalla-models-config = { module = "io.github.rallista:valhalla-models-config", version = "0.6.0" }
 # Google Play Billing for GoVia Pro (iOS: StoreKit).
-play-billing = { module = "com.android.billingclient:billing", version = "7.1.1" }
+play-billing = { module = "com.android.billingclient:billing", version = "8.0.0" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 
 [plugins]

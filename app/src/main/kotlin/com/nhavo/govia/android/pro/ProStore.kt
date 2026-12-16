@@ -7,6 +7,7 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
@@ -71,7 +72,7 @@ class ProStore private constructor(private val context: Context) : PurchasesUpda
     private var product: ProductDetails? = null
     private val billing: BillingClient = BillingClient.newBuilder(context)
         .setListener(this)
-        .enablePendingPurchases()
+        .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .build()
 
     init {
@@ -117,8 +118,8 @@ class ProStore private constructor(private val context: Context) : PurchasesUpda
                     .setProductId(PRODUCT_ID).setProductType(BillingClient.ProductType.INAPP).build(),
             ),
         ).build()
-        billing.queryProductDetailsAsync(params) { _, list ->
-            list.firstOrNull()?.let { p ->
+        billing.queryProductDetailsAsync(params) { _, result ->
+            result.productDetailsList.firstOrNull()?.let { p ->
                 product = p
                 _state.update { it.copy(price = p.oneTimePurchaseOfferDetails?.formattedPrice) }
             }
