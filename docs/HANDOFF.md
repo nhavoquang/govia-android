@@ -36,7 +36,7 @@ Read this first in a new session. Owner rules: see `CLAUDE.md` (Vietnamese, shor
 3. Older status notes: `docs/STATUS.md`, `docs/WEAR-ENGINE.md`.
 
 ## Added from the laptop (2026-12-16)
-- **Missing:** when the 2D Vector map is zoomed far out, the watch (since 1000090) sends `look` with `c` = `[x, y, radius]`. `WatchEvents.kt` accepts exactly 2 numbers and drops the message, so no roads show around the route. Do as iOS: read the third number, load the main roads within that radius, answer with a `vp` that has `"f":1`. The iOS reference (`mainRoads`, `farRoadsMessage`) is still uncommitted on the laptop, see govia-ios `docs/HANDOFF.md`.
+- **Missing:** when the 2D Vector map is zoomed far out, the watch (since 1000090) sends `look` with `c` = `[x, y, radius]`. `WatchEvents.kt` accepts exactly 2 numbers and drops the message, so no roads show around the route. Do as iOS: read the third number, load the main roads within that radius, answer with a `vp` that has `"f":1`. The iOS reference is govia-ios 468bb93 (`RoadsService.mainRoads`, `WatchPacker.farRoadsMessage`).
 - Out of date: `docs/WEAR-ENGINE.md` and `android-release.yml` still name DB60 as the Play key, and the first also says the link is untested; `CLAUDE.md` still names the removed `android-ci.yml`.
 - The golden files of ae3b9e9 were made from the Kotlin port itself, not compared with Swift.
 - Offline maps still use 3 regions here; iOS has the 34 provinces.
