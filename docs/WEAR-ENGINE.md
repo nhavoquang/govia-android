@@ -8,6 +8,9 @@ route core = messages up to `{"t":"end"`, extras failures counted; live cfg > po
   A connect started while another is waiting joins it instead of opening the consent page twice.
 - When a send finds that another fingerprint variant works, the receiver is registered again with that variant
   (once, in the background, never while a send is in flight; the bridge keeps a single receiver).
+- Like iOS: while the app is on screen it checks the watch by itself (every 4 s until found, then every 15 s; never opens
+  Huawei Health). The Watch tab has Connect watch / Check again, Cancel, the paired watches to pick from (Fit and GT,
+  choice kept), and the Wear Engine steps in the connection log.
 
 App, flavor `huawei`: Huawei maven repo (content-filtered to com.huawei) in settings.gradle.kts,
 `huaweiImplementation("com.huawei.hms:wearengine:5.0.1.302")`, `HuaweiWearBridge` (auth checkPermission/requestPermission,
@@ -18,11 +21,9 @@ The bridge compiles: CI runs 4 and 5 of "Android Local" are green.
 Watch side: `supportLists` in config.json lists the Android peer; done in watch build 1000087, which runs well on the
 real watch with the iPhone.
 
-Left:
-1. Huawei must approve Wear Engine for app 120170551.
-2. Register the SHA-256 of both signing keys with Huawei: 3C:08:1B:19… (local .jks / upload key) and DB:60:8F:FB…
-   (Play App Signing).
-3. CI secret `WATCH_FINGERPRINT` (required for the huawei flavor): the watch app's public signing key, raw EC point as
-   130 hex digits starting with 04. The same value for local and Play builds (watch debug and release certs share one key).
-4. First test on a real Android phone with HUAWEI Health installed (and HMS Core on non-Huawei phones): still UNVERIFIED.
-   If requestPermission needs an Activity, pass one in.
+Done: Huawei approved Wear Engine for app 120170551 (Enabled), SHA-256 of both keys registered (3C:08:1B:19… local .jks /
+upload key, DB:60:8F:FB… Play App Signing), CI secret `WATCH_FINGERPRINT` set (raw EC public key of the watch app, 130 hex
+digits starting with 04; required for the huawei flavor).
+
+Left: first test on a real Android phone with HUAWEI Health installed (and HMS Core on non-Huawei phones): still UNVERIFIED.
+If requestPermission needs an Activity, pass one in. The GoVia watch app must be installed on the watch being tested.

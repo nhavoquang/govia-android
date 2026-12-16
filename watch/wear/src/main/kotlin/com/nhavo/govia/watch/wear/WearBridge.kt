@@ -15,8 +15,14 @@ interface WearBridge {
     /** Opens Huawei Health's permission page. [Pair.first] = granted, [Pair.second] = result code. */
     suspend fun authorize(): Pair<Boolean, Int>
 
-    /** Name of the connected paired watch, or null with the reason code (0 = none paired). */
+    /** Name of the connected paired watch (the preferred one when it is connected), or null with the reason code (0 = none paired). */
     suspend fun findWatch(): Pair<String?, Int>
+
+    /** Names of all paired watches seen by the last [findWatch]. */
+    fun watchNames(): List<String> = emptyList()
+
+    /** The watch [findWatch] picks from now on, when it is connected (null = the first connected one). */
+    fun setPreferredWatch(name: String?) {}
 
     /** Asks whether the GoVia watch app is installed / open. */
     suspend fun pingWatchApp(): Int

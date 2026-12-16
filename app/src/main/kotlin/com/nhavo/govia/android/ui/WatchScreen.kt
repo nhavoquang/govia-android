@@ -1,6 +1,8 @@
 package com.nhavo.govia.android.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -19,7 +21,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Watch
@@ -59,6 +64,10 @@ fun WatchScreen(openMap: () -> Unit, modifier: Modifier = Modifier) {
     val sending by session.isSending.collectAsState()
     val needsSync by session.settings.needsSync.collectAsState()
     val watchRoute by session.watchRoute.collectAsState()
+    val busy by session.transport.busy.collectAsState()
+    val watches by session.transport.watches.collectAsState()
+    val watchName by session.transport.watchName.collectAsState()
+    val wearLog by session.transport.log.collectAsState()
     var showPreview by remember { mutableStateOf(false) }
     val vi = L10n.vietnamese
 
@@ -81,8 +90,51 @@ fun WatchScreen(openMap: () -> Unit, modifier: Modifier = Modifier) {
                 ) {
                     Icon(Icons.Filled.Watch, contentDescription = null, Modifier.size(48.dp), tint = if (connected) GoViaColors.Teal else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(linkTitle(link), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-                Text(linkDetail(link), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                Text(if (busy) L("Đang kết nối...", "Connecting...") else linkTitle(link), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                Text(
+                    if (connected && watchName != null) "$watchName · " + linkDetail(link) else linkDetail(link),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+                )
+                if (com.nhavo.govia.android.watch.WatchTransports.isReal) {
+                    // iOS WatchScreen: Connect / Check again, Cancel while connecting, the paired watches when there are several.
+                    GoPrimaryButton(
+                        when {
+                            busy -> L("Đang kết nối...", "Connecting...")
+                            watchName == null -> L("Kết nối đồng hồ", "Connect watch")
+                            else -> L("Kiểm tra lại", "Check again")
+                        },
+                        onClick = session.transport::startConnect, modifier = Modifier.fillMaxWidth(), enabled = !busy,
+                        icon = { Icon(Icons.Filled.Sync, contentDescription = null, Modifier.size(18.dp), tint = Color.White) },
+                    )
+                    if (busy) {
+                        GoSoftButton(
+                            L("Hủy kết nối", "Cancel"), onClick = session.transport::cancelConnect, modifier = Modifier.fillMaxWidth(),
+                            icon = { Icon(Icons.Filled.Close, contentDescription = null, Modifier.size(18.dp)) },
+                        )
+                    }
+                    if (watches.size > 1) {
+                        watches.forEach { name ->
+                            val chosen = name == watchName
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = if (chosen) 0.10f else 0.04f))
+                                    .clickable { session.transport.selectWatch(name) }.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(Icons.Filled.Watch, contentDescription = null, Modifier.size(18.dp), tint = if (chosen) GoViaColors.Teal else MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(name, Modifier.weight(1f), fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal)
+                                if (chosen) Icon(Icons.Filled.CheckCircle, contentDescription = null, Modifier.size(18.dp), tint = GoViaColors.Teal)
+                            }
+                        }
+                    }
+                    if (!connected || busy) {
+                        Text(
+                            L("Lưu ý: Nếu lần đầu kết nối không được hoặc đợi lâu, hãy bấm Hủy rồi bấm Kết nối lại 1–2 lần nữa, hoặc mở ứng dụng Huawei Health để kiểm tra xem đồng hồ đã kết nối sẵn chưa.",
+                                "Note: If connecting fails or takes too long on the first try, tap Cancel and tap Connect 1–2 more times, or open Huawei Health to make sure your watch is already connected."),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 if (!com.nhavo.govia.android.watch.WatchTransports.isReal) {
                     Text(
                         L("Bản thử: gói tin chỉ được ghi lại, chưa gửi thật. Kết nối đồng hồ thật cần Wear Engine (sau khi Huawei duyệt).",
@@ -130,9 +182,11 @@ fun WatchScreen(openMap: () -> Unit, modifier: Modifier = Modifier) {
         }
 
         val log by session.log.collectAsState()
-        if (log.isNotEmpty()) GoSection(L("NHẬT KÝ KẾT NỐI", "CONNECTION LOG")) {
+        if (log.isNotEmpty() || wearLog.isNotEmpty()) GoSection(L("NHẬT KÝ KẾT NỐI", "CONNECTION LOG")) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 log.take(12).forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                // Wear Engine steps (permission, watch, codes), newest first.
+                wearLog.takeLast(12).asReversed().forEach { Text("Wear Engine: $it", style = MaterialTheme.typography.bodySmall) }
             }
         }
 

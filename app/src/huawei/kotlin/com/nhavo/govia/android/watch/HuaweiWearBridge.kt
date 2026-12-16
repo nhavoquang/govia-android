@@ -28,6 +28,9 @@ class HuaweiWearBridge(context: Context) : WearBridge {
     private val p2pClient = HiWear.getP2pClient(context).apply { setPeerPkgName(WearConfig.WATCH_PACKAGE) }
 
     @Volatile private var device: Device? = null
+    @Volatile private var names: List<String> = emptyList()
+    /** Watch picked by the user when several are paired (iOS `govia.preferredWatchName`). */
+    private val prefs = context.getSharedPreferences("govia-wear", Context.MODE_PRIVATE)
     @Volatile private var receiver: Receiver? = null
 
     override val sdkAvailable = true
@@ -55,9 +58,17 @@ class HuaweiWearBridge(context: Context) : WearBridge {
     override suspend fun findWatch(): Pair<String?, Int> {
         val (list, code) = deviceClient.bondedDevices.awaitResult()
         if (list == null) return null to code
-        val d = list.firstOrNull { it.isConnected }
+        names = list.mapNotNull { it.name }.distinct()
+        val preferred = prefs.getString(PREFERRED, null)
+        val d = list.firstOrNull { it.isConnected && it.name == preferred } ?: list.firstOrNull { it.isConnected }
         device = d
         return d?.name to 0
+    }
+
+    override fun watchNames(): List<String> = names
+
+    override fun setPreferredWatch(name: String?) {
+        prefs.edit().putString(PREFERRED, name).apply()
     }
 
     override suspend fun pingWatchApp(): Int {
@@ -89,4 +100,6 @@ class HuaweiWearBridge(context: Context) : WearBridge {
         receiver = r
         return p2pClient.registerReceiver(d, r).awaitResult().second
     }
+
+    private companion object { const val PREFERRED = "preferredWatchName" }
 }

@@ -26,12 +26,18 @@ private class FakeBridge : WearBridge {
     var sendInFlight = false
     var registeredDuringSend = false
     override suspend fun isAuthorized() = authorized
+    var authorizeCalls = 0
+    var names = listOf("Fit 4")
+    var preferred: String? = null
+    override fun watchNames() = names
+    override fun setPreferredWatch(name: String?) { preferred = name }
     override suspend fun authorize(): Pair<Boolean, Int> {
+        authorizeCalls++
         delay(authorizeDelayMs) // user reading Huawei Health's consent page
         authorized = true
         return true to 0
     }
-    override suspend fun findWatch() = watch to (if (watch == null) 0 else 0)
+    override suspend fun findWatch() = (if (watch == null) null else preferred?.takeIf { it in names } ?: watch) to 0
     override suspend fun pingWatchApp() = if (pingCodes.size > 1) pingCodes.removeFirst() else pingCodes.first()
     override suspend fun send(text: String, watchFingerprint: String): Int {
         sendInFlight = true
@@ -141,5 +147,56 @@ class WearEngineTransportTest {
         t.send(listOf("""{"t":"end","id":2}"""))
         advanceUntilIdle()
         assertEquals(2, b.registrations.size)
+    }
+
+    @Test fun backgroundCheckNeverOpensHealth() = runTest {
+        val b = FakeBridge().apply { authorized = false }
+        val t = make(b)
+        t.checkQuietly()
+        assertEquals(LinkState.NeedAuth, t.state.value)
+        assertEquals(0, b.authorizeCalls)
+    }
+
+    @Test fun backgroundCheckConnectsWhenAllowed() = runTest {
+        val b = FakeBridge()
+        val t = make(b)
+        t.checkQuietly()
+        assertEquals(LinkState.Connected, t.state.value)
+        assertEquals("Fit 4", t.watchName.value)
+        assertEquals(1, b.registrations.size)
+        t.checkQuietly() // connected: no second receiver
+        assertEquals(1, b.registrations.size)
+    }
+
+    @Test fun backgroundCheckSeesNoWatch() = runTest {
+        val b = FakeBridge().apply { watch = null }
+        val t = make(b)
+        t.checkQuietly()
+        assertEquals(LinkState.NoDevice, t.state.value)
+    }
+
+    @Test fun picksAnotherPairedWatch() = runTest {
+        val b = FakeBridge().apply { names = listOf("HUAWEI WATCH FIT 4", "HUAWEI WATCH GT 5 Pro"); watch = names[0] }
+        val t = make(b)
+        t.checkQuietly()
+        assertEquals(b.names, t.watches.value)
+        assertEquals("HUAWEI WATCH FIT 4", t.watchName.value)
+        t.selectWatch("HUAWEI WATCH GT 5 Pro")
+        advanceUntilIdle()
+        assertEquals("HUAWEI WATCH GT 5 Pro", b.preferred)
+        assertEquals("HUAWEI WATCH GT 5 Pro", t.watchName.value)
+        assertEquals(LinkState.Connected, t.state.value)
+        assertEquals(2, b.registrations.size) // receiver registered again for the new watch
+    }
+
+    @Test fun startConnectAsksForPermissionOnce() = runTest {
+        val b = FakeBridge().apply { authorized = false; authorizeDelayMs = 5_000 }
+        val t = make(b)
+        t.startConnect()
+        t.startConnect() // second tap while the consent page is open
+        advanceUntilIdle()
+        assertEquals(1, b.authorizeCalls)
+        assertEquals(LinkState.Connected, t.state.value)
+        assertFalse(t.busy.value)
     }
 }

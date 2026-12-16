@@ -26,7 +26,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -145,10 +151,13 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            // iOS: turning the simulator on asks for the test-mode password; turning it off does not.
+            var askPass by remember { mutableStateOf(false) }
             GoSwitchRow(
                 L("Giả lập chạy tuyến (Test)", "Route Simulator (Test)"), nav.simEnabled,
                 L("Hiện nút chạy thử tại bàn", "Show the desk-testing Simulate button"),
-            ) { on -> engine.setSimEnabled(on) }
+            ) { on -> if (on) askPass = true else engine.setSimEnabled(false) }
+            if (askPass) SimPasswordDialog(onDone = { ok -> askPass = false; if (ok) engine.setSimEnabled(true) })
         }
 
         GoSection(L("QUYỀN", "PERMISSIONS")) {
@@ -184,6 +193,38 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         Spacer(Modifier.navigationBarsPadding().height(TabBarClearance))
     }
 }
+
+/** iOS SettingsScreen "Test mode password" alert. */
+@Composable
+private fun SimPasswordDialog(onDone: (Boolean) -> Unit) {
+    var input by remember { mutableStateOf("") }
+    var wrong by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = { onDone(false) },
+        title = { Text(L("Mật khẩu chế độ Test", "Test mode password")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    if (wrong) L("Mật khẩu không đúng. Vui lòng thử lại.", "Incorrect password. Please try again.")
+                    else L("Nhập mật khẩu để bật chế độ giả lập chạy tuyến.", "Enter the password to enable Route Simulator."),
+                )
+                OutlinedTextField(
+                    value = input, onValueChange = { input = it }, singleLine = true,
+                    placeholder = { Text(L("Nhập mật khẩu", "Enter password")) },
+                    visualTransformation = PasswordVisualTransformation(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                if (input.trim() == SIM_PASSWORD) onDone(true) else { wrong = true; input = "" }
+            }) { Text(L("Xác nhận", "Confirm")) }
+        },
+        dismissButton = { TextButton(onClick = { onDone(false) }) { Text(L("Hủy", "Cancel")) } },
+    )
+}
+
+private const val SIM_PASSWORD = "govia2026"
 
 @Composable
 private fun LinkRow(label: String, url: String) {

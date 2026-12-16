@@ -20,6 +20,17 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleShare(intent)
     }
 
+    // iOS `appActive`: while the app is on screen the watch link connects and checks by itself.
+    override fun onStart() {
+        super.onStart()
+        WatchSession.get(this).transport.setActive(true)
+    }
+
+    override fun onStop() {
+        WatchSession.get(this).transport.setActive(false)
+        super.onStop()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

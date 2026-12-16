@@ -6,6 +6,7 @@ import com.nhavo.govia.watch.WatchEvent
 import com.nhavo.govia.watch.WatchEvents
 import com.nhavo.govia.watch.WatchTransport
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,6 +32,9 @@ class WearEngineTransport(
     private val pingWindowMs: Long = 10_000,
     private val pingStepMs: Long = 1_500,
     private val pacingMs: Long = 40,
+    /** Background check while the app is open: how often when connected / when not. */
+    private val keepConnectedMs: Long = 15_000,
+    private val lookAgainMs: Long = 4_000,
 ) : WatchTransport {
 
     private val _state = MutableStateFlow<LinkState>(LinkState.NeedAuth)
@@ -41,7 +45,14 @@ class WearEngineTransport(
 
     private val _log = MutableStateFlow<List<String>>(emptyList())
     /** Short connection log shown in the Watch tab. */
-    val log: StateFlow<List<String>> = _log.asStateFlow()
+    override val log: StateFlow<List<String>> = _log.asStateFlow()
+
+    private val _watches = MutableStateFlow<List<String>>(emptyList())
+    override val watches: StateFlow<List<String>> = _watches.asStateFlow()
+    private val _watchName = MutableStateFlow<String?>(null)
+    override val watchName: StateFlow<String?> = _watchName.asStateFlow()
+    private val _busy = MutableStateFlow(false)
+    override val busy: StateFlow<Boolean> = _busy.asStateFlow()
 
     private val sendLock = Mutex()
     private val connectLock = Mutex()
@@ -50,6 +61,10 @@ class WearEngineTransport(
     /** Fingerprint variant the (single) receiver is registered with. */
     @Volatile private var receiverFingerprint: String? = null
     @Volatile private var reregisterQueued = false
+    /** A connect that may open Huawei Health is running (others join it instead of opening it again). */
+    private val interactiveRunning = java.util.concurrent.atomic.AtomicBoolean(false)
+    private var connectJob: Job? = null
+    private var keeper: Job? = null
     private val pending = arrayOfNulls<String>(3) // 0 cfg, 1 pos, 2 vp
 
     private fun note(s: String) { _log.value = (_log.value + s).takeLast(30) }
@@ -63,38 +78,106 @@ class WearEngineTransport(
      * waits for that one and returns its result instead of opening the consent page a second time.
      */
     suspend fun connect(): LinkState {
-        if (connectLock.isLocked) return connectLock.withLock { _state.value }
-        return connectLock.withLock { connectLocked() }
+        if (!interactiveRunning.compareAndSet(false, true)) return connectLock.withLock { _state.value }
+        _busy.value = true
+        try {
+            return connectLock.withLock { connectLocked(interactive = true) }
+        } finally {
+            interactiveRunning.set(false)
+            _busy.value = false
+        }
     }
 
-    private suspend fun connectLocked(): LinkState {
+    override fun startConnect() {
+        if (interactiveRunning.get()) return
+        connectJob = scope.launch { connect() }
+    }
+
+    override fun cancelConnect() {
+        connectJob?.cancel()
+        connectJob = null
+        note("đã hủy kết nối")
+    }
+
+    override fun selectWatch(name: String) {
+        bridge.setPreferredWatch(name)
+        _watchName.value = name
+        receiverRegistered = false // the receiver belongs to the old watch
+        receiverFingerprint = null
+        connectJob?.cancel()
+        connectJob = scope.launch { connect() }
+    }
+
+    /**
+     * iOS `setActive`: while the app is open, looks for the watch by itself (every [lookAgainMs] while it is not there,
+     * every [keepConnectedMs] once connected). Never opens Huawei Health: only [startConnect] or a send does that.
+     */
+    override fun setActive(on: Boolean) {
+        if (!on) { keeper?.cancel(); keeper = null; return }
+        if (keeper?.isActive == true) return
+        keeper = scope.launch {
+            while (true) {
+                checkQuietly()
+                delay(if (_state.value is LinkState.Connected) keepConnectedMs else lookAgainMs)
+            }
+        }
+    }
+
+    /** One background check; skipped while a connect or a send is running, so the link stays one call at a time. */
+    internal suspend fun checkQuietly() {
+        if (!connectLock.tryLock()) return
+        try {
+            if (!sendLock.tryLock()) return
+            try { connectLocked(interactive = false) } finally { sendLock.unlock() }
+        } finally {
+            connectLock.unlock()
+        }
+        flushPending()
+    }
+
+    private suspend fun connectLocked(interactive: Boolean): LinkState {
         if (!bridge.sdkAvailable) return fail(-1)
         if (config.missing.isNotEmpty()) {
-            note("thiếu cấu hình: ${config.missing.joinToString()}")
+            if (interactive || _state.value !is LinkState.Error) note("thiếu cấu hình: ${config.missing.joinToString()}")
             return fail(-2)
         }
         if (!timed(false) { bridge.isAuthorized() }) {
+            if (!interactive) return setState(LinkState.NeedAuth)
             val (ok, code) = timed(false to WearStatus.TIMEOUT, authorizeTimeoutMs) { bridge.authorize() }
             if (!ok) {
                 note("quyền: ${WearStatus.describe(code, true)}")
                 return if (WearStatus.isPermissionError(code) || code == 0) setState(LinkState.NeedAuth) else fail(code)
             }
         }
+        val before = _state.value
         val (name, fcode) = timed(null to WearStatus.TIMEOUT) { bridge.findWatch() }
+        _watches.value = bridge.watchNames()
         if (name == null) {
-            note("tìm đồng hồ: ${WearStatus.describe(fcode, true)}")
+            _watchName.value = null
+            if (interactive || before !is LinkState.NoDevice) note("tìm đồng hồ: ${WearStatus.describe(fcode, true)}")
             return if (fcode == 0 || fcode == 4 || fcode == 211) setState(LinkState.NoDevice) else fail(fcode)
         }
-        note("đồng hồ: $name")
+        val newWatch = _watchName.value != name
+        if (newWatch) { receiverRegistered = false; receiverFingerprint = null }
+        _watchName.value = name
+        if (interactive || newWatch) note("đồng hồ: $name")
         val fp = fingerprint ?: config.fingerprintVariants.first().also { fingerprint = it }
         var waited = 0L
         var code: Int
         while (true) {
             code = timed(WearStatus.TIMEOUT) { bridge.pingWatchApp() }
-            if (code != 201 || waited >= pingWindowMs) break
+            if (code != 201 || waited >= pingWindowMs || !interactive) break
             delay(pingStepMs); waited += pingStepMs
         }
-        if (code == 200) { note("chưa cài GoVia trên đồng hồ"); return fail(code) }
+        if (code == 200) {
+            if (interactive || (before as? LinkState.Error)?.code != 200) note("chưa cài GoVia trên đồng hồ")
+            return fail(code)
+        }
+        if (!interactive && !WearStatus.isOk(code) && code != 201 && code != 202) {
+            // The watch went away or does not answer: say so once, try again on the next check.
+            if (before is LinkState.Connected) note("đồng hồ: ${WearStatus.describe(code, true)}")
+            return if (WearStatus.isPermissionError(code)) setState(LinkState.NeedAuth) else fail(code)
+        }
         // 201 after the window = app not open yet; 202/0/207 = fine. Sending works once the app opens.
         if (!receiverRegistered) {
             val rc = timed(WearStatus.TIMEOUT) {

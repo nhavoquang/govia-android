@@ -1,6 +1,7 @@
 package com.nhavo.govia.watch
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /** Link state shown in the Watch tab (port of iOS WatchLink status). */
@@ -43,4 +44,28 @@ interface WatchTransport {
 
     /** Transient live message (pos/vp). Returns false (drops it) if the channel is busy. */
     fun sendLive(message: String): Boolean
+
+    // Connection controls of the Watch tab (iOS HuaweiWatchLink). A transport without a real link keeps the defaults.
+
+    /** Names of the paired watches; more than one: the user picks one with [selectWatch]. */
+    val watches: StateFlow<List<String>> get() = NO_WATCHES
+    /** The watch in use, when one was found. */
+    val watchName: StateFlow<String?> get() = NO_NAME
+    /** A connect started by the user is running (it may wait on Huawei Health's consent page). */
+    val busy: StateFlow<Boolean> get() = NOT_BUSY
+    /** Short connection log (permission, watch, error codes) for the Watch tab. */
+    val log: StateFlow<List<String>> get() = NO_LOG
+
+    /** "Connect watch" button: asks Huawei Health for permission the first time, finds the watch, checks the watch app. */
+    fun startConnect() {}
+    fun cancelConnect() {}
+    /** Uses the watch named [name] from now on and connects to it. */
+    fun selectWatch(name: String) {}
+    /** App in the foreground: keep checking the watch by itself (never opens Huawei Health). */
+    fun setActive(on: Boolean) {}
 }
+
+private val NO_WATCHES = MutableStateFlow<List<String>>(emptyList())
+private val NO_NAME = MutableStateFlow<String?>(null)
+private val NOT_BUSY = MutableStateFlow(false)
+private val NO_LOG = MutableStateFlow<List<String>>(emptyList())
