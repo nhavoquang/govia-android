@@ -71,12 +71,13 @@ fun RootScreen(vm: MapViewModel) {
         ) { PaywallScreen(onClose = {}) }
     }
     var tab by rememberSaveable { mutableStateOf(AppTab.MAP) }
+    var recenter by remember { mutableStateOf(0) }   // each tap on the Map tab flies the map to where you are
     // Like iOS: the tab bar floats over everything and goes away while the keyboard is up.
     val keyboardUp = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val link by remember { WatchSession.get(context) }.transport.state.collectAsState()
     Box(Modifier.fillMaxSize()) {
         // The map stays alive under the other two tabs, so it keeps its camera and route.
-        MapScreen(vm, bottomInset = if (keyboardUp) 0.dp else TabBarClearance)
+        MapScreen(vm, bottomInset = if (keyboardUp) 0.dp else TabBarClearance, recenter = recenter)
         if (tab != AppTab.MAP) {
             GoViaPageBackground {
                 Box(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -86,7 +87,7 @@ fun RootScreen(vm: MapViewModel) {
         }
         if (!keyboardUp) {
             FloatingTabBar(
-                tab = tab, onSelect = { tab = it }, link = link,
+                tab = tab, onSelect = { if (it == AppTab.MAP) recenter++; tab = it }, link = link,
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp),
             )
         }

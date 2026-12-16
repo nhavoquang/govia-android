@@ -35,6 +35,12 @@ class WearEngineTransport(
     /** Background check while the app is open: how often when connected / when not. */
     private val keepConnectedMs: Long = 15_000,
     private val lookAgainMs: Long = 4_000,
+    /**
+     * The watch app listens to one phone at a time (iPhone first, then each Android key in turn, about every 4.5 s,
+     * until one sends). Until it reaches this phone a send says 206/201: keep trying the first message this long.
+     */
+    private val peerWaitMs: Long = 20_000,
+    private val peerStepMs: Long = 1_500,
 ) : WatchTransport {
 
     private val _state = MutableStateFlow<LinkState>(LinkState.NeedAuth)
@@ -253,7 +259,8 @@ class WearEngineTransport(
             var coreOk = 0
             var extrasFailed = 0
             for ((i, m) in messages.withIndex()) {
-                val code = sendOne(m)
+                var code = sendOne(m)
+                if (i == 0 && (code == 206 || code == 201)) code = waitForWatchToListen(m, code)
                 if (WearStatus.isOk(code)) {
                     sent++
                     if (i < coreCount) coreOk++
@@ -269,6 +276,19 @@ class WearEngineTransport(
             }
             SendReport(sent, messages.size, coreOk == coreCount, extrasFailed)
         }.also { flushPending() }
+    }
+
+    /** Repeats the first message while the watch app still listens to another phone (see [peerWaitMs]). */
+    private suspend fun waitForWatchToListen(message: String, first: Int): Int {
+        note("chờ GoVia trên đồng hồ nhận điện thoại này (giữ GoVia mở ở màn hình chính)...")
+        var code = first
+        var waited = 0L
+        while ((code == 206 || code == 201) && waited < peerWaitMs) {
+            delay(peerStepMs); waited += peerStepMs
+            code = sendOne(message)
+        }
+        if (WearStatus.isOk(code)) note("đồng hồ đã nhận sau ${waited / 1000} s")
+        return code
     }
 
     /** cfg > pos > vp. A message that arrives while a send is running replaces a lower-or-equal pending one. */

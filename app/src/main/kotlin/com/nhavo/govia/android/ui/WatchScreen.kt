@@ -67,7 +67,6 @@ fun WatchScreen(openMap: () -> Unit, modifier: Modifier = Modifier) {
     val busy by session.transport.busy.collectAsState()
     val watches by session.transport.watches.collectAsState()
     val watchName by session.transport.watchName.collectAsState()
-    val wearLog by session.transport.log.collectAsState()
     var showPreview by remember { mutableStateOf(false) }
     val vi = L10n.vietnamese
 
@@ -178,15 +177,6 @@ fun WatchScreen(openMap: () -> Unit, modifier: Modifier = Modifier) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     GoPrimaryButton(L("Chọn điểm đến", "Choose a destination"), onClick = openMap, modifier = Modifier.fillMaxWidth())
                 }
-            }
-        }
-
-        val log by session.log.collectAsState()
-        if (log.isNotEmpty() || wearLog.isNotEmpty()) GoSection(L("NHẬT KÝ KẾT NỐI", "CONNECTION LOG")) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                log.take(12).forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
-                // Wear Engine steps (permission, watch, codes), newest first.
-                wearLog.takeLast(12).asReversed().forEach { Text("Wear Engine: $it", style = MaterialTheme.typography.bodySmall) }
             }
         }
 

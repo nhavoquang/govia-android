@@ -10,7 +10,9 @@ route core = messages up to `{"t":"end"`, extras failures counted; live cfg > po
   (once, in the background, never while a send is in flight; the bridge keeps a single receiver).
 - Like iOS: while the app is on screen it checks the watch by itself (every 4 s until found, then every 15 s; never opens
   Huawei Health). The Watch tab has Connect watch / Check again, Cancel, the paired watches to pick from (Fit and GT,
-  choice kept), and the Wear Engine steps in the connection log.
+  choice kept). The connection log (app + Wear Engine steps, with Copy) opens by tapping Version in Settings 3 times.
+- The watch app listens to one phone at a time (iPhone first, then each Android key, about every 4.5 s, until a phone
+  sends: watch `phone_link.js`). A send that gets 206/201 on its first message keeps trying for up to 20 s.
 
 App, flavor `huawei`: Huawei maven repo (content-filtered to com.huawei) in settings.gradle.kts,
 `huaweiImplementation("com.huawei.hms:wearengine:5.0.1.302")`, `HuaweiWearBridge` (auth checkPermission/requestPermission,

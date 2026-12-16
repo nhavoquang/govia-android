@@ -63,14 +63,29 @@ fun GoCard(
     }
 }
 
-/** Small grey title above a card, then the card with its rows. */
+/**
+ * Title above a card, then the card with its rows. With an [icon] the title gets a small coloured badge, so the
+ * areas of a long page (Settings) are easy to tell apart.
+ */
 @Composable
-fun GoSection(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun GoSection(
+    title: String, modifier: Modifier = Modifier, icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    tint: Color = GoViaColors.Teal, content: @Composable ColumnScope.() -> Unit,
+) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            title, Modifier.padding(start = 10.dp),
-            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (icon == null) {
+            Text(
+                title, Modifier.padding(start = 10.dp),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Row(Modifier.padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(tint), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.Icon(icon, contentDescription = null, Modifier.size(17.dp), tint = Color.White)
+                }
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            }
+        }
         GoCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
         }

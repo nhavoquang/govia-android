@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -52,7 +53,15 @@ import com.nhavo.govia.android.Prefs
 import com.nhavo.govia.android.nav.NavEngine
 import com.nhavo.govia.android.pro.ProStore
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import com.nhavo.govia.android.watch.WatchSession
@@ -77,23 +86,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
 
         ProRow()
 
-        GoSection(L("BẢN ĐỒ VIỆT NAM NGOẠI TUYẾN", "OFFLINE VIETNAM MAPS")) {
-            OfflineMapSection()
-        }
-
-        GoSection(L("NGÔN NGỮ", "LANGUAGE")) {
-            GoSegmented(listOf("Tiếng Việt", "English"), if (L10n.vietnamese) 0 else 1, { i ->
-                setLanguage(context, if (i == 0) "vi" else "en"); store.markNeedsSync(); session.syncSettingsNow()
-            })
-        }
-
-        GoSection(L("ĐỒNG HỒ", "WATCH")) {
-            GoSwitchRow(L("Tự bắt đầu khi nhận lộ trình", "Start automatically on a route"), c.autoStart) { v -> cfg { it.copy(autoStart = v) } }
-            GoSwitchRow(L("Rung khi tới chỗ rẽ", "Vibrate at turns"), c.vibrate) { v -> cfg { it.copy(vibrate = v) } }
-            GoSwitchRow(L("Giữ sáng màn hình", "Keep the screen on"), c.keepScreenOn) { v -> cfg { it.copy(keepScreenOn = v) } }
-            GoSwitchRow(L("Hiện giờ", "Show the time"), c.showClock) { v -> cfg { it.copy(showClock = v) } }
-            GoSwitchRow(L("Hiện tên đường", "Show street names"), prefs.showStreetNames) { v -> store.update { it.copy(showStreetNames = v) } }
-            GoSwitchRow(L("Hiện giới hạn tốc độ", "Show the speed limit"), prefs.showSpeedLimit) { v -> store.update { it.copy(showSpeedLimit = v) } }
+        // Grouped by what it changes; each area has its own coloured badge (easier to find than one long list).
+        GoSection(L("Hiển thị trên đồng hồ", "Watch display"), icon = Icons.Filled.Watch, tint = GoViaColors.Teal) {
             val modes = c.availableModes
             fun modeLabel(m: WatchConfig.ViewMode) = when (m) {
                 WatchConfig.ViewMode.VECTOR_2D -> "2D Vector"
@@ -113,9 +107,6 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             if (c.viewMode == WatchConfig.ViewMode.VECTOR_2D) {
                 GoChoice(L("Tốc độ vẽ 2D", "2D frame rate"), listOf(L("Tự động", "Auto"), "10 FPS", "3-4 FPS"), c.vecDt) { i -> cfg { it.copy(vecDt = i) } }
             }
-        }
-
-        GoSection(L("BẢN ĐỒ TRÊN ĐỒNG HỒ", "WATCH MAP")) {
             GoChoice(L("Độ xa", "Zoom"), listOf(L("Gần", "Near"), L("Vừa", "Medium"), L("Xa", "Far")), c.zoom) { i -> cfg { it.copy(zoom = i) } }
             GoChoice(L("Màu bản đồ", "Map theme"), listOf(L("Tối", "Dark"), L("Sáng", "Light")), if (c.theme == "light") 1 else 0) { i ->
                 cfg { it.copy(theme = if (i == 1) "light" else "dark") }
@@ -130,12 +121,21 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        GoSection(L("BỐ CỤC ĐỒNG HỒ", "WATCH LAYOUT")) {
+        GoSection(L("Thông tin & hành vi đồng hồ", "Watch info & behaviour"), icon = Icons.Filled.Tune, tint = Color(0xFF007AFF)) {
+            GoSwitchRow(L("Tự bắt đầu khi nhận lộ trình", "Start automatically on a route"), c.autoStart) { v -> cfg { it.copy(autoStart = v) } }
+            GoSwitchRow(L("Rung khi tới chỗ rẽ", "Vibrate at turns"), c.vibrate) { v -> cfg { it.copy(vibrate = v) } }
+            GoSwitchRow(L("Giữ sáng màn hình", "Keep the screen on"), c.keepScreenOn) { v -> cfg { it.copy(keepScreenOn = v) } }
+            GoSwitchRow(L("Hiện giờ", "Show the time"), c.showClock) { v -> cfg { it.copy(showClock = v) } }
+            GoSwitchRow(L("Hiện tên đường", "Show street names"), prefs.showStreetNames) { v -> store.update { it.copy(showStreetNames = v) } }
+            GoSwitchRow(L("Hiện giới hạn tốc độ", "Show the speed limit"), prefs.showSpeedLimit) { v -> store.update { it.copy(showSpeedLimit = v) } }
+        }
+
+        GoSection(L("Bố cục màn hình đồng hồ", "Watch layout"), icon = Icons.Filled.Dashboard, tint = Color(0xFFAF52DE)) {
             HudLayoutPicker(store, prefs.showSpeedLimit)
             WristAnglePicker(store)
         }
 
-        GoSection(L("CHỈ ĐƯỜNG", "NAVIGATION")) {
+        GoSection(L("Chỉ đường", "Navigation"), icon = Icons.Filled.Navigation, tint = Color(0xFF34C759)) {
             val nav by engine.state.collectAsState()
             GoChoice(L("Phương tiện mặc định", "Default vehicle"), listOf(L("Xe máy", "Motorbike"), L("Ô tô", "Car")), nav.mode.ordinal) { i ->
                 engine.setDefaultMode(TravelMode.entries[i])
@@ -160,7 +160,17 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             if (askPass) SimPasswordDialog(onDone = { ok -> askPass = false; if (ok) engine.setSimEnabled(true) })
         }
 
-        GoSection(L("QUYỀN", "PERMISSIONS")) {
+        GoSection(L("Bản đồ Việt Nam ngoại tuyến", "Offline Vietnam maps"), icon = Icons.Filled.CloudDownload, tint = Color(0xFFFF9500)) {
+            OfflineMapSection()
+        }
+
+        GoSection(L("Ngôn ngữ", "Language"), icon = Icons.Filled.Language, tint = Color(0xFF5856D6)) {
+            GoSegmented(listOf("Tiếng Việt", "English"), if (L10n.vietnamese) 0 else 1, { i ->
+                setLanguage(context, if (i == 0) "vi" else "en"); store.markNeedsSync(); session.syncSettingsNow()
+            })
+        }
+
+        GoSection(L("Quyền", "Permissions"), icon = Icons.Filled.Lock, tint = Color(0xFFFF3B30)) {
             val location = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             val notifications = NotificationManagerCompat.from(context).areNotificationsEnabled()
             PermissionRow(L("Vị trí", "Location"), location)
@@ -180,9 +190,19 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             )
         }
 
-        GoSection(L("GIỚI THIỆU", "ABOUT")) {
+        GoSection(L("Giới thiệu", "About"), icon = Icons.Filled.Info, tint = Color(0xFF8E8E93)) {
             val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
-            GoValueRow(L("Phiên bản", "Version"), version)
+            // iOS: tapping the version 3 times opens the connection log (for finding out why the watch does not answer).
+            var showLog by remember { mutableStateOf(false) }
+            var taps by remember { mutableStateOf(0) }
+            var lastTap by remember { mutableStateOf(0L) }
+            Box(Modifier.fillMaxWidth().clickable {
+                val now = System.currentTimeMillis()
+                taps = if (now - lastTap > 1_200) 1 else taps + 1
+                lastTap = now
+                if (taps >= 3) { taps = 0; showLog = true }
+            }) { GoValueRow(L("Phiên bản", "Version"), version) }
+            if (showLog) ConnectionLogDialog(session, onClose = { showLog = false })
             LinkRow(L("Nhóm hỗ trợ Telegram", "Telegram support group"), "https://t.me/goviasupport")
             LinkRow(L("Chính sách quyền riêng tư", "Privacy policy"), PRIVACY_URL)
             Text(
@@ -191,6 +211,39 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             )
         }
         Spacer(Modifier.navigationBarsPadding().height(TabBarClearance))
+    }
+}
+
+/** iOS `WatchLogScreen`: the app's watch messages and the Wear Engine steps, with a Copy button. */
+@Composable
+private fun ConnectionLogDialog(session: WatchSession, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val appLog by session.log.collectAsState()
+    val wearLog by session.transport.log.collectAsState()
+    // Newest first: the app's lines carry their time; the Wear Engine steps come after, newest first too.
+    val text = (appLog + wearLog.asReversed().map { "Wear Engine: $it" }).joinToString("\n")
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(L("Log kết nối", "Connection log"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    TextButton(enabled = text.isNotEmpty(), onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("GoVia log", text))
+                        android.widget.Toast.makeText(context, L("Đã chép", "Copied"), android.widget.Toast.LENGTH_SHORT).show()
+                    }) { Text(L("Sao chép", "Copy")) }
+                    TextButton(onClick = onClose) { Text(L("Đóng", "Close")) }
+                }
+                Text(
+                    text.ifEmpty { L("Chưa có log nào.", "No log entries yet.") },
+                    Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                )
+            }
+        }
     }
 }
 

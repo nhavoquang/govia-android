@@ -71,6 +71,10 @@ data class NavState(
     val metersToTurn: Double? = null,
     val simulating: Boolean = false,
     val simSpeedKmh: Double = 40.0,
+    /** Simulator progress for its panel (iOS `simDist` / `totalDist` / `offRouteActive`). */
+    val simDistM: Int = 0,
+    val simTotalM: Int = 0,
+    val simOffRoute: Boolean = false,
     /** Settings switch "Route Simulator (Test)": shows the Simulate button. */
     val simEnabled: Boolean = false,
     /** Phone HUD numbers (iOS `NavModel.updatePhoneHud`). */
@@ -406,6 +410,7 @@ class NavEngine private constructor(private val app: Application) {
                 val c = sim ?: break
                 val f = c.tick(System.currentTimeMillis()) ?: break
                 onFix(fromSim(f, c.speedKmh))
+                simProgress(c)
             }
         }
     }
@@ -415,15 +420,42 @@ class NavEngine private constructor(private val app: Application) {
     private fun fromSim(f: Fix, speedKmh: Double) =
         NavFix(f.lat, f.lon, if (f.course >= 0) f.course else null, f.horizontalAccuracy, f.speed)
 
+    private fun simProgress(c: RouteSimulator) {
+        _state.value = _state.value.copy(simDistM = c.simDist.toInt(), simTotalM = c.totalDist.toInt(), simOffRoute = c.offRouteActive)
+    }
+
+    /** Speed before pausing, for the play button (iOS `togglePlay`). */
+    private var simResumeKmh = 40.0
+
+    fun simTogglePlay() {
+        val now = _state.value.simSpeedKmh
+        if (now > 0) { simResumeKmh = now; setSimSpeed(0.0) } else setSimSpeed(if (simResumeKmh > 0) simResumeKmh else 40.0)
+    }
+
+    /** Back to the start of the route (iOS `reset`). */
+    fun simReset() {
+        val c = sim ?: return
+        c.reset(System.currentTimeMillis())?.let { onFix(fromSim(it, c.speedKmh)) }
+        simProgress(c)
+    }
+
     fun setSimSpeed(kmh: Double) {
         sim?.speedKmh = kmh
         _state.value = _state.value.copy(simSpeedKmh = kmh)
     }
 
-    fun simJumpBeforeTurn() { sim?.jumpBeforeNextTurn(System.currentTimeMillis())?.let { onFix(fromSim(it, sim?.speedKmh ?: 0.0)) } }
+    fun simJumpBeforeTurn() {
+        val c = sim ?: return
+        c.jumpBeforeNextTurn(System.currentTimeMillis())?.let { onFix(fromSim(it, c.speedKmh)) }
+        simProgress(c)
+    }
 
     /** Like iOS, the shifted fix is used at once, not at the next tick. */
-    fun simOffRoute() { sim?.triggerOffRoute(System.currentTimeMillis())?.let { onFix(fromSim(it, sim?.speedKmh ?: 0.0)) } }
+    fun simOffRoute() {
+        val c = sim ?: return
+        c.triggerOffRoute(System.currentTimeMillis())?.let { onFix(fromSim(it, c.speedKmh)) }
+        simProgress(c)
+    }
 
     companion object {
         private const val TICK_MS = 500L

@@ -45,6 +45,17 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -178,24 +189,17 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
                     }
                 }
 
-                // Bottom bar: remaining time and distance, speed, mute, stop; simulator controls.
+                // iOS RouteSimulatorPanel: a drawer on the left edge, above the bottom bar, folded by default.
+                if (s.simulating && !s.arrived) {
+                    SimulatorPanel(
+                        engine, s,
+                        Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(bottom = bottomInset + 120.dp),
+                    )
+                }
+
+                // Bottom bar: remaining time and distance, speed, mute, stop.
                 GoCard(Modifier.align(Alignment.BottomCenter).fillMaxWidth().then(bottomPad)) {
                     Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (s.simulating && !s.arrived) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                NavEngine.SIM_SPEEDS.forEach { kmh ->
-                                    FilterChip(
-                                        selected = s.simSpeedKmh == kmh,
-                                        onClick = { engine.setSimSpeed(kmh) },
-                                        label = { Text(if (kmh == 0.0) "||" else "${kmh.toInt()}") },
-                                    )
-                                }
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = engine::simJumpBeforeTurn) { Text(L("Tới gần chỗ rẽ", "Jump to next turn")) }
-                                TextButton(onClick = engine::simOffRoute) { Text(L("Lệch tuyến", "Go off route")) }
-                            }
-                        }
                         s.alert?.let { a ->
                             Text(
                                 "${a.title} · ${NavText.distance(a.distanceMeters.toDouble())}",
@@ -267,4 +271,73 @@ private fun SpeedBadge(speed: Int, limit: Int) {
             contentAlignment = Alignment.Center,
         ) { Text("$limit", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF101A1C), maxLines = 1, softWrap = false) }
     }
+}
+
+/** iOS `RouteSimulatorPanel`: folded it is a small pill; open it has play/pause, restart, -100 m, off route and the speeds. */
+@Composable
+private fun SimulatorPanel(engine: NavEngine, s: com.nhavo.govia.android.nav.NavState, modifier: Modifier = Modifier) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
+    val playing = s.simSpeedKmh > 0
+    AnimatedContent(expanded, modifier, label = "sim") { open ->
+        if (!open) {
+            Row(
+                Modifier.padding(start = 8.dp).shadow(8.dp, CircleShape).clip(CircleShape).background(scheme.surface.copy(alpha = 0.92f))
+                    .clickable { expanded = true }.padding(horizontal = 11.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Icon(if (playing) Icons.Filled.PlayCircle else Icons.Filled.Build, contentDescription = L("Mở bảng giả lập", "Expand simulator"),
+                    Modifier.size(18.dp), tint = if (playing) Color(0xFF34C759) else GoViaColors.Teal)
+                Icon(Icons.Filled.ChevronRight, contentDescription = null, Modifier.size(14.dp), tint = scheme.onSurfaceVariant)
+            }
+        } else {
+            Column(
+                Modifier.padding(horizontal = 12.dp).fillMaxWidth().shadow(10.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp))
+                    .background(scheme.surface.copy(alpha = 0.94f)).padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SimCircle(onClick = { expanded = false }, bg = scheme.onSurface.copy(alpha = 0.1f)) {
+                        Icon(Icons.Filled.ChevronLeft, contentDescription = L("Thu gọn giả lập", "Collapse simulator"), Modifier.size(16.dp))
+                    }
+                    Icon(Icons.Filled.PlayCircle, contentDescription = null, Modifier.size(18.dp), tint = if (playing) Color(0xFF34C759) else Color(0xFF8E44AD))
+                    Text(L("Giả lập", "Test"), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("${s.simDistM}/${s.simTotalM}m", fontSize = 11.sp, color = scheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
+                    if (s.simOffRoute) Text("OFF", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFF9500))
+                    SimCircle(onClick = engine::simTogglePlay, bg = GoViaColors.Teal.copy(alpha = 0.2f)) {
+                        Icon(if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = null, Modifier.size(18.dp))
+                    }
+                    SimCircle(onClick = engine::simReset, bg = scheme.onSurface.copy(alpha = 0.1f)) {
+                        Icon(Icons.Filled.Replay, contentDescription = L("Chạy lại", "Restart"), Modifier.size(18.dp))
+                    }
+                    SimPill("-100m", Color(0xFF007AFF).copy(alpha = 0.2f), scheme.onSurface, engine::simJumpBeforeTurn)
+                    SimPill(L("Lệch", "Off"), Color(0xFFFF9500).copy(alpha = 0.22f), Color(0xFFFF9500), engine::simOffRoute)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    NavEngine.SIM_SPEEDS.forEach { kmh ->
+                        val active = s.simSpeedKmh.toInt() == kmh.toInt()
+                        Box(
+                            Modifier.weight(1f).clip(CircleShape).background(if (active) GoViaColors.Teal else scheme.onSurface.copy(alpha = 0.08f))
+                                .clickable { engine.setSimSpeed(kmh) }.padding(vertical = 5.dp),
+                            contentAlignment = Alignment.Center,
+                        ) { Text("${kmh.toInt()}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (active) Color.White else scheme.onSurface) }
+                    }
+                    Text("km/h", fontSize = 11.sp, color = scheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SimCircle(onClick: () -> Unit, bg: Color, content: @Composable () -> Unit) {
+    Box(Modifier.size(28.dp).clip(CircleShape).background(bg).clickable(onClick = onClick), contentAlignment = Alignment.Center) { content() }
+}
+
+@Composable
+private fun SimPill(text: String, bg: Color, fg: Color, onClick: () -> Unit) {
+    Text(
+        text, Modifier.clip(CircleShape).background(bg).clickable(onClick = onClick).padding(horizontal = 7.dp, vertical = 5.dp),
+        fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1,
+    )
 }

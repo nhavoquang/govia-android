@@ -34,32 +34,42 @@ import com.nhavo.govia.android.MapViewModel
 import com.nhavo.govia.core.model.Place
 import com.nhavo.govia.core.model.TravelMode
 
-/** The chosen place: name, address, route buttons (moto / car), save as favourite / Home / Work. */
+/**
+ * The chosen place, kept short: name with favourite / Home / Work / close icons, what the watch shows (same quick row
+ * as the route card), then the two route buttons (moto / car).
+ */
 @Composable
 fun PlaceCard(place: Place, vm: MapViewModel, onRoute: (TravelMode) -> Unit, modifier: Modifier = Modifier) {
     val saved by vm.saved.collectAsState()
     val isFavorite = saved.isSavedFavorite(place.lat, place.lon)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     GoCard(modifier) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(place.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(place.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (place.detail.isNotEmpty()) {
-                        Text(place.detail, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(place.detail, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis, color = muted)
                     }
                 }
-                IconButton(onClick = { vm.toggleFavorite(place) }) {
+                IconButton(onClick = { vm.toggleFavorite(place) }, modifier = Modifier.size(40.dp)) {
                     Icon(
                         if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
                         contentDescription = if (isFavorite) L("Bỏ yêu thích", "Remove favourite") else L("Lưu yêu thích", "Save as favourite"),
-                        tint = if (isFavorite) GoViaColors.Warn else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (isFavorite) GoViaColors.Warn else muted,
                     )
                 }
-                IconButton(onClick = vm::clearSelection) {
-                    Icon(Icons.Filled.Close, contentDescription = L("Đóng", "Close"), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                IconButton(onClick = { vm.setHome(place) }, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Filled.Home, contentDescription = L("Đặt làm Nhà", "Set as Home"), tint = muted)
+                }
+                IconButton(onClick = { vm.setWork(place) }, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Filled.Work, contentDescription = L("Đặt làm Công ty", "Set as Work"), tint = muted)
+                }
+                IconButton(onClick = vm::clearSelection, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Filled.Close, contentDescription = L("Đóng", "Close"), tint = muted)
                 }
             }
+            WatchModeQuickRow()
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GoPrimaryButton(
                     L("Xe máy", "Motorbike"), onClick = { onRoute(TravelMode.MOTO) }, modifier = Modifier.weight(1f),
@@ -68,16 +78,6 @@ fun PlaceCard(place: Place, vm: MapViewModel, onRoute: (TravelMode) -> Unit, mod
                 GoSoftButton(
                     L("Ô tô", "Car"), onClick = { onRoute(TravelMode.CAR) }, modifier = Modifier.weight(1f), tint = GoViaColors.Deep,
                     icon = { Icon(Icons.Filled.DirectionsCar, contentDescription = null, Modifier.size(20.dp), tint = GoViaColors.Deep) },
-                )
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GoSoftButton(
-                    L("Đặt làm Nhà", "Set as Home"), onClick = { vm.setHome(place) }, modifier = Modifier.weight(1f),
-                    icon = { Icon(Icons.Filled.Home, contentDescription = null, Modifier.size(18.dp)) },
-                )
-                GoSoftButton(
-                    L("Đặt làm Công ty", "Set as Work"), onClick = { vm.setWork(place) }, modifier = Modifier.weight(1f),
-                    icon = { Icon(Icons.Filled.Work, contentDescription = null, Modifier.size(18.dp)) },
                 )
             }
         }

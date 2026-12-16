@@ -179,11 +179,13 @@ class MapController(private val map: MapLibreMap) {
     }
 
     /** Zooms so the whole route is visible above the route-choice card. */
-    fun fitRoute(route: RouteResult, bottomPaddingPx: Int) {
+    fun fitRoute(route: RouteResult, topPaddingPx: Int, bottomPaddingPx: Int) {
         if (route.coordinates.size < 2) return
         val b = LatLngBounds.Builder()
         route.coordinates.forEach { b.include(LatLng(it.lat, it.lon)) }
-        map.animateCamera(CameraUpdateFactory.newLatLngBounds(b.build(), 80, 220, 80, bottomPaddingPx), 700)
+        // North up, flat: a tilted or turned camera puts the route off centre.
+        val side = 80
+        map.animateCamera(CameraUpdateFactory.newLatLngBounds(b.build(), 0.0, 0.0, side, topPaddingPx, side, bottomPaddingPx), 700)
     }
 
     /** Navigation mode: our own position dot replaces the blue puck (the simulator has no real GPS). */

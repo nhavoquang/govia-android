@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -48,7 +49,7 @@ import org.maplibre.android.maps.MapView
 
 /** Map tab: full-screen map, search on top, locate button, selected-place card at the bottom. */
 @Composable
-fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier, bottomInset: Dp = 0.dp) {
+fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier, bottomInset: Dp = 0.dp, recenter: Int = 0) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val mapView = remember { MapLibre.getInstance(context); MapView(context) }
@@ -142,13 +143,29 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier, bottomInset: Dp =
 
     LaunchedEffect(selected, controller) { controller?.showPlace(selected) }
 
-    // Routes on the map; fit the camera when the choice list appears.
+    // Tapping the Map tab: fly to where you are (only while nothing is chosen, so a route or place is not lost).
+    LaunchedEffect(recenter, controller) {
+        val c = controller ?: return@LaunchedEffect
+        if (recenter == 0 || nav.phase != NavPhase.IDLE || selected != null || !hasPermission()) return@LaunchedEffect
+        c.enableLocation(context)
+        locate = LocateMode.FOLLOW
+        c.applyLocate(LocateMode.FOLLOW)
+    }
+
+    // Routes on the map; fit the camera when the choice list appears (and again when the routes arrive).
+    val density = LocalDensity.current
     LaunchedEffect(nav.routes, nav.selected, controller) { controller?.showRoutes(nav.routes, nav.selected) }
-    LaunchedEffect(nav.phase, controller) {
+    LaunchedEffect(nav.phase, nav.routes, controller) {
         val c = controller ?: return@LaunchedEffect
         if (nav.phase == NavPhase.CHOOSING) {
-            nav.route?.let { c.fitRoute(it, bottomPaddingPx = 620) }
             c.showPlace(null)
+            // Following the location would pull the camera away from the route at once.
+            locate = LocateMode.OFF
+            c.applyLocate(LocateMode.OFF)
+            // Leave room for the route card and the tab bar below, the status bar above.
+            val bottom = with(density) { (bottomInset + 300.dp).roundToPx() }
+            val top = with(density) { 90.dp.roundToPx() }
+            nav.route?.let { c.fitRoute(it, topPaddingPx = top, bottomPaddingPx = bottom) }
         }
         c.setNavigating(nav.phase == NavPhase.NAVIGATING)
         if (nav.phase == NavPhase.IDLE) c.showPlace(selected)

@@ -199,4 +199,23 @@ class WearEngineTransportTest {
         assertEquals(LinkState.Connected, t.state.value)
         assertFalse(t.busy.value)
     }
+
+    @Test fun waitsUntilWatchListensToThisPhone() = runTest {
+        // The watch app answers this phone only after it turned to it (here after 6 s); before that every send says 206.
+        val b = FakeBridge()
+        b.failOn = { _, _, _ -> if (testScheduler.currentTime < 6_000) 206 else 0 }
+        val t = make(b)
+        val r = t.send(listOf("""{"t":"cfg"}""", """{"t":"end","id":1}"""))
+        assertTrue(r.routeDelivered); assertEquals(2, r.sent)
+        assertEquals(LinkState.Connected, t.state.value)
+    }
+
+    @Test fun givesUpWhenWatchNeverListens() = runTest {
+        val b = FakeBridge().apply { failOn = { _, _, _ -> 206 } }
+        val t = make(b)
+        val r = t.send(listOf("""{"t":"cfg"}""", """{"t":"end","id":1}"""))
+        assertFalse(r.routeDelivered)
+        assertTrue(testScheduler.currentTime >= 20_000)
+        assertEquals(206, (t.state.value as LinkState.Error).code)
+    }
 }
