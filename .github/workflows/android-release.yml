@@ -5,11 +5,30 @@ name: Android Release (AAB for Google Play)
 # Needs repo secrets: GOVIA_KEYSTORE_BASE64, GOVIA_KEYSTORE_PASSWORD, GOVIA_KEY_ALIAS, GOVIA_KEY_PASSWORD
 # Required for the huawei flavor to connect: WATCH_FINGERPRINT = the watch app's public signing key, the raw EC
 # point written as 130 hex digits starting with 04 (see WearConfig.fingerprintVariants). Not a SHA-256.
+# Upload to Google Play (optional): secret PLAY_SERVICE_ACCOUNT_JSON = JSON key of a Google Cloud service account
+# invited in Play Console (Users and permissions) with "Release to testing tracks". Without it the AAB is only an artifact.
 on:
   workflow_dispatch:
+    inputs:
+      version_code:
+        description: "versionCode (empty = 4 + run number; must be higher than the last one on Play)"
+        required: false
+        default: ""
+      track:
+        description: "Google Play track"
+        type: choice
+        options: [internal, alpha, none]
+        default: internal
+      status:
+        description: "Release status (draft while the app has never been published)"
+        type: choice
+        options: [completed, draft]
+        default: completed
 jobs:
   bundle:
     runs-on: ubuntu-latest
+    env:
+      HAS_PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,6 +36,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests
         run: ./gradlew test --stacktrace
+      - name: Version code
+        run: |
+          VC="${{ inputs.version_code }}"
+          [ -n "$VC" ] || VC=$(( 4 + ${{ github.run_number }} ))
+          echo "GOVIA_VERSION_CODE=$VC" >> "$GITHUB_ENV"
+          echo "versionCode = $VC"
       - name: Decode keystore
         run: echo "${{ secrets.GOVIA_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
       - name: Build signed AAB (huawei flavor)
@@ -36,3 +61,12 @@ jobs:
         with:
           name: govia-release-aab
           path: app/build/outputs/bundle/huaweiRelease/*.aab
+      - name: Upload to Google Play
+        if: ${{ inputs.track != 'none' && env.HAS_PLAY_KEY == 'true' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.nhavo.govia.android
+          releaseFiles: app/build/outputs/bundle/huaweiRelease/app-huawei-release.aab
+          track: ${{ inputs.track }}
+          status: ${{ inputs.status }}
