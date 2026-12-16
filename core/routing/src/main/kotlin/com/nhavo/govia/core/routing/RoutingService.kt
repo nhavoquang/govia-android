@@ -49,7 +49,9 @@ class RoutingService(
     ): List<RouteResult>? {
         return try {
             val body = ValhallaRouter.buildRequestJson(from, to, vias, mode, heading, alternates, vietnamese())
-            val r = http.postJson(valhallaUrl, body, timeoutMs = 8_000, maxBytes = MAX_BYTES)
+            // Not long: OSRM is still there, or even a map on the phone.
+            val hasFallback = offline?.hasOnlyMapWithGaps(from, to) == true
+            val r = http.postJson(valhallaUrl, body, timeoutMs = if (hasFallback) 4_000 else 8_000, maxBytes = MAX_BYTES)
             if (r.code != 200) return null
             ValhallaRouter.parseAll(r.body).map { it.copy(source = RouteSource.VALHALLA_ONLINE) }.takeIf { it.isNotEmpty() }
         } catch (e: CancellationException) {
@@ -72,6 +74,12 @@ class RoutingService(
     }
 
     /**
+     * Asks the downloaded province packs for a trip whose main roads they do not all have. Only after the online
+     * Valhalla failed: that one knows every road. Before OSRM, which routes motorbikes as cars (iOS `offlineWithGaps`).
+     */
+    private suspend fun <T> offlineWithGaps(block: suspend (ValhallaRouter) -> T): T? = tryOffline(block)
+
+    /**
      * [heading] (degrees, 0 = north) is the direction the rider is moving. When given, OSRM must
      * start on a road going that way, so a reroute continues ahead instead of asking for a U-turn.
      * If no road fits that heading, the route is asked again without it.
@@ -82,6 +90,7 @@ class RoutingService(
             ?.let { return calibrateVietnamDuration(it, mode) }
         onlineValhalla(from, to, mode = mode, heading = null, alternates = 0)?.firstOrNull()
             ?.let { return calibrateVietnamDuration(it, mode) }
+        offlineWithGaps { it.route(from, to, mode, heading, withGaps = true) }?.let { return calibrateVietnamDuration(it, mode) }
         if (heading != null) {
             try {
                 return calibrateVietnamDuration(parse(download(url(baseUrl, from, to, mode, heading))), mode)
@@ -107,6 +116,9 @@ class RoutingService(
         onlineValhalla(from, to, mode = mode, heading = null, alternates = 2)?.let { online ->
             return filterReasonableAlternatives(online.map { calibrateVietnamDuration(it, mode) })
         }
+        offlineWithGaps { it.routes(from, to, mode, withGaps = true) }?.takeIf { it.isNotEmpty() }?.let { offline ->
+            return filterReasonableAlternatives(offline.map { calibrateVietnamDuration(it, mode) })
+        }
         val raw = parseAll(download(url(baseUrl, from, to, mode, null, alternatives = true)))
         return filterReasonableAlternatives(raw.map { calibrateVietnamDuration(it, mode) })
     }
@@ -118,6 +130,7 @@ class RoutingService(
     suspend fun route(from: LatLon, to: LatLon, vias: List<Pair<LatLon, Double>>, mode: TravelMode): RouteResult {
         tryOffline { it.route(from, to, vias, mode) }?.let { return calibrateVietnamDuration(it, mode) }
         onlineValhalla(from, to, vias, mode, heading = null, alternates = 0)?.firstOrNull()?.let { return calibrateVietnamDuration(it, mode) }
+        offlineWithGaps { it.route(from, to, vias, mode, withGaps = true) }?.let { return calibrateVietnamDuration(it, mode) }
         return calibrateVietnamDuration(parse(download(viaUrl(baseUrl, from, to, vias, mode))), mode)
     }
 

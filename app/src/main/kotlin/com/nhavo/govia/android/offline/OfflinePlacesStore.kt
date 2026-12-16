@@ -7,72 +7,85 @@ import com.nhavo.govia.android.offline.OfflineMapManager.Region
 import com.nhavo.govia.core.model.LatLon
 import com.nhavo.govia.core.model.Place
 import com.nhavo.govia.core.search.GeoPoint
+import com.nhavo.govia.core.routing.packs.VietnamProvinces
 import com.nhavo.govia.core.search.OfflinePlaces
+import com.nhavo.govia.core.search.PlaceDb
+import com.nhavo.govia.core.search.PlaceFile
+import com.nhavo.govia.android.L10n
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.cos
+import java.io.File
 
 /**
- * Searches the downloaded place files (`places-<region>.sqlite`, Overture Maps places): shops, cafés, restaurants,
- * offices and schools that OpenStreetMap often lacks in Vietnam. Works offline, in a few milliseconds (port of iOS
- * `OfflinePlaces`). The SQL and the word handling are in core `OfflinePlaces`.
+ * Searches the downloaded place files (one in each province pack, or `places-<region>.sqlite` of the region maps of
+ * earlier versions; Overture Maps places): shops, cafés, restaurants, offices and schools that OpenStreetMap often
+ * lacks in Vietnam. Works offline, in a few milliseconds (port of iOS `OfflinePlaces`). The SQL and the word handling
+ * are in core `OfflinePlaces`.
  */
 class OfflinePlacesStore private constructor(private val context: Context) {
-    private val dbs = HashMap<Region, SQLiteConnection>()
+    /** Open files by path. */
+    private val dbs = HashMap<String, SQLiteConnection>()
 
     /**
      * Places whose name (or, when that finds too few, name or address) holds every word typed; the last word may be
-     * unfinished. Nearest and most certain first. Empty when no place file covers [near] (or SQLite cannot open it).
+     * unfinished. Nearest and most certain first; with province packs also streets, alleys and house numbers. Empty
+     * when no place file covers [near] (or SQLite cannot open it). `guesses = false` leaves out streets and house
+     * numbers that are only close to the one typed.
      */
-    suspend fun search(text: String, near: GeoPoint?, limit: Int = 8): List<Place> = withContext(Dispatchers.IO) {
-        val terms = OfflinePlaces.terms(text) ?: return@withContext emptyList()
+    suspend fun search(text: String, near: GeoPoint?, limit: Int = 8, guesses: Boolean = true): List<Place> = withContext(Dispatchers.IO) {
         synchronized(this@OfflinePlacesStore) {
-            // The file that covers [near] first; the others only when it finds nothing (a trip across regions).
-            val installed = Region.entries.filter { isInstalled(it) }
-            val ordered = installed.sortedBy { r -> if (near != null && r.contains(LatLon(near.lat, near.lon))) 0 else 1 }
-            for (region in ordered) {
-                val found = runCatching { query(region, terms, near, limit) }.getOrDefault(emptyList())
-                if (found.isNotEmpty()) return@synchronized found
-            }
-            emptyList()
+            val files = files(near).mapNotNull { (file, province) -> database(file)?.let { PlaceFile(Db(it), province) } }
+            runCatching { OfflinePlaces.search(files, text, near, limit, guesses, L10n.vietnamese) }.getOrDefault(emptyList())
         }
     }
 
-    private fun query(region: Region, terms: String, near: GeoPoint?, limit: Int): List<Place> {
-        val db = database(region) ?: return emptyList()
-        val out = ArrayList<Place>()
-        val seen = HashSet<Long>()
-        for (match in OfflinePlaces.matches(terms)) {
-            if (out.size >= limit) break
-            val lat = near?.lat ?: 16.0
-            val lon = near?.lon ?: 107.0
-            val stmt = db.prepare(OfflinePlaces.SQL)
+    /**
+     * The files to search, the one that holds [near] first: those of the provinces within about 50 km of [near], and
+     * the region map's if it covers it.
+     */
+    private fun files(near: GeoPoint?): List<Pair<File, String?>> {
+        val here = near?.let { LatLon(it.lat, it.lon) }
+        val provinces = OfflinePackManager.get(context).store.placeFiles.mapNotNull { (id, file) ->
+            val province = VietnamProvinces.province(id)
+            if (here != null && province != null && !province.isNear(here, 0.5)) null
+            else Triple(if (here != null && province?.contains(here) == true) 0 else 1, file, province?.displayName(L10n.vietnamese))
+        }.sortedBy { it.first }.map { it.second to it.third }
+        val regions = Region.entries.filter { isInstalled(it) }
+        val region = (if (here != null) regions.firstOrNull { it.contains(here) } else regions.firstOrNull())
+        return provinces + listOfNotNull(region?.let { OfflineMapManager.get(context).placesFile(it) to null })
+    }
+
+    /** The SQLite file for the search in core. */
+    private class Db(private val conn: SQLiteConnection) : PlaceDb {
+        override fun rows(sql: String, args: List<Any>, each: (PlaceDb.Row) -> Unit) {
+            val stmt = conn.prepare(sql)
             try {
-                stmt.bindText(1, match)
-                stmt.bindDouble(2, lat)
-                stmt.bindDouble(3, lon)
-                stmt.bindDouble(4, cos(Math.toRadians(lat)))
-                stmt.bindLong(5, limit.toLong())
-                while (stmt.step()) {
-                    val id = stmt.getLong(0)
-                    if (!seen.add(id)) continue
-                    val name = if (stmt.isNull(1)) "" else stmt.getText(1)
-                    val addr = if (stmt.isNull(2)) "" else stmt.getText(2)
-                    out.add(Place(name, addr, stmt.getDouble(3), stmt.getDouble(4)))
+                args.forEachIndexed { i, a ->
+                    when (a) {
+                        is String -> stmt.bindText(i + 1, a)
+                        is Double -> stmt.bindDouble(i + 1, a)
+                        is Long -> stmt.bindLong(i + 1, a)
+                        is Int -> stmt.bindLong(i + 1, a.toLong())
+                        else -> stmt.bindText(i + 1, a.toString())
+                    }
                 }
+                val row = object : PlaceDb.Row {
+                    override fun text(column: Int) = if (stmt.isNull(column)) "" else stmt.getText(column)
+                    override fun long(column: Int) = stmt.getLong(column)
+                    override fun double(column: Int) = stmt.getDouble(column)
+                }
+                while (stmt.step()) each(row)
             } finally {
                 stmt.close()
             }
         }
-        return out.take(limit)
     }
 
-    private fun database(region: Region): SQLiteConnection? {
-        dbs[region]?.let { return it }
-        val file = OfflineMapManager.get(context).placesFile(region)
+    private fun database(file: File): SQLiteConnection? {
+        dbs[file.path]?.let { return it }
         if (!file.isFile) return null
         val db = BundledSQLiteDriver().open(file.path)
-        dbs[region] = db
+        dbs[file.path] = db
         return db
     }
 

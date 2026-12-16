@@ -137,7 +137,7 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
                     // Bias to Google's map centre or to where you are; with neither, to the map centre.
                     val googleCentre = resolved.near
                     val found = searcher().searchCascade(resolved.queries, googleCentre ?: userLocation,
-                        local = { q, n -> offlinePlaces.search(q, n ?: bias()) })
+                        local = { q, n -> offlinePlaces.search(q, n ?: bias(), guesses = false) })
                     _busy.value = false
                     val top = found.firstOrNull()
                     when {

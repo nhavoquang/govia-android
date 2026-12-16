@@ -25,58 +25,78 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * The on-device Valhalla engine (app side: valhalla-mobile on a downloaded Vietnam region `.tar`).
+ * A map file for the on-device engine. [hasGaps]: made of packs that may not touch each other, so Valhalla's quick
+ * check for that (loki `use_connectivity`) must be off (iOS `OfflineMap`).
+ */
+data class OfflineMap(val path: String, val hasGaps: Boolean)
+
+/**
+ * The on-device Valhalla engine (app side: valhalla-mobile on the downloaded province packs or a region `.tar`).
  * Kept behind an interface so the request/answer logic stays pure Kotlin and testable.
  */
 interface OfflineEngine {
-    /** True when offline routing is switched on and at least one region is downloaded. */
+    /** True when offline routing is switched on and at least one map is downloaded. */
     val isAvailable: Boolean
 
-    /** The installed region extract that covers both points, or null. */
-    fun tarCovering(start: LatLon, end: LatLon): String?
+    /**
+     * The maps to ask for a trip, best first. `withGaps = false`: maps that know the main roads all the way, so their
+     * route can be trusted. `withGaps = true`: province packs that hold both ends but not all main roads between
+     * them; for when there is no connection.
+     */
+    fun maps(start: LatLon, end: LatLon, withGaps: Boolean): List<OfflineMap>
 
-    /** Runs a Valhalla `/route` request (JSON) against [tarPath] and returns the raw JSON answer. */
-    suspend fun route(requestJson: String, tarPath: String): String
+    /** Runs a Valhalla `/route` request (JSON) against [map] and returns the raw JSON answer. */
+    suspend fun route(requestJson: String, map: OfflineMap): String
 }
 
 /**
- * Offline routes from the Valhalla engine (port of iOS `ValhallaRouter`, govia-ios d02126e): request
+ * Offline routes from the Valhalla engine (port of iOS `ValhallaRouter`, govia-ios 3481bee): request
  * builder (Vietnam motorbike profile), and the answer parser that turns Valhalla maneuvers into GoVia turns.
  * `ValhallaGoldenTest` compares the parser with the Swift code.
  */
 class ValhallaRouter(private val engine: OfflineEngine, private val vietnamese: () -> Boolean) {
     val isAvailable: Boolean get() = engine.isAvailable
 
+    /** True when the trip has only a map with missing main roads between its ends (see [OfflineEngine.maps]). */
+    fun hasOnlyMapWithGaps(start: LatLon, end: LatLon): Boolean =
+        isAvailable && engine.maps(start, end, false).isEmpty() && engine.maps(start, end, true).isNotEmpty()
+
     /** Primary + up to 2 alternative offline routes. */
-    suspend fun routes(start: LatLon, end: LatLon, mode: TravelMode): List<RouteResult> {
-        val tar = engine.tarCovering(start, end) ?: throw RoutingException.NoRoute()
+    suspend fun routes(start: LatLon, end: LatLon, mode: TravelMode, withGaps: Boolean = false): List<RouteResult> {
         val req = buildRequestJson(start, end, emptyList(), mode, null, 2, vietnamese())
-        return parseAll(engine.route(req, tar))
+        return ask(listOf(req), start, end, withGaps)
     }
 
     /** A single offline route (fast reroutes, with the rider's heading when known). */
-    suspend fun route(start: LatLon, end: LatLon, mode: TravelMode, heading: Double? = null): RouteResult {
-        val tar = engine.tarCovering(start, end) ?: throw RoutingException.NoRoute()
-        if (heading != null && heading.isFinite()) {
-            val headed = buildRequestJson(start, end, emptyList(), mode, heading, 0, vietnamese())
-            val first = try {
-                parseAll(engine.route(headed, tar)).firstOrNull()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null
-            }
-            if (first != null) return first
-        }
-        val req = buildRequestJson(start, end, emptyList(), mode, null, 0, vietnamese())
-        return parseAll(engine.route(req, tar)).firstOrNull() ?: throw RoutingException.NoRoute()
+    suspend fun route(start: LatLon, end: LatLon, mode: TravelMode, heading: Double? = null, withGaps: Boolean = false): RouteResult {
+        val requests = ArrayList<String>()
+        if (heading != null && heading.isFinite()) requests.add(buildRequestJson(start, end, emptyList(), mode, heading, 0, vietnamese()))
+        requests.add(buildRequestJson(start, end, emptyList(), mode, null, 0, vietnamese()))
+        return ask(requests, start, end, withGaps)[0]
     }
 
     /** An offline route through intermediate [vias] (point, direction in degrees). */
-    suspend fun route(start: LatLon, end: LatLon, vias: List<Pair<LatLon, Double>>, mode: TravelMode): RouteResult {
-        val tar = engine.tarCovering(start, end) ?: throw RoutingException.NoRoute()
+    suspend fun route(start: LatLon, end: LatLon, vias: List<Pair<LatLon, Double>>, mode: TravelMode, withGaps: Boolean = false): RouteResult {
         val req = buildRequestJson(start, end, vias, mode, null, 0, vietnamese())
-        return parseAll(engine.route(req, tar)).firstOrNull() ?: throw RoutingException.NoRoute()
+        return ask(listOf(req), start, end, withGaps)[0]
+    }
+
+    /** The first answer: every map in turn, and on each map every request in turn. Never empty. */
+    private suspend fun ask(requests: List<String>, start: LatLon, end: LatLon, withGaps: Boolean): List<RouteResult> {
+        var failure: Exception = RoutingException.NoRoute()
+        for (map in engine.maps(start, end, withGaps)) {
+            for (request in requests) {
+                try {
+                    val found = parseAll(engine.route(request, map))
+                    if (found.isNotEmpty()) return found
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failure = e
+                }
+            }
+        }
+        throw failure
     }
 
     companion object {

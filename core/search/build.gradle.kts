@@ -5,6 +5,7 @@ dependencies {
     api(libs.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.sqlite.jdbc)
     testImplementation(libs.coroutines.test)
 }
 tasks.test { useJUnitPlatform() }
