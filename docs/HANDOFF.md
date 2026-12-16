@@ -34,3 +34,10 @@ Read this first in a new session. Owner rules: see `CLAUDE.md` (Vietnamese, shor
 1. Test Play app ↔ watch 1000093 both ways (2D HD pictures, settings from the watch).
 2. Build versionCode 5 with the road-detail change; test 2D Vector "Nhẹ" on a Fit 4 (watch draws max ~140 segments per road class, 80 on round).
 3. Older status notes: `docs/STATUS.md`, `docs/WEAR-ENGINE.md`.
+
+## Added from the laptop (2026-12-16)
+- **Missing:** when the 2D Vector map is zoomed far out, the watch (since 1000090) sends `look` with `c` = `[x, y, radius]`. `WatchEvents.kt` accepts exactly 2 numbers and drops the message, so no roads show around the route. Do as iOS: read the third number, load the main roads within that radius, answer with a `vp` that has `"f":1`. The iOS reference (`mainRoads`, `farRoadsMessage`) is still uncommitted on the laptop, see govia-ios `docs/HANDOFF.md`.
+- Out of date: `docs/WEAR-ENGINE.md` and `android-release.yml` still name DB60 as the Play key, and the first also says the link is untested; `CLAUDE.md` still names the removed `android-ci.yml`.
+- The golden files of ae3b9e9 were made from the Kotlin port itself, not compared with Swift.
+- Offline maps still use 3 regions here; iOS has the 34 provinces.
+- No record yet of a test purchase of `com.nhavo.govia.pro.lifetime`.
