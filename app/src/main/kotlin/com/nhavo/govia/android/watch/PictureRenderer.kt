@@ -25,7 +25,8 @@ import kotlin.math.sin
  * Draws one big map picture for the watch ("2D HD"): direction of travel up, street names along the roads and the route
  * on top. Port of iOS `WatchPictureRenderer` (android.graphics instead of CoreGraphics), from OpenFreeMap vector data.
  */
-class PictureRenderer(private val roads: RoadsService) {
+/** [detail]: the "Road detail" setting, 0 light (as iOS), 1 medium, 2 full. */
+class PictureRenderer(private val roads: RoadsService, private val detail: () -> Int = { 0 }) {
     class Output(
         /** Packed pixels, one item per message, and the colours (0xRRGGBB) they refer to. */
         val stream: List<ByteArray>,
@@ -77,12 +78,13 @@ class PictureRenderer(private val roads: RoadsService) {
         val halfDiagonalM = hypot(w.toDouble(), h.toDouble()) / 2 * mpp
         val (map, complete) = roads.areaFeatures(center, halfDiagonalM + 30, waitMs)
         if (!complete && !partial) return null
-        return withContext(Dispatchers.Default) { draw(center, headingDeg, mpp, w, h, scale, style, route, map, complete) }
+        val level = detail()
+        return withContext(Dispatchers.Default) { draw(center, headingDeg, mpp, w, h, scale, style, route, map, complete, level) }
     }
 
     private fun draw(
         center: LatLon, headingDeg: Double, mpp: Double, w: Int, h: Int, scale: Int, style: WatchConfig.HdMapStyle,
-        route: List<LatLon>, map: com.nhavo.govia.core.model.MapFeatures, complete: Boolean,
+        route: List<LatLon>, map: com.nhavo.govia.core.model.MapFeatures, complete: Boolean, level: Int,
     ): Output? {
         val unit = 1f / scale
         val colors = Colors(style)
@@ -107,8 +109,8 @@ class PictureRenderer(private val roads: RoadsService) {
             if (closed) p.close()
             return if (RectF(x0 - 1, y0 - 1, x1 + 1, y1 + 1).let { RectF.intersects(it, visible) }) p else null
         }
-        // Every street, alleys too (more detail than iOS: the pictures stay small and the link is quick enough).
-        val roadList = map.roads.map { Road(it.cls.coerceIn(0, 3), it.name.orEmpty(), it.points.map(::project)) }
+        // Light: no service roads and alleys, like iOS. Medium and full: every street.
+        val roadList = map.roads.filter { level >= 1 || it.cls >= 1 }.map { Road(it.cls.coerceIn(0, 3), it.name.orEmpty(), it.points.map(::project)) }
         // Only the segments of a long route that pass near the picture.
         val nearby = RectF(visible).also { it.inset(-w.toFloat(), -h.toFloat()) }
         val routeParts = ArrayList<MutableList<PointF2>>()
@@ -126,8 +128,10 @@ class PictureRenderer(private val roads: RoadsService) {
         val paint = Paint().apply { isAntiAlias = false; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         cv.drawColor(colors.land)
         paint.style = Paint.Style.FILL
-        paint.color = colors.green
-        for (a in map.green) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint) }
+        if (level >= 1) {   // parks from medium up
+            paint.color = colors.green
+            for (a in map.green) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint) }
+        }
         paint.color = colors.water
         for (a in map.water) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint) }
 
@@ -150,7 +154,7 @@ class PictureRenderer(private val roads: RoadsService) {
             val pt = project(dest)
             if (RectF(visible).also { it.inset(-20 * unit, -34 * unit) }.contains(pt.x, pt.y)) drawPin(cv, pt, unit, colors)
         }
-        drawNames(cv, roadList, w, h, unit, colors)
+        drawNames(cv, roadList, w, h, unit, colors, maxNames = 3 + level)
 
         val px = IntArray(w * h)
         bitmap.getPixels(px, 0, w, 0, 0, w, h)
@@ -185,7 +189,7 @@ class PictureRenderer(private val roads: RoadsService) {
         else -> raw
     }
 
-    private fun drawNames(cv: Canvas, roads: List<Road>, w: Int, h: Int, unit: Float, colors: Colors) {
+    private fun drawNames(cv: Canvas, roads: List<Road>, w: Int, h: Int, unit: Float, colors: Colors, maxNames: Int) {
         val fill = Paint().apply { isAntiAlias = true; textSize = 10.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); color = colors.text }
         val halo = Paint(fill).apply { style = Paint.Style.STROKE; strokeWidth = 2.4f; strokeJoin = Paint.Join.ROUND; color = colors.halo }
         val area = RectF(0f, 0f, w.toFloat(), h.toFloat()).also { it.inset(10 * unit, 10 * unit) }
@@ -210,9 +214,9 @@ class PictureRenderer(private val roads: RoadsService) {
         val taken = ArrayList<Disc>()
         val used = HashMap<String, MutableList<PointF2>>()
         var drawn = 0
-        // Up to 5 street names.
+        // 3 street names when light (as iOS), 4 medium, 5 full.
         for (p in places) {
-            if (drawn >= 5) break
+            if (drawn >= maxNames) break
             if (used[p.name]?.any { hypot(it.x - p.mx, it.y - p.my) < 320 * unit } == true) continue
             // The text as a row of circles: cheap to test against other rotated texts.
             val r = p.th / 2

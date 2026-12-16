@@ -62,7 +62,7 @@ class WatchSession private constructor(app: Application, private val engine: Nav
     private var beacon: Job? = null
     private val picturePrefs = app.getSharedPreferences("govia-watch-pictures", Context.MODE_PRIVATE)
     private val pictures = PicturePipeline(
-        scope, transport, PictureRenderer(roadsService), { settings.prefs.value.config }, { _watchRoute.value },
+        scope, transport, PictureRenderer(roadsService) { settings.prefs.value.config.roadDetail.value }, { settings.prefs.value.config }, { _watchRoute.value },
         { engine.state.value.route?.coordinates ?: emptyList() },
         { val n = picturePrefs.getInt("number", 0) + 1; picturePrefs.edit().putInt("number", n).apply(); n },
         { note(it) },
@@ -110,7 +110,7 @@ class WatchSession private constructor(app: Application, private val engine: Nav
         }
         scope.launch {
             // Pictures drawn with other settings are no longer valid.
-            settings.prefs.map { listOf(it.config.hdStyle, it.config.zoom, it.config.wristOffsetDeg, it.config.watchShape, it.config.viewMode) }
+            settings.prefs.map { listOf(it.config.hdStyle, it.config.zoom, it.config.wristOffsetDeg, it.config.watchShape, it.config.viewMode, it.config.roadDetail) }
                 .distinctUntilChanged().collect { pictures.reset() }
         }
     }

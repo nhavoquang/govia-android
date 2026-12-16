@@ -114,6 +114,10 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             GoChoice(L("Chi tiết đường", "Road detail"), listOf(L("Nhẹ (Fit 3/4)", "Light"), L("Vừa", "Medium"), L("Đầy đủ (GT)", "Full (GT)")), c.roadDetail.value) { i ->
                 cfg { it.copy(roadDetail = WatchConfig.RoadDetail.entries[i]) }
             }
+            if (!c.textOnly) Text(
+                L("Áp dụng cho 2D Vector, 2.5D và 2D HD.", "Applies to 2D Vector, 2.5D and 2D HD."),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             if (c.roadDetail == WatchConfig.RoadDetail.FULL) {
                 GoSwitchRow(L("Khối nhà phẳng 2D (GT)", "2D building blocks (GT)"), c.showBlocks) { v -> cfg { it.copy(showBlocks = v) } }
                 GoSwitchRow(L("Cảnh báo camera / đèn đỏ (GT)", "Camera / signal alerts (GT)"), c.showAlerts) { v -> cfg { it.copy(showAlerts = v) } }
