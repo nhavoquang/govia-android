@@ -4,7 +4,7 @@ Mục tiêu: app điện thoại Android làm đúng việc của app iPhone (t�
 Đặc tả = code iOS `govia-ios` (build 50, commit d02126e) + `docs/watch-protocol.md` + `docs/liteos-streaming-architecture.md`.
 
 ## 1. Stack
-- Kotlin, Jetpack Compose (Material 3, chỉnh theo Theme.swift: 1 màu teal), minSdk 23 (Wear Engine cần), target/compile 35.
+- Kotlin, Jetpack Compose (Material 3, chỉnh theo Theme.swift: 1 màu teal), minSdk 24 (Play tự động bảo vệ cần; Wear Engine cần 23), target/compile 35.
 - Bản đồ: MapLibre Native Android (`org.maplibre.gl:android-sdk`, bọc AndroidView) + tile OpenFreeMap, giống iOS.
 - Mạng: OkHttp + kotlinx.serialization; Coroutines/Flow; DI thủ công (không Hilt, app nhỏ).
 - Lưu cài đặt: DataStore. Vị trí: FusedLocation nếu có GMS, fallback `LocationManager` (máy Huawei không có GMS).

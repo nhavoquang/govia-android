@@ -9,7 +9,7 @@ android {
     compileSdk = 36      // valhalla-mobile 0.6.6 needs it (minCompileSdk=36)
     defaultConfig {
         applicationId = "com.nhavo.govia.android"
-        minSdk = 23          // Wear Engine requirement
+        minSdk = 24          // Play automatic protection needs 24 (Wear Engine needs 23)
         targetSdk = 35
         versionCode = 2
         versionName = "1.0.0"
