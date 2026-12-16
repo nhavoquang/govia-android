@@ -50,6 +50,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.runtime.remember
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Pause
@@ -145,9 +148,10 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
             }
 
             NavPhase.NAVIGATING -> {
-                // Top banner: next turn.
+                // Top banner: next turn; current speed and limit under it, on the left (iOS).
+                Column(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(
-                    Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp).fillMaxWidth()
+                    Modifier.fillMaxWidth()
                         .shadow(10.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(GoViaColors.Gradient),
                 ) {
                     Column {
@@ -188,63 +192,24 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
                         }
                     }
                 }
+                if (!s.arrived) {
+                    Box(Modifier.shadow(6.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(scheme.surface).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        SpeedBadge(s.speedKmh, s.speedLimit)
+                    }
+                }
+                }
 
                 // iOS RouteSimulatorPanel: a drawer on the left edge, above the bottom bar, folded by default.
-                if (s.simulating && !s.arrived) {
+                if (s.simEnabled && !s.arrived) {
                     SimulatorPanel(
                         engine, s,
                         Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(bottom = bottomInset + 120.dp),
                     )
                 }
 
-                // Bottom bar: remaining time and distance, speed, mute, stop.
-                GoCard(Modifier.align(Alignment.BottomCenter).fillMaxWidth().then(bottomPad)) {
-                    Column(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        s.alert?.let { a ->
-                            Text(
-                                "${a.title} · ${NavText.distance(a.distanceMeters.toDouble())}",
-                                Modifier.fillMaxWidth(),
-                                color = scheme.error, fontWeight = FontWeight.SemiBold,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            // Remaining trip: the only part that stretches, so the other items never get squeezed.
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    NavText.duration(s.remainingSeconds, vi),
-                                    fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    NavText.distance(s.remainingMeters),
-                                    style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant, maxLines = 1,
-                                )
-                            }
-                            SpeedBadge(s.speedKmh, s.speedLimit)
-                            Box(
-                                Modifier.size(44.dp).clip(CircleShape).background(scheme.onSurface.copy(alpha = 0.07f)).clickable(onClick = engine::toggleMute),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    if (s.muted) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp,
-                                    contentDescription = L("Giọng nói", "Voice"), Modifier.size(22.dp),
-                                )
-                            }
-                            Box(
-                                Modifier.height(44.dp).clip(CircleShape).background(GoViaColors.Danger).clickable(onClick = engine::cancel).padding(horizontal = 16.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Icon(Icons.Filled.Close, contentDescription = null, Modifier.size(18.dp), tint = Color.White)
-                                    Text(
-                                        if (s.arrived) L("Xong", "Done") else L("Kết thúc", "End"),
-                                        color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                // iOS bottom bar: ETA, time, distance, expand, end. Opened it also has the alert, what the watch shows,
+                // voice and Send again.
+                RouteBar(engine, s, Modifier.align(Alignment.BottomCenter).fillMaxWidth().then(bottomPad))
             }
         }
     }
@@ -278,7 +243,7 @@ private fun SpeedBadge(speed: Int, limit: Int) {
 private fun SimulatorPanel(engine: NavEngine, s: com.nhavo.govia.android.nav.NavState, modifier: Modifier = Modifier) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
-    val playing = s.simSpeedKmh > 0
+    val playing = s.simulating && s.simSpeedKmh > 0
     AnimatedContent(expanded, modifier, label = "sim") { open ->
         if (!open) {
             Row(
@@ -340,4 +305,71 @@ private fun SimPill(text: String, bg: Color, fg: Color, onClick: () -> Unit) {
         text, Modifier.clip(CircleShape).background(bg).clickable(onClick = onClick).padding(horizontal = 7.dp, vertical = 5.dp),
         fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1,
     )
+}
+
+/** iOS `collapsedRouteBar` with the card under it: folded by default so the map stays visible. */
+@Composable
+private fun RouteBar(engine: NavEngine, s: com.nhavo.govia.android.nav.NavState, modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val session = androidx.compose.runtime.remember { com.nhavo.govia.android.watch.WatchSession.get(context) }
+    val sending by session.isSending.collectAsState()
+    val status by session.status.collectAsState()
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
+    val vi = L10n.vietnamese
+    GoCard(modifier) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            s.alert?.let { a ->
+                Text(
+                    "${a.title} · ${NavText.distance(a.distanceMeters.toDouble())}",
+                    Modifier.fillMaxWidth(), color = scheme.error, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (expanded && !s.arrived) {
+                WatchModeQuickRow()
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GoPrimaryButton(
+                        if (sending) L("Đang gửi...", "Sending...") else L("Gửi lại sang đồng hồ", "Send to watch again"),
+                        onClick = session::resend, modifier = Modifier.weight(1f), enabled = !sending,
+                    )
+                    Box(
+                        Modifier.size(48.dp).clip(CircleShape).background(scheme.onSurface.copy(alpha = 0.07f)).clickable(onClick = engine::toggleMute),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(if (s.muted) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp, contentDescription = L("Giọng nói", "Voice"), Modifier.size(22.dp))
+                    }
+                }
+                status?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant, maxLines = 2) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val eta = remember(s.remainingSeconds.toLong() / 60) {
+                    java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date(System.currentTimeMillis() + (maxOf(60.0, s.remainingSeconds) * 1000).toLong()))
+                }
+                BarFigure(if (s.arrived) "--:--" else eta, L("Giờ đến", "ETA"), GoViaColors.Teal, Modifier)
+                BarFigure(NavText.duration(s.remainingSeconds, vi), L("Thời gian", "Time"), scheme.onSurface, Modifier.weight(1f))
+                BarFigure(NavText.distance(s.remainingMeters), L("Quãng đường", "Distance"), scheme.onSurface, Modifier.weight(1f))
+                Box(
+                    Modifier.size(38.dp).clip(CircleShape).background(scheme.onSurface.copy(alpha = 0.08f)).clickable { expanded = !expanded },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(if (expanded) Icons.Filled.KeyboardArrowDown else Icons.Filled.KeyboardArrowUp,
+                        contentDescription = if (expanded) L("Thu gọn", "Collapse") else L("Mở rộng", "Expand"), Modifier.size(22.dp))
+                }
+                Box(
+                    Modifier.size(38.dp).clip(CircleShape).background(GoViaColors.Danger).clickable(onClick = engine::cancel),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Filled.Close, contentDescription = L("Kết thúc dẫn đường", "End navigation"), Modifier.size(18.dp), tint = Color.White)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BarFigure(value: String, label: String, color: Color, modifier: Modifier) {
+    Column(modifier) {
+        Text(value, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    }
 }

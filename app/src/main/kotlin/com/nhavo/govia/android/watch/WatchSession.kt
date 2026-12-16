@@ -28,6 +28,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -101,6 +103,11 @@ class WatchSession private constructor(app: Application, private val engine: Nav
         scope.launch { engine.fix.collect { it?.let(::onFix) } }
         scope.launch { transport.incoming.collect(::onEvent) }
         scope.launch { settings.prefs.collect { live.options = liveOptions(it) } }
+        scope.launch {
+            // iOS `syncWatchSettingsNow` after each change in Settings: the watch shows it at once (a short pause groups
+            // quick changes, like dragging through options).
+            settings.prefs.drop(1).collectLatest { delay(300); syncSettingsNow() }
+        }
         scope.launch {
             // Pictures drawn with other settings are no longer valid.
             settings.prefs.map { listOf(it.config.hdStyle, it.config.zoom, it.config.wristOffsetDeg, it.config.watchShape, it.config.viewMode) }

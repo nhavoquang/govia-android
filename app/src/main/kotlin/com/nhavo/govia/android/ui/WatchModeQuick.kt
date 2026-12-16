@@ -52,7 +52,6 @@ fun WatchModeQuickRow(modifier: Modifier = Modifier) {
             modes.map(::modeLabel), modes.indexOf(c.viewMode).coerceAtLeast(0),
             { i ->
                 session.settings.update { it.copy(config = it.config.copy(viewMode = modes[i])) }
-                session.syncSettingsNow()
             },
             Modifier.weight(1f),
         )
@@ -76,7 +75,6 @@ fun WatchModeQuickRow(modifier: Modifier = Modifier) {
                         onClick = {
                             menu = false
                             session.settings.update { it.copy(config = it.config.copy(hdStyle = style)) }
-                            session.syncSettingsNow()
                         },
                     )
                 }

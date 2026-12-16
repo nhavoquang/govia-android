@@ -428,6 +428,16 @@ class NavEngine private constructor(private val app: Application) {
     private var simResumeKmh = 40.0
 
     fun simTogglePlay() {
+        if (!_state.value.simulating) {
+            // iOS: with the Test switch on, play takes over from GPS on the route being guided.
+            val route = _state.value.route ?: return
+            if (_state.value.phase != NavPhase.NAVIGATING) return
+            stopLocation()
+            if (_state.value.simSpeedKmh <= 0) _state.value = _state.value.copy(simSpeedKmh = if (simResumeKmh > 0) simResumeKmh else 40.0)
+            _state.value = _state.value.copy(simulating = true)
+            startSimulator(route)
+            return
+        }
         val now = _state.value.simSpeedKmh
         if (now > 0) { simResumeKmh = now; setSimSpeed(0.0) } else setSimSpeed(if (simResumeKmh > 0) simResumeKmh else 40.0)
     }
