@@ -569,8 +569,8 @@ object WatchPacker {
         }
 
         // Respect roadDetail on initial route payload (no water polygons in Light/Medium to avoid heavy fillStrips).
-        val minCls = if (roadDetail == 0) 2 else if (roadDetail == 1) 1 else 0
-        var roadBudget = if (roadDetail == 0) 45 else if (roadDetail == 1) 90 else 160
+        val minCls = if (roadDetail == 0) 1 else 0
+        var roadBudget = if (roadDetail == 0) 80 else if (roadDetail == 1) 130 else 200
         val startPt = route.route.firstOrNull() ?: XY(0, 0)
         val sx = startPt.x.toDouble()
         val sy = startPt.y.toDouble()
@@ -965,8 +965,8 @@ object WatchPacker {
         val minLon = center.lon - lonMargin
         val maxLon = center.lon + lonMargin
 
-        val minRoadCls = if (roadDetail == 0) 2 else if (roadDetail == 1) 1 else 0
-        val maxRoadPts = if (roadDetail == 0) 65 else if (roadDetail == 1) 125 else 220
+        val minRoadCls = if (roadDetail == 0) 1 else 0
+        val maxRoadPts = if (roadDetail == 0) 110 else if (roadDetail == 1) 180 else 280
         val vpByteBudget = if (roadDetail >= 2) 1450 else MAX_MESSAGE_BYTES
 
         // Single pass: clip nearby roads to the circle AND collect main + side label candidates.

@@ -72,26 +72,26 @@ Xhqvxw1
 {"t":"turns","k":0,"d":[["right",900,1,"Phố \"Hàng\" Trống \\ 40"],["left",900,3,"Phố \"Hàng\" Trống \\ 80"],["right",900,4,"Phố \"Hàng\" Trống \\ 120"],["left",900,6,"Phố \"Hàng\" Trống \\ 160"],["right",900,8,"Phố \"Hàng\" Trống \\ 200"],["left",900,9,"Phố \"Hàng\" Trống \\ 240"],["right",900,11,"Phố \"Hàng\" Trống \\ 280"],["left",900,12,"Phố \"Hàng\" Trống \\ 320"],["right",900,14,"Phố \"Hàng\" Trống \\ 360"],["arrive",120,15,"Hồ Hoàn Kiếm"]]}
 {"t":"route","k":0,"z":"00Wb20g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9Wb20"}
 {"t":"end","id":11}
-{"t":"roads","id":11,"k":0,"z":"4Y1uId1u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V6Y1pZ1m2u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V"}
+{"t":"roads","id":11,"k":0,"z":"4Y1uId1u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V2Y1hs1l2u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V6Y1dQW5u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V6Y1l7WAu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V"}
 == slim.rd1
 {"t":"start","v":2,"id":11,"o":[21.024500,105.841200],"m":9800,"s":1500,"n":2,"dst":"Hồ \"Gươm\" – Hoàn Kiếm, Hà Nội, Việt Nam ","md":"moto"}
 {"t":"turns","k":0,"d":[["right",900,1,"Phố \"Hàng\" Trống \\ 40"],["left",900,3,"Phố \"Hàng\" Trống \\ 80"],["right",900,4,"Phố \"Hàng\" Trống \\ 120"],["left",900,6,"Phố \"Hàng\" Trống \\ 160"],["right",900,8,"Phố \"Hàng\" Trống \\ 200"],["left",900,9,"Phố \"Hàng\" Trống \\ 240"],["right",900,11,"Phố \"Hàng\" Trống \\ 280"],["left",900,12,"Phố \"Hàng\" Trống \\ 320"],["right",900,14,"Phố \"Hàng\" Trống \\ 360"],["arrive",120,15,"Hồ Hoàn Kiếm"]]}
 {"t":"route","k":0,"z":"00Wb20g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9Wb20"}
 {"t":"end","id":11}
-{"t":"roads","id":11,"k":0,"z":"6y100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c26y100k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2g4s9k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b26u100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2"}
+{"t":"roads","id":11,"k":0,"z":"6y100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c26y100k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2g4s9k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b26u100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c24Y1fg3zAu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V2Y1hs1l2u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V"}
 == slim.rd2
 {"t":"start","v":2,"id":11,"o":[21.024500,105.841200],"m":9800,"s":1500,"n":2,"dst":"Hồ \"Gươm\" – Hoàn Kiếm, Hà Nội, Việt Nam ","md":"moto"}
 {"t":"turns","k":0,"d":[["right",900,1,"Phố \"Hàng\" Trống \\ 40"],["left",900,3,"Phố \"Hàng\" Trống \\ 80"],["right",900,4,"Phố \"Hàng\" Trống \\ 120"],["left",900,6,"Phố \"Hàng\" Trống \\ 160"],["right",900,8,"Phố \"Hàng\" Trống \\ 200"],["left",900,9,"Phố \"Hàng\" Trống \\ 240"],["right",900,11,"Phố \"Hàng\" Trống \\ 280"],["left",900,12,"Phố \"Hàng\" Trống \\ 320"],["right",900,14,"Phố \"Hàng\" Trống \\ 360"],["arrive",120,15,"Hồ Hoàn Kiếm"]]}
 {"t":"route","k":0,"z":"00Wb20g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9oZ2b2g4s9Wb20"}
 {"t":"end","id":11}
-{"t":"roads","id":11,"k":0,"z":"6y100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c26y100k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2g4s9k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b26u100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c24Y1fg3zAu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V2Y1hs1l2u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V0Y1hs1l2u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V6Y1xGm7u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V"}
+{"t":"roads","id":11,"k":0,"z":"6y100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c26y100k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2g4s9k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b26u100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c24Y1fg3zAu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V2Y1hs1l2u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V0Y1hs1l2u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V6Y1xGm7u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V6Y1l7WAu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V4Y1hs1l2u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V"}
 {"t":"water","id":11,"k":0,"z":"W1ul4uIn1k4z3m3v5i2j7Ux6Ph6l2b4v3f1Z4g1Z4c4v3i6l2y6Pk7Uw5i2-3m3"}
 == slim.long
 {"t":"start","v":2,"id":15,"o":[21.024500,105.841200],"m":25000,"s":2400,"n":2,"md":"moto"}
 {"t":"turns","k":0,"d":[["right",9000,0,"Giữa"],["arrive",16000,1,"Đích"]]}
 {"t":"route","k":0,"z":"00uwk1e2"}
 {"t":"end","id":15}
-{"t":"roads","id":15,"k":0,"z":"4Y1uId1u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V6Y1pZ1m2u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V"}
+{"t":"roads","id":15,"k":0,"z":"4Y1uId1u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V2Y1hs1l2u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V6Y1dQW5u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V6Y1l7WAu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V"}
 == pos
 {"t":"pos","id":12,"seq":1,"ts":1765000000,"ll":[21.02522,105.84238],"v":34,"h":90,"a":8,"off":0}
 {"t":"pos","id":7,"seq":42,"ts":1765000000,"ll":[21.02522,105.84239],"v":43,"h":90,"a":8,"off":1,"an":[140,60]}
@@ -100,10 +100,10 @@ Xhqvxw1
 {"t":"pos","id":9,"seq":77,"ts":1765000000123,"ll":[21.03268,105.84601],"v":54,"h":0,"a":5,"off":0,"s":1234,"td":56,"sl":50,"nsl":60,"m":1}
 {"t":"pos","id":9,"seq":78,"ts":1765000000,"ll":[21.02463,105.84134],"v":72,"h":45,"a":3,"off":2,"tn":"Ngắn"}
 == vp
-{"t":"vp","id":12,"r":"6m100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c24CfEj3u3W1y1Vu3W1y1Vu3W12IhOl3u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V66t3W5u3W1y1V","lbl":[[450,20,480,28,"Trần Hưng Đạo 3",0],[210,-44,240,-60,"152 Lý Tự Trọng",0]]}
-{"t":"vp","id":12,"r":"6g100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b248_9d1u3W1y1Vu3W1640m1y1G"}
+{"t":"vp","id":12,"r":"6m100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c24CfEj3u3W1y1Vu3W1y1Vu3W12IhOl3u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V66t3W5u3W1y1V0OtX1l7u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1","lbl":[[450,20,480,28,"Trần Hưng Đạo 3",0],[210,-44,240,-60,"152 Lý Tự Trọng",0],[150,-84,180,-100,"Trần Hưng Đạo 0",0]]}
+{"t":"vp","id":12,"r":"6g100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b22GhJt3u3W1y1Vu3W1y1Vu3W1y1Vy1G48h9W2u3W1y1Vu3W1640m1y1G","lbl":[[150,-60,180,-52,"152 Lý Tự Trọng",0]]}
 {"t":"vp","id":12,"r":"6W1md3m7k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c26U00k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1g5k1c26W1be1jKy1Gy1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vy1G4CZDW7u3W1y1Vu3W1y1Vu3W12KhOl3u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vy1G68Zh1mAy1Vu3W1y1V66WU_4u3W1y1V2Kdf1WBy1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V4QlM_Ly1Gy1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V0EpZ1WKu3W1y1Vu3W1y1Vu3W1y1V0Ql7_Eu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V","w":"Qul4uIp2u5n7e4ZI9n6z3p2t5g1Z4c4v3i6l2y6Pk7Uw5i2-3m3","g":"0011","lbl":[[2250,100,2280,108,"Trần Hưng Đạo 15",0],[2040,276,2070,260,"Trần Hưng Đạo 9",0],[2040,-4,2070,-20,"Trần Hưng Đạo 12",0],[1740,196,1770,180,"152 Lý Tự Trọng",0]],"poi":[[2100,150,2,104],[1800,150,1,202]]}
-{"t":"vp","id":12,"r":"6g100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b248_9d1u3W1y1Vu3W12EtIl3u3W1y1Vu3W1y1Vu3W1y1V","lbl":[]}
+{"t":"vp","id":12,"r":"6g100k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b2k1c2k1b248_9d1u3W1y1Vu3W12EtIl3u3W1y1Vu3W1y1Vu3W1y1V0IdQl2u3W1y1Vu3W1y1Vu3W1y1Vu3W1y1V","lbl":[]}
 {"t":"vp","id":12,"lbl":[]}
 {"t":"vp","id":12,"g":"00K9y1o1"}
 == reroute
