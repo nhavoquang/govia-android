@@ -1,0 +1,36 @@
+# GoVia Android – handoff (2026-12-16)
+
+Read this first in a new session. Owner rules: see `CLAUDE.md` (Vietnamese, short; no commit/push until NhaVo says "commit").
+
+## State
+- `main` = ae3b9e9 (2D Vector road detail raised). Play: Internal testing, versionCode 4 (922a4ba). The road-detail change needs a new build (versionCode 5) to reach Play.
+- Phone ↔ watch link WORKS (2026-12-16): Local APK and the Play internal-test app both connect to the watch `.bin`.
+
+## Identities (Huawei Wear Engine)
+| Item | Value |
+|---|---|
+| Package / AGC App ID | `com.nhavo.govia.android` / 120170551 (Wear Engine approved, DEVICE_MANAGER) |
+| Local APK + upload key | `3C:08:1B:19:…:63:49:78` (`D:\keys\govia-android-release.jks`, alias `govia`) |
+| Google Play signing key (in use) | `2A:4E:3A:74:94:1E:77:09:38:B6:D3:2D:E1:F2:95:67:04:68:88:6A:F1:E5:FD:BA:09:DB:3A:1B:0E:BF:F1:A9` |
+| Old Play key (replaced, unused) | `DB:60:8F:FB:…:0F:9C:F4` |
+| Watch fingerprint (secret `WATCH_FINGERPRINT`) | 130 hex, starts `04b8bf1f`; same value as iOS `WE_WATCH_FINGERPRINT_DEBUG`; fits debug `.bin` and AppGallery `.app` (same key `govia.p12`) |
+
+- All three SHA-256 are in AGC (Project settings > General information > Android app).
+- The watch must list the phone key too: watch `config.json` supportLists + `phone_config.js` PEERS hold 3C08 and 2A4E (watch 4ce4c82 / 1000093).
+- If Play ever changes the signing key again ("Thay đổi khoá"), add the new SHA-256 to AGC AND to the watch, then rebuild the watch.
+
+## Builds (GitHub Actions, manual)
+- "Android Local": APK signed 3C08 (`govia-local-apk` artifact).
+- "Android Release": AAB signed with the upload key; Play re-signs with 2A4E.
+- Secrets: `GOVIA_KEYSTORE_BASE64`, `GOVIA_KEYSTORE_PASSWORD`, `GOVIA_KEY_ALIAS`, `GOVIA_KEY_PASSWORD`, `WATCH_FINGERPRINT`.
+- To check which key a Play build really uses: Play Console > App bundle explorer > version > Downloads > "Signed, universal APK", read its v2/v3 signer.
+
+## Errors seen
+- 8 `SCOPE_UNAUTHORIZED`: the installed app's SHA-256 is not in AGC (this was the 2026-12-16 Play problem: Play used 2A4E, AGC only had DB60).
+- 206: phone/watch package or fingerprint mismatch.
+- Never tell the user to clear Huawei Health data: re-pairing wipes the sideloaded watch app.
+
+## Next
+1. Test Play app ↔ watch 1000093 both ways (2D HD pictures, settings from the watch).
+2. Build versionCode 5 with the road-detail change; test 2D Vector "Nhẹ" on a Fit 4 (watch draws max ~140 segments per road class, 80 on round).
+3. Older status notes: `docs/STATUS.md`, `docs/WEAR-ENGINE.md`.

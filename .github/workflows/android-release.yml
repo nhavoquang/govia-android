@@ -1,7 +1,7 @@
 name: Android Release (AAB for Google Play)
 # Product build. Manual run: Actions tab -> "Android Release" -> Run workflow.
 # Signed with the .jks as UPLOAD key (3C:08:1B:19...). After upload Google re-signs with the
-# Play App Signing key (SHA-256 DB:60:8F:FB...), which is also registered for Wear Engine.
+# Play App Signing key (SHA-256 2A:4E:3A:74..., upgraded; DB:60:8F:FB... is the old one), registered in AGC for Wear Engine.
 # Needs repo secrets: GOVIA_KEYSTORE_BASE64, GOVIA_KEYSTORE_PASSWORD, GOVIA_KEY_ALIAS, GOVIA_KEY_PASSWORD
 # Required for the huawei flavor to connect: WATCH_FINGERPRINT = the watch app's public signing key, the raw EC
 # point written as 130 hex digits starting with 04 (see WearConfig.fingerprintVariants). Not a SHA-256.
