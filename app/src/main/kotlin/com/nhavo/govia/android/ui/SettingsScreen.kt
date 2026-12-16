@@ -121,7 +121,6 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             if (c.roadDetail == WatchConfig.RoadDetail.FULL) {
                 GoSwitchRow(L("Khối nhà phẳng 2D (GT)", "2D building blocks (GT)"), c.showBlocks) { v -> cfg { it.copy(showBlocks = v) } }
                 GoSwitchRow(L("Cảnh báo camera / đèn đỏ (GT)", "Camera / signal alerts (GT)"), c.showAlerts) { v -> cfg { it.copy(showAlerts = v) } }
-                GoSwitchRow(L("Nút +/- trên mặt tròn 466", "+/- buttons on 466 round face"), c.showZoomCtrl) { v -> cfg { it.copy(showZoomCtrl = v) } }
             }
         }
 

@@ -146,7 +146,10 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier, bottomInset: Dp =
     // Tapping the Map tab: fly to where you are (only while nothing is chosen, so a route or place is not lost).
     LaunchedEffect(recenter, controller) {
         val c = controller ?: return@LaunchedEffect
-        if (recenter == 0 || nav.phase != NavPhase.IDLE || selected != null || !hasPermission()) return@LaunchedEffect
+        if (recenter == 0 || !hasPermission()) return@LaunchedEffect
+        // Navigating: back to the navigation camera at once (otherwise it only moves with the next GPS fix).
+        if (navigating) { engine.fix.value?.let { c.followNav(it) }; return@LaunchedEffect }
+        if (nav.phase != NavPhase.IDLE || selected != null) return@LaunchedEffect
         c.enableLocation(context)
         locate = LocateMode.FOLLOW
         c.applyLocate(LocateMode.FOLLOW)

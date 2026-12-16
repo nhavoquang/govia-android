@@ -56,6 +56,8 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
     private var seq = 0
     private var lockedHeading: Int? = null
     private var offConsecutive = 0
+    /** The rider has been on the route once (within 15 m) since it started (iOS `joinedRoute`). */
+    private var joinedRoute = false
     private var offState = 0
     private var offSinceMs: Long? = null
     private var deviationOrigin: LatLon? = null
@@ -177,6 +179,7 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
     }
 
     private fun resetOffRouteState() {
+        joinedRoute = false
         offConsecutive = 0
         offState = 0
         offSinceMs = null
@@ -232,7 +235,14 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
             }
             val seg = min(snap.seg, cum.size - 1)
             val traveledM = cum[seg] + hypot(snap.x - pts[min(snap.seg, pts.size - 1)].x, snap.y - pts[min(snap.seg, pts.size - 1)].y)
-            snappedTraveledM = traveledM.roundInt()
+            // Before the rider has been on the route once, they are on their way to its start: the routing can begin it
+            // on a road next to theirs (a rider indoors, a car park). Shown at the start, never taken for a wrong turn.
+            // More than 100 m away is off the route, as anywhere else (iOS 1.0.68).
+            var approaching = false
+            if (!joinedRoute) {
+                if (snap.dist <= 15) joinedRoute = true else if (snap.dist <= 100 && traveledM < 150) approaching = true
+            }
+            snappedTraveledM = if (approaching) 0 else traveledM.roundInt()
             val nextTurn = wRoute.turns.firstOrNull { cum[min(max(0, it.at), cum.size - 1)] > traveledM + 2.0 } ?: wRoute.turns.lastOrNull()
             if (nextTurn != null) {
                 val turnS = cum[min(max(0, nextTurn.at), cum.size - 1)]
@@ -281,7 +291,11 @@ class WatchLive(var options: LiveOptions = LiveOptions()) {
                     }
                 }
             } else if (acc <= 35) {
-                if (acc <= 25 && snap.dist > 22) {
+                // Standing still near the route is GPS noise, not a wrong turn.
+                val standing = approaching || (speedKmh < 6 && offState == 0 && snap.dist <= 80)
+                if (standing) {
+                    offConsecutive = 0
+                } else if (acc <= 25 && snap.dist > 22) {
                     offConsecutive += 1
                     if (offConsecutive >= 2) {
                         if (offState == 0) {

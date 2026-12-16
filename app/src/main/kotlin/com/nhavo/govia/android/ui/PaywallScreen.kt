@@ -138,10 +138,18 @@ fun PaywallScreen(onClose: () -> Unit) {
                     L("Đã hết 7 ngày dùng thử miễn phí.", "Your 7-day free trial has ended."), color = Color.Gray, style = MaterialTheme.typography.bodySmall,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = store::restorePurchases) { Text(L("Khôi phục mua hàng", "Restore Purchases"), color = teal) }
-                TextButton(onClick = { showTerms = true }) { Text(L("Điều khoản", "Terms"), color = teal) }
-                TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }) { Text(L("Bảo mật", "Privacy"), color = teal) }
+            // Three links on one line: tight padding, one line each (a narrow phone broke "Bảo mật" letter by letter).
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                val pad = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp)
+                TextButton(onClick = store::restorePurchases, contentPadding = pad) {
+                    Text(L("Khôi phục mua hàng", "Restore Purchases"), color = teal, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                }
+                TextButton(onClick = { showTerms = true }, contentPadding = pad) {
+                    Text(L("Điều khoản", "Terms"), color = teal, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                }
+                TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) }, contentPadding = pad) {
+                    Text(L("Bảo mật", "Privacy"), color = teal, fontSize = 13.sp, maxLines = 1, softWrap = false)
+                }
             }
         }
     }

@@ -65,6 +65,28 @@ class WatchLiveTest {
         assertEquals(0, l.onFix(fixAt(10.0, 0.0, acc = -1.0), 10_000, true).packets.size)
     }
 
+    @Test fun riderIndoorsNearTheStartIsNotOffRoute() {
+        val l = live()
+        // 40 m beside the start of the route (still inside a house), walking about: on the way to the route.
+        for (i in 0 until 6) {
+            val out = l.onFix(fixAt(5.0 + i, 40.0, speedMps = 2.0), 10_000L + i * 1_500, true)
+            assertTrue(out.packets.single().contains("\"off\":0"), out.packets.single())
+            assertFalse(out.reroute)
+        }
+        assertEquals(0, l.offRouteState)
+        // On the route once: from then on leaving it counts again.
+        l.onFix(fixAt(30.0, 2.0), 20_000, true)
+        l.onFix(fixAt(60.0, 40.0), 21_500, true)
+        assertTrue(l.onFix(fixAt(70.0, 40.0), 23_000, true).packets.single().contains("\"off\":1"))
+    }
+
+    @Test fun farFromTheStartIsStillOffRoute() {
+        val l = live()
+        val first = l.onFix(fixAt(5.0, 150.0), 10_000, true).reroute
+        val second = l.onFix(fixAt(6.0, 150.0), 11_500, true).reroute
+        assertTrue(first || second)
+    }
+
     @Test fun leavingTheRouteGoesOffThenRequestsOneReroute() {
         val l = live()
         // 30 m off: first fix only counts, second fix switches to off=1 with an anchor.

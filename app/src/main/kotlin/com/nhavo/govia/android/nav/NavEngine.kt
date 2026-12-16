@@ -310,7 +310,8 @@ class NavEngine private constructor(private val app: Application) {
         planJob?.cancel()
         planJob = scope.launch {
             try {
-                val r = router.route(LatLon(fix.lat, fix.lon), LatLon(dest.lat, dest.lon), s.mode, fix.bearing)
+                // Like the first route: a straight piece from the rider to where the router began it.
+                val r = RoutingService.joined(router.route(LatLon(fix.lat, fix.lon), LatLon(dest.lat, dest.lon), s.mode, fix.bearing), LatLon(fix.lat, fix.lon))
                 _state.value = _state.value.copy(routes = listOf(r), selected = 0, rerouted = true)
                 begin(r)
                 sim?.let { old -> sim = RouteSimulator().also { it.configure(r); it.speedKmh = old.speedKmh } }
