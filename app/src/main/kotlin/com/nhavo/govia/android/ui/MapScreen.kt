@@ -141,7 +141,9 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier, bottomInset: Dp =
         onDispose { lifecycle.removeObserver(observer) }
     }
 
-    LaunchedEffect(selected, controller) { controller?.showPlace(selected) }
+    // Fly to a chosen place only while no route is shown: once the routes are there, the camera shows the whole route
+    // (a late fly-to here zoomed into the destination and left the route under the route card).
+    LaunchedEffect(selected, controller) { if (nav.phase == NavPhase.IDLE) controller?.showPlace(selected) }
 
     // Tapping the Map tab: fly to where you are (only while nothing is chosen, so a route or place is not lost).
     LaunchedEffect(recenter, controller) {
