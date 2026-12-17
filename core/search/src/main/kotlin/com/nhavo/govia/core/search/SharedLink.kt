@@ -30,7 +30,11 @@ object SharedLink {
         val query: String? = null,
     )
 
-    /** The desktop page is the one known to carry the place-data link (see [follow]). */
+    /** The short link only redirects for a phone browser (a desktop one gets a page that redirects by script). */
+    private const val MOBILE_UA =
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+
+    /** The desktop Google Maps page is the one known to carry the place-data link (see [placeAnswer]). */
     private const val DESKTOP_UA =
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
@@ -263,6 +267,27 @@ object SharedLink {
 
     // MARK: Redirects
 
+    /**
+     * A "?q=name&ftid=..." page has no coordinates of the place itself; the desktop page preloads them from
+     * "/maps/preview/place?..." (a <link> in it). Returns that answer (or a desktop page with the place).
+     */
+    private suspend fun placeAnswer(page: String, pageUrl: String, http: HttpFetcher): String? {
+        val desktop = mapOf("User-Agent" to DESKTOP_UA, "Accept-Language" to "vi,en;q=0.8")
+        var link = previewLinkRe.find(page)?.groupValues?.get(1)
+        val host = runCatching { URI(pageUrl).host?.lowercase() }.getOrNull() ?: ""
+        if (link == null && host.contains("google.")) {
+            // The phone page may lack the link: load the same address as a desktop browser.
+            val d = runCatching { http.get(pageUrl, desktop, timeoutMs = 12_000, maxBytes = 1_500_000) }.getOrNull()
+            if (d == null || d.code != 200) return null
+            if (parseBody(d.body).place != null) return d.body
+            link = previewLinkRe.find(d.body)?.groupValues?.get(1)
+        }
+        if (link == null) return null
+        val previewUrl = runCatching { URI(pageUrl).resolve(link.replace("&amp;", "&")).toString() }.getOrNull() ?: return null
+        val answer = runCatching { http.get(previewUrl, desktop, timeoutMs = 10_000, maxBytes = 1_500_000) }.getOrNull()
+        return answer?.takeIf { it.code == 200 && placeData(it.body) != null }?.body
+    }
+
     private class Followed(val urls: List<String>, val body: String?)
 
     /** Follows short links (maps.app.goo.gl); returns every URL on the way and the final page. */
@@ -271,7 +296,7 @@ object SharedLink {
         if (!(host.contains("goo.gl") || host.contains("g.co") || host.contains("google.") || host.contains("maps.apple"))) {
             return Followed(emptyList(), null)
         }
-        val headers = mapOf("User-Agent" to DESKTOP_UA, "Accept-Language" to "vi,en;q=0.8")
+        val headers = mapOf("User-Agent" to MOBILE_UA, "Accept-Language" to "vi,en;q=0.8")
         val urls = mutableListOf<String>()
         var current = url
         var body: String? = null
@@ -291,13 +316,8 @@ object SharedLink {
             } else {
                 body = r.body
                 if (current !in urls && current != url) urls.add(current)
-                // A "?q=name&ftid=..." page has no coordinates of the place itself; it preloads them from
-                // "/maps/preview/place?..." (a <link> in the page). Read that answer too.
-                val link = previewLinkRe.find(r.body)?.groupValues?.get(1)
-                if (parseBody(r.body).place == null && link != null) {
-                    val previewUrl = runCatching { URI(current).resolve(link.replace("&amp;", "&")).toString() }.getOrNull()
-                    val answer = previewUrl?.let { runCatching { http.get(it, headers, timeoutMs = 10_000, maxBytes = 1_500_000) }.getOrNull() }
-                    if (answer != null && answer.code == 200 && placeData(answer.body) != null) body = answer.body + "\n" + r.body
+                if (parseBody(r.body).place == null) {
+                    placeAnswer(r.body, current, http)?.let { body = it + "\n" + r.body }
                 }
                 break
             }
