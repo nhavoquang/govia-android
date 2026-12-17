@@ -107,7 +107,7 @@ class WatchPicturePlan private constructor(
         return if (deg < 0) deg + 360 else deg
     }
 
-    fun picture(from: Double): Picture {
+    fun picture(from: Double, keepPrevHeading: Double? = null): Picture {
         // If `from` sits inside a turn or roundabout S-curve exit that straightens out ahead,
         // align the picture with the straight road ahead so the map and arrow are upright.
         var h = heading(from)
@@ -116,9 +116,14 @@ class WatchPicturePlan private constructor(
             val h2 = heading(from + 36)
             if (difference(h1, h2) <= 8 && difference(h, h1) > 5) h = h1
         }
-        // A multiple of 15 deg, the watch's turning step: two stitched pictures then turn by the same amount and the road
-        // meets at the join (iOS WatchPicturePlan, same change).
-        val up = turned(Math.round(turned(h, tiltDeg) / 15) * 15.0, 0.0)
+        // A multiple of 15 deg, the watch's turning step, with hysteresis against the previous strip so straight roads
+        // never flip back and forth across a 7.5 deg boundary between stitched strips.
+        val rawUp = turned(h, tiltDeg)
+        val up = if (keepPrevHeading != null && difference(rawUp, keepPrevHeading) <= 10) {
+            keepPrevHeading
+        } else {
+            turned(Math.round(rawUp / 15) * 15.0, 0.0)
+        }
         val rad = up * Math.PI / 180
         val mpp = geometry.metersPerPixel
         // The road leads to one side of a turned picture: start near the other side, or it would soon run out.
@@ -170,7 +175,8 @@ class WatchPicturePlan private constructor(
             for (p in _sent) if (p.start <= from + 2 && p.end > from) from = p.end
             if (from >= total - 1) return null
             if (_sent.count { it.start > s && it.start < from } >= AHEAD) return null
-            pic = picture(from)
+            val prevH = _sent.lastOrNull { abs(it.end - from) <= 2 }?.headingDeg
+            pic = picture(from, prevH)
             from = pic.end
         } while (pic.end < minEnd && pic.end < total - 1)
         val at = _sent.indexOfFirst { it.start > pic.start }

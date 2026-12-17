@@ -235,7 +235,8 @@ class PicturePipeline(
                 if (d < 75 * geometry.metersPerPixel && WatchPicturePlan.difference(h, heading) < 20) return
             }
             offAt = here to heading
-            pictureHeading = WatchPicturePlan.turned(heading, cfg.wristOffsetDeg.toDouble())
+            val rawOff = WatchPicturePlan.turned(heading, cfg.wristOffsetDeg.toDouble())
+            pictureHeading = WatchPicturePlan.turned(Math.round(rawOff / 15) * 15.0, 0.0)
             center = WatchPictureSupport.moved(here, pictureHeading, geometry.centerAhead * geometry.metersPerPixel)
             side = 0.0
             start = -1.0

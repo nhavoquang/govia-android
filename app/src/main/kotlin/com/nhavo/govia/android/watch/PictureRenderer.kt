@@ -15,11 +15,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.hypot
+import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.tan
 
 /**
  * Draws one big map picture for the watch ("2D HD"): direction of travel up, street names along the roads and the route
@@ -40,7 +44,7 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         val byteCount: Int get() = stream.sumOf { it.size }
     }
 
-    private class Road(val cls: Int, val name: String, val pts: List<PointF2>)
+    private class Road(val cls: Int, val name: String, val pts: List<PointF2>, val world: List<LatLon>)
     private class PointF2(val x: Float, val y: Float)
 
     private class Colors(style: WatchConfig.HdMapStyle) {
@@ -110,7 +114,7 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
             return if (RectF(x0 - 1, y0 - 1, x1 + 1, y1 + 1).let { RectF.intersects(it, visible) }) p else null
         }
         // Light: no service roads and alleys, like iOS. Medium and full: every street.
-        val roadList = map.roads.filter { level >= 1 || it.cls >= 1 }.map { Road(it.cls.coerceIn(0, 3), it.name.orEmpty(), it.points.map(::project)) }
+        val roadList = map.roads.filter { level >= 1 || it.cls >= 1 }.map { Road(it.cls.coerceIn(0, 3), it.name.orEmpty(), it.points.map(::project), it.points) }
         // Only the segments of a long route that pass near the picture.
         val nearby = RectF(visible).also { it.inset(-w.toFloat(), -h.toFloat()) }
         val routeParts = ArrayList<MutableList<PointF2>>()
@@ -150,11 +154,15 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         }
         strokeRoute(colors.routeEdge, 12f)
         strokeRoute(colors.route, 8.5f)
+        var pinPt: PointF2? = null
         route.lastOrNull()?.let { dest ->
             val pt = project(dest)
-            if (RectF(visible).also { it.inset(-20 * unit, -34 * unit) }.contains(pt.x, pt.y)) drawPin(cv, pt, unit, colors)
+            if (RectF(visible).also { it.inset(-20 * unit, -34 * unit) }.contains(pt.x, pt.y)) {
+                drawPin(cv, pt, unit, colors)
+                pinPt = pt
+            }
         }
-        drawNames(cv, roadList, w, h, unit, colors, maxNames = 3 + level)
+        drawNames(cv, roadList, routeParts, pinPt, w, h, unit, mpp, cosLat, colors, maxNames = 3 + level, ::project)
 
         val px = IntArray(w * h)
         bitmap.getPixels(px, 0, w, 0, 0, w, h)
@@ -189,43 +197,75 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         else -> raw
     }
 
-    private fun drawNames(cv: Canvas, roads: List<Road>, w: Int, h: Int, unit: Float, colors: Colors, maxNames: Int) {
+    private fun drawNames(
+        cv: Canvas, roads: List<Road>, routeParts: List<List<PointF2>>, pinPt: PointF2?,
+        w: Int, h: Int, unit: Float, mpp: Double, cosLat: Double, colors: Colors, maxNames: Int,
+        project: (LatLon) -> PointF2,
+    ) {
         val fill = Paint().apply { isAntiAlias = true; textSize = 10.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); color = colors.text }
         val halo = Paint(fill).apply { style = Paint.Style.STROKE; strokeWidth = 2.4f; strokeJoin = Paint.Join.ROUND; color = colors.halo }
-        val area = RectF(0f, 0f, w.toFloat(), h.toFloat()).also { it.inset(10 * unit, 10 * unit) }
+        val area = RectF(0f, 0f, w.toFloat(), h.toFloat()).also { it.inset(8 * unit, 8 * unit) }
         val th = fill.fontMetrics.let { it.descent - it.ascent }
+        val invCos = 1.0 / max(0.1, cosLat)
+        val stepM = 200.0 * invCos
         val places = ArrayList<Place>()
         val widths = HashMap<String, Float>()
         for (r in roads) {
             if (r.name.isEmpty()) continue
             val label = shortStreetName(r.name)
             val tw = widths.getOrPut(label) { fill.measureText(label) }
-            val run = longestStraightRun(r.pts, area) ?: continue
-            if (run.length >= tw + 6 * unit) {
-                // Keep labels horizontal when the road is nearly horizontal, otherwise neatly aligned.
-                val ang = if (abs(run.angle) < 0.35f) 0f else run.angle
-                places.add(Place(label, r.cls, run.mx, run.my, ang, run.length, tw, th))
+            val minWidthM = (tw + 6 * unit) * mpp * invCos
+            val padM = (tw / 2 + 4 * unit) * mpp * invCos
+            for (run in worldAnchors(r.world, minWidthM, padM, stepM, project)) {
+                if (area.contains(run.mx, run.my)) {
+                    places.add(Place(label, r.cls, run.mx, run.my, run.angle, run.length, tw, th))
+                }
             }
         }
-        // Biggest roads first, then the ones with most room.
-        places.sortWith(compareByDescending<Place> { it.cls }.thenByDescending { it.length })
+        // Deterministic world-space order across stitched pictures: road class, unclipped world length, then name.
+        places.sortWith(
+            compareByDescending<Place> { it.cls }
+                .thenByDescending { (it.length / 10f).toInt() }
+                .thenBy { it.name },
+        )
 
         class Disc(val x: Float, val y: Float, val r: Float)
         val taken = ArrayList<Disc>()
+        // Keep street labels strictly off the blue route line and destination pin.
+        val routeStep = 10 * unit
+        val routeR = 14 * unit
+        val routeBox = RectF(0f, 0f, w.toFloat(), h.toFloat()).also { it.inset(-routeR, -routeR) }
+        for (part in routeParts) {
+            for (i in 1 until part.size) {
+                val seg = clip(part[i - 1], part[i], routeBox) ?: continue
+                val d = hypot(seg.second.x - seg.first.x, seg.second.y - seg.first.y)
+                val steps = max(1, ceil((d / routeStep).toDouble()).toInt())
+                for (s in 0..steps) {
+                    val f = s.toFloat() / steps
+                    taken.add(Disc(seg.first.x + (seg.second.x - seg.first.x) * f, seg.first.y + (seg.second.y - seg.first.y) * f, routeR))
+                }
+            }
+        }
+        if (pinPt != null) {
+            taken.add(Disc(pinPt.x, pinPt.y - 22 * unit, 20 * unit))
+            taken.add(Disc(pinPt.x, pinPt.y, 12 * unit))
+        }
+
         val used = HashMap<String, MutableList<PointF2>>()
         var drawn = 0
         // 3 street names when light (as iOS), 4 medium, 5 full.
         for (p in places) {
             if (drawn >= maxNames) break
-            if (used[p.name]?.any { hypot(it.x - p.mx, it.y - p.my) < 320 * unit } == true) continue
-            // The text as a row of circles: cheap to test against other rotated texts.
+            if (used[p.name]?.any { hypot(it.x - p.mx, it.y - p.my) < 240 * unit } == true) continue
+            // The text as a row of circles: cheap to test against other rotated texts, route, and picture border.
             val r = p.th / 2
             val dx = cos(p.angle); val dy = sin(p.angle)
-            val n = max(1, kotlin.math.ceil(p.tw / r).toInt())
+            val n = max(1, ceil((p.tw / r).toDouble()).toInt())
             val circles = (0..n).map { i ->
                 val t = (i.toFloat() / n - 0.5f) * (p.tw - r)
                 Disc(p.mx + dx * t, p.my + dy * t, r)
             }
+            if (circles.any { c -> c.x - r < area.left || c.x + r > area.right || c.y - r < area.top || c.y + r > area.bottom }) continue
             if (circles.any { c -> taken.any { hypot(it.x - c.x, it.y - c.y) < it.r + r } }) continue
             taken.addAll(circles)
             used.getOrPut(p.name) { ArrayList() }.add(PointF2(p.mx, p.my))
@@ -242,37 +282,77 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
     }
 
     private class Run(val mx: Float, val my: Float, val angle: Float, val length: Float)
+    private class Merc(val x: Double, val y: Double)
 
-    /** The longest nearly straight part of a road inside [area]; the angle keeps the text upright. */
-    private fun longestStraightRun(pts: List<PointF2>, area: RectF): Run? {
-        var bestA: PointF2? = null; var bestB: PointF2? = null; var bestLen = 0f
-        var start: PointF2? = null
-        var end = PointF2(0f, 0f)
-        var dir = 0f
-        fun close() {
-            val s = start ?: return
-            val l = hypot(end.x - s.x, end.y - s.y)
-            if (l > bestLen) { bestLen = l; bestA = s; bestB = end }
-            start = null
-        }
-        for (i in 1 until pts.size) {
-            val seg = clip(pts[i - 1], pts[i], area)
-            if (seg == null) { close(); continue }
-            val d = atan2(seg.second.y - seg.first.y, seg.second.x - seg.first.x)
-            if (start != null) {
-                val turn = abs(atan2(sin(d - dir), cos(d - dir)))
-                if (turn > 0.28 || hypot(seg.first.x - end.x, seg.first.y - end.y) > 1) close()
+    private fun mercator(c: LatLon): Merc {
+        val x = c.lon * 111_319.490793
+        val latRad = c.lat.coerceIn(-85.0, 85.0) * Math.PI / 180.0
+        val y = ln(tan(Math.PI / 4.0 + latRad / 2.0)) * 6_378_137.0
+        return Merc(x, y)
+    }
+
+    /**
+     * World-anchored label positions along unclipped straight runs so adjacent stitched pictures place every street name
+     * at the exact same world coordinate instead of shifting with each picture's clip rectangle.
+     */
+    private fun worldAnchors(
+        world: List<LatLon>, minWidthM: Double, padM: Double, stepM: Double, project: (LatLon) -> PointF2,
+    ): List<Run> {
+        if (world.size < 2) return emptyList()
+        val w = world.map(::mercator)
+        val out = ArrayList<Run>()
+        var s0 = 0
+        var dir = 0.0
+        var hasRun = false
+        fun close(s1: Int) {
+            if (!hasRun || s1 <= s0) { hasRun = false; return }
+            hasRun = false
+            val dx = w[s1].x - w[s0].x; val dy = w[s1].y - w[s0].y
+            val len = hypot(dx, dy)
+            if (len < minWidthM) return
+            var ux = dx / len; var uy = dy / len
+            if (ux < 0 || (ux == 0.0 && uy < 0)) { ux = -ux; uy = -uy }
+            val count = s1 - s0 + 1
+            val ts = DoubleArray(count) { j -> w[s0 + j].x * ux + w[s0 + j].y * uy }
+            val tMin = min(ts[0], ts[count - 1]); val tMax = max(ts[0], ts[count - 1])
+            val lo = tMin + padM; val hi = tMax - padM
+            if (lo > hi) return
+            val targets = ArrayList<Double>()
+            var k = ceil(lo / stepM).toInt()
+            val kMax = floor(hi / stepM).toInt()
+            while (k <= kMax) { targets.add(k * stepM); k++ }
+            if (targets.isEmpty()) targets.add((tMin + tMax) / 2.0)
+            val pA = project(world[s0]); val pB = project(world[s1])
+            var angle = atan2(pB.y - pA.y, pB.x - pA.x)
+            if (angle > Math.PI / 2) angle -= Math.PI.toFloat() else if (angle <= -Math.PI / 2) angle += Math.PI.toFloat()
+            if (abs(angle) < 0.35f) angle = 0f
+            for (target in targets) {
+                for (j in 1 until count) {
+                    val t0 = ts[j - 1]; val t1 = ts[j]
+                    if ((t0 <= target && target <= t1) || (t1 <= target && target <= t0)) {
+                        val denom = t1 - t0
+                        val f = if (abs(denom) > 1e-6) (target - t0) / denom else 0.5
+                        val a = world[s0 + j - 1]; val b = world[s0 + j]
+                        val coord = LatLon(a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f)
+                        val mid = project(coord)
+                        out.add(Run(mid.x, mid.y, angle, len.toFloat()))
+                        break
+                    }
+                }
             }
-            if (start == null) { start = seg.first; dir = d }
-            end = seg.second
         }
-        close()
-        val a = bestA ?: return null
-        val b = bestB ?: return null
-        if (bestLen <= 1f) return null
-        var angle = atan2(b.y - a.y, b.x - a.x)
-        if (angle > Math.PI / 2) angle -= Math.PI.toFloat() else if (angle <= -Math.PI / 2) angle += Math.PI.toFloat()
-        return Run((a.x + b.x) / 2, (a.y + b.y) / 2, angle, bestLen)
+        for (i in 1 until w.size) {
+            val sx = w[i].x - w[i - 1].x; val sy = w[i].y - w[i - 1].y
+            if (hypot(sx, sy) < 0.5) continue
+            val d = atan2(sy, sx)
+            if (hasRun) {
+                val turn = abs(atan2(sin(d - dir), cos(d - dir)))
+                if (turn > 0.28) close(i - 1)
+            }
+            if (!hasRun) { s0 = i - 1; dir = d; hasRun = true }
+        }
+        close(w.size - 1)
+        return out
     }
 
     /** The part of a segment inside [r] (Liang-Barsky). */
