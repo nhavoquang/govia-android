@@ -116,7 +116,9 @@ class WatchPicturePlan private constructor(
             val h2 = heading(from + 36)
             if (difference(h1, h2) <= 8 && difference(h, h1) > 5) h = h1
         }
-        val up = turned(h, tiltDeg)
+        // A multiple of 15 deg, the watch's turning step: two stitched pictures then turn by the same amount and the road
+        // meets at the join (iOS WatchPicturePlan, same change).
+        val up = turned(Math.round(turned(h, tiltDeg) / 15) * 15.0, 0.0)
         val rad = up * Math.PI / 180
         val mpp = geometry.metersPerPixel
         // The road leads to one side of a turned picture: start near the other side, or it would soon run out.
