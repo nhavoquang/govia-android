@@ -18,6 +18,9 @@ object SharedLink {
 
         /** No coordinates in the link: try these queries in order, preferring hits near [near]. */
         data class Search(val queries: List<String>, val near: GeoPoint?) : Result
+
+        /** A short Plus Code ("W3FH+5R Gio Linh, Quang Tri"): needs a nearby point, found from [locality] or where you are. */
+        data class ShortPlusCode(val code: String, val locality: String?, val name: String) : Result
     }
 
     data class Parsed(
@@ -27,20 +30,25 @@ object SharedLink {
         val query: String? = null,
     )
 
-    private const val MOBILE_UA =
-        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+    /** The desktop page is the one known to carry the place-data link (see [follow]). */
+    private const val DESKTOP_UA =
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
     private val pinRe = Regex("""!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)""")
     private val viewportRe = Regex("""@(-?\d+\.\d+),(-?\d+\.\d+)""")
-    private val centerRe = Regex("""center=(-?\d+\.\d+),(-?\d+\.\d+)""")
+    private val centerRe = Regex("""center=(-?\d+\.\d+),(-?\d+\.\d+)(?:&amp;|&)zoom=(\d+)""")
+    private val placeDataRe = Regex("""\[null,null,(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)]""")
+    private val fullPlusRe = Regex(""""([23456789CFGHJMPQRV][23456789CFGHJMPQRVWX]{7}\+[23456789CFGHJMPQRVWX]{2,7})[" ]""")
+    private val previewLinkRe = Regex("""<link href="(/maps/preview/place\?[^"]+)"""")
     private val placeNameRe = Regex("""/place/([^/@?]+)""")
-    private val pairRe = Regex("""^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$""")
+    private val pairRe = Regex("""^\s*(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)\s*$""")
     private val urlRe = Regex("""https?://[^\s<>"]+""")
     private val metaNameRe = Regex("""<meta content="([^"]+)" itemprop="name""" + "\"")
     private val ogTitleRe = Regex("""property="og:title" content="([^"]+)"""")
 
-    /** True when the text looks like a shared map link or plain coordinates. */
-    fun looksShared(text: String): Boolean = firstUrl(text) != null || coordinatePair(text) != null
+    /** True when the text looks like a shared map link, plain coordinates or a Plus Code. */
+    fun looksShared(text: String): Boolean =
+        firstUrl(text) != null || coordinatePair(text) != null || PlusCode.find(text) != null
 
     suspend fun resolve(text: String, http: HttpFetcher, sharedPlaceLabel: String = "Điểm đã chia sẻ"): Result? {
         val lines = text.split(Regex("\r\n|\r|\n")).map { it.trim() }.filter { it.isNotEmpty() }
@@ -49,6 +57,17 @@ object SharedLink {
 
         val url = firstUrl(text)
         coordinatePair(text)?.let { pair -> if (url == null) return Result.Place(sharedPlaceLabel, pair) }
+        // A Plus Code in the text is the exact spot: no need to search by name.
+        val plus = PlusCode.find(textLines.joinToString("\n"))
+        fun plusResult(name: String): Result? {
+            if (plus == null) return null
+            if (plus.isFull) PlusCode.decode(plus.code)?.let { return Result.Place(name, it) }
+            return Result.ShortPlusCode(plus.code, plus.locality, name)
+        }
+        if (url == null && plus != null) {
+            val name = textLines.firstOrNull { PlusCode.find(it) == null } ?: textLines.firstOrNull() ?: sharedPlaceLabel
+            return plusResult(name)
+        }
         if (url == null) {
             return if (textLines.isEmpty()) null else Result.Search(queries(sharedName, textLines, null), null)
         }
@@ -81,6 +100,7 @@ object SharedLink {
         val label = name.ifEmpty { sharedPlaceLabel }
         if (pinned != null) return Result.Place(label, pinned)
         if (placeViewport != null) return Result.Place(label, placeViewport)
+        plusResult(label)?.let { return it }
 
         val list = queries(name, textLines, query)
         if (list.isNotEmpty()) return Result.Search(list, viewport)
@@ -140,9 +160,13 @@ object SharedLink {
     /** Reads coordinates from a Google Maps HTML page. */
     fun parseBody(body: String): Parsed {
         val text = body.replace("%2C", ",").replace("\\u0026", "&")
-        // The preview image (og:image staticmap) is centred on the place; it comes first in the page.
-        var place = centerRe.find(text)?.let { coordinate(it.groupValues[1], it.groupValues[2]) }
+        // The preview image (og:image staticmap) is centred on the place, but only on a place page (zoom 15+).
+        // A "?q=name&ftid=..." page has a zoom-13 image centred on a guess from your IP address: not the place.
+        var place = centerRe.find(text)
+            ?.takeIf { (it.groupValues[3].toIntOrNull() ?: 0) >= 15 }
+            ?.let { coordinate(it.groupValues[1], it.groupValues[2]) }
         if (place == null) place = pinRe.find(text)?.let { coordinate(it.groupValues[1], it.groupValues[2]) }
+        if (place == null) place = placeData(text)
         val viewport = viewportRe.find(text)?.let { coordinate(it.groupValues[1], it.groupValues[2]) }
         var name: String? = null
         val m = metaNameRe.find(text) ?: ogTitleRe.find(text)
@@ -151,6 +175,15 @@ object SharedLink {
             if (n.isNotEmpty() && n != "Google Maps") name = n
         }
         return Parsed(place = place, viewport = viewport, name = name)
+    }
+
+    /**
+     * The place itself in Google's place data ("/maps/preview/place" answer):
+     * "[null,null,16.9229933,107.0795127]", or its full Plus Code "7P89W3FH+5R".
+     */
+    fun placeData(text: String): GeoPoint? {
+        placeDataRe.find(text)?.let { m -> coordinate(m.groupValues[1], m.groupValues[2])?.let { return it } }
+        return fullPlusRe.find(text)?.let { PlusCode.decode(it.groupValues[1]) }
     }
 
     fun parse(url: String): Parsed {
@@ -191,7 +224,7 @@ object SharedLink {
     fun firstUrl(text: String): String? =
         urlRe.find(text)?.value?.trimEnd('.', ',', ';', ')', '!', '?')
 
-    /** "21.0287, 105.8522" -> point. */
+    /** "21.0287, 105.8522" (Google Maps > copy coordinates) or "21.0287 105.8522" -> point. */
     fun coordinatePair(text: String): GeoPoint? {
         val m = pairRe.find(text) ?: return null
         return coordinate(m.groupValues[1], m.groupValues[2])
@@ -238,13 +271,13 @@ object SharedLink {
         if (!(host.contains("goo.gl") || host.contains("g.co") || host.contains("google.") || host.contains("maps.apple"))) {
             return Followed(emptyList(), null)
         }
-        val headers = mapOf("User-Agent" to MOBILE_UA, "Accept-Language" to "vi,en;q=0.8")
+        val headers = mapOf("User-Agent" to DESKTOP_UA, "Accept-Language" to "vi,en;q=0.8")
         val urls = mutableListOf<String>()
         var current = url
         var body: String? = null
         for (hop in 0 until 10) {
             val r = try {
-                http.get(current, headers, timeoutMs = 12_000)
+                http.get(current, headers, timeoutMs = 12_000, maxBytes = 1_500_000)
             } catch (e: Exception) {
                 break
             }
@@ -258,6 +291,14 @@ object SharedLink {
             } else {
                 body = r.body
                 if (current !in urls && current != url) urls.add(current)
+                // A "?q=name&ftid=..." page has no coordinates of the place itself; it preloads them from
+                // "/maps/preview/place?..." (a <link> in the page). Read that answer too.
+                val link = previewLinkRe.find(r.body)?.groupValues?.get(1)
+                if (parseBody(r.body).place == null && link != null) {
+                    val previewUrl = runCatching { URI(current).resolve(link.replace("&amp;", "&")).toString() }.getOrNull()
+                    val answer = previewUrl?.let { runCatching { http.get(it, headers, timeoutMs = 10_000, maxBytes = 1_500_000) }.getOrNull() }
+                    if (answer != null && answer.code == 200 && placeData(answer.body) != null) body = answer.body + "\n" + r.body
+                }
                 break
             }
         }

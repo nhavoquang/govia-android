@@ -17,6 +17,7 @@ import com.nhavo.govia.core.search.PlaceSearch
 import com.nhavo.govia.core.search.RecentPlaces
 import com.nhavo.govia.core.search.SavedPlace
 import com.nhavo.govia.core.search.SavedPlaces
+import com.nhavo.govia.core.search.PlusCode
 import com.nhavo.govia.core.search.SharedLink
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -150,6 +151,27 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
                             _suggestions.value = found.take(5)
                             _message.value = L("Chọn đúng địa điểm trong danh sách.", "Pick the right place from the list.")
                         }
+                    }
+                }
+                is SharedLink.Result.ShortPlusCode -> {
+                    pickedText = resolved.name
+                    query.value = resolved.name
+                    _busy.value = true
+                    // The town after the code ("Gio Linh, Quang Tri") gives the reference point; else where you are.
+                    var reference: GeoPoint? = userLocation
+                    resolved.locality?.let { locality ->
+                        val parts = locality.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                        val queries = listOf(locality) + parts.indices.drop(1).map { parts.drop(it).joinToString(", ") }
+                        searcher().searchCascade(queries, null).firstOrNull()?.let { reference = GeoPoint(it.lat, it.lon) }
+                    }
+                    _busy.value = false
+                    val spot = reference?.let { PlusCode.recover(resolved.code, it) }
+                    if (spot != null) {
+                        pick(Place(resolved.name, resolved.code, spot.lat, spot.lon))
+                    } else {
+                        _message.value = L(
+                            "Mã ${resolved.code} cần tên huyện/tỉnh đi kèm (vd: ${resolved.code} Gio Linh, Quảng Trị) hoặc bật định vị.",
+                            "${resolved.code} needs a town after it (e.g. ${resolved.code} Gio Linh, Quang Tri) or location access.")
                     }
                 }
                 null -> {
