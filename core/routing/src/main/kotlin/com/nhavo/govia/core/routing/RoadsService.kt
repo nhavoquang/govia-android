@@ -223,6 +223,8 @@ class RoadsService(
         val unnamed = ArrayList<Pair<RoadLine, List<Pair<Double, Double>>>>()
         val water = ArrayList<WaterArea>()
         val green = ArrayList<WaterArea>()
+        val waterways = ArrayList<RoadLine>()
+        val railways = ArrayList<RoadLine>()
         val places = ArrayList<MapPlace>()
         val seenPlaces = HashSet<String>()
 
@@ -235,6 +237,12 @@ class RoadsService(
             }
             for (g in parsed.green) {
                 if (g.points.map(::toMeters).any { it.first >= minX - 280 && it.first <= maxX + 280 && it.second >= minY - 280 && it.second <= maxY + 280 }) green.add(g)
+            }
+            for (w in parsed.waterways) {
+                if (lineNearRoute(w.points.map(::toMeters), max(roadRadius, 300.0))) waterways.add(w)
+            }
+            for (rl in parsed.railways) {
+                if (lineNearRoute(rl.points.map(::toMeters), max(roadRadius, 260.0))) railways.add(rl)
             }
             for (p in parsed.places) {
                 if (!seenPlaces.add(p.kind + ":" + p.name)) continue
@@ -255,7 +263,7 @@ class RoadsService(
             }
             if (!covered) roads.add(road)
         }
-        return MapFeatures(roads, water, green, places)
+        return MapFeatures(roads, water, green, places, waterways, railways)
     }
 
     // MARK: Overpass

@@ -1126,10 +1126,73 @@ object WatchPacker {
             }
         }
 
+        // Lightweight 1-stroke waterways (cls 0 stream, 1 river/canal) & railways (cls 2) in `"rv"` for 2D Vector Level A.
+        val rvZ = StringBuilder()
+        if (features.waterways.isNotEmpty() || features.railways.isNotEmpty()) {
+            val rvCands = ArrayList<RoadCandidate>()
+            fun collectExtra(lines: List<RoadLine>, clsFor: (RoadLine) -> Int) {
+                for (line in lines) {
+                    if (line.points.size < 2) continue
+                    var eMinLat = Double.MAX_VALUE; var eMaxLat = -Double.MAX_VALUE
+                    var eMinLon = Double.MAX_VALUE; var eMaxLon = -Double.MAX_VALUE
+                    for (pt in line.points) {
+                        if (pt.lat < eMinLat) eMinLat = pt.lat
+                        if (pt.lat > eMaxLat) eMaxLat = pt.lat
+                        if (pt.lon < eMinLon) eMinLon = pt.lon
+                        if (pt.lon > eMaxLon) eMaxLon = pt.lon
+                    }
+                    if (!(eMaxLat >= minLat && eMinLat <= maxLat && eMaxLon >= minLon && eMinLon <= maxLon)) continue
+                    val proj = line.points.map { project(it, origin) }
+                    val cur = ArrayList<P>()
+                    fun flushExtra() {
+                        if (cur.size < 2) { cur.clear(); return }
+                        val idx = simplifyIndices(cur, 10.0)
+                        if (idx.size < 2) { cur.clear(); return }
+                        val simp = idx.map { cur[it] }
+                        var best = Double.MAX_VALUE
+                        for (p in simp) best = min(best, hypot(p.x - cx, p.y - cy))
+                        val ints = simp.take(18).map { it.toXY() }
+                        if (ints.size >= 2) rvCands.add(RoadCandidate(clsFor(line), best, ints))
+                        cur.clear()
+                    }
+                    for (i in proj.indices) {
+                        val p = proj[i]
+                        if ((p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy) <= r2) {
+                            if (cur.isEmpty() && i > 0) cur.add(proj[i - 1])
+                            cur.add(p)
+                        } else if (cur.isNotEmpty()) {
+                            cur.add(p)
+                            flushExtra()
+                        }
+                    }
+                    flushExtra()
+                }
+            }
+            collectExtra(features.waterways) { if (it.cls >= 1) 1 else 0 }
+            collectExtra(features.railways) { 2 }
+            rvCands.sortBy { it.dist }
+            var rp = XY(0, 0)
+            var rPts = 0
+            for (item in rvCands) {
+                if (rPts >= 48) continue
+                val piece = StringBuilder(encodeInt(item.cls) + encodeInt(item.pts.size))
+                var p = rp
+                for (pt in item.pts) {
+                    piece.append(encodeInt(pt.x - p.x)).append(encodeInt(pt.y - p.y))
+                    p = pt
+                }
+                if (rvZ.length + piece.length > 160) break
+                rvZ.append(piece)
+                rp = p
+                rPts += item.pts.size
+            }
+        }
+        val rvExtra = if (rvZ.isEmpty()) "" else ",\"rv\":\"$rvZ\""
+
         val greyExtra = if (greyZ != null) ",\"g\":\"$greyZ\"" else ""
         val roadCharBudget = max(
             0,
-            vpByteBudget - 64 - graphemeCount(waterZ) - graphemeCount(greyExtra) - graphemeCount(lblExtra) - graphemeCount(gtExtra),
+            vpByteBudget - 64 - graphemeCount(waterZ) - graphemeCount(greyExtra) - graphemeCount(lblExtra) - graphemeCount(gtExtra) - rvExtra.length,
         )
         val roadZ = StringBuilder()
         var prev = XY(0, 0)
@@ -1147,10 +1210,11 @@ object WatchPacker {
             prev = p
             usedPoints += item.pts.size
         }
-        if (roadZ.isEmpty() && waterZ.isEmpty() && greyZ == null && lblExtra.isEmpty() && gtExtra.isEmpty()) return null
+        if (roadZ.isEmpty() && waterZ.isEmpty() && rvZ.isEmpty() && greyZ == null && lblExtra.isEmpty() && gtExtra.isEmpty()) return null
         val out = StringBuilder("{\"t\":\"vp\",\"id\":$routeId")
         if (roadZ.isNotEmpty()) out.append(",\"r\":\"").append(roadZ).append('"')
         if (waterZ.isNotEmpty()) out.append(",\"w\":\"").append(waterZ).append('"')
+        if (rvExtra.isNotEmpty()) out.append(rvExtra)
         if (greyZ != null) out.append(",\"g\":\"").append(greyZ).append('"')
         if (lblExtra.isNotEmpty()) out.append(lblExtra)
         if (gtExtra.isNotEmpty()) out.append(gtExtra)
