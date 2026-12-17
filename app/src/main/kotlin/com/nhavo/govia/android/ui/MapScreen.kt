@@ -162,6 +162,7 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier, bottomInset: Dp =
     LaunchedEffect(nav.routes, nav.selected, controller) { controller?.showRoutes(nav.routes, nav.selected) }
     LaunchedEffect(nav.phase, nav.routes, controller) {
         val c = controller ?: return@LaunchedEffect
+        c.setNavigating(nav.phase == NavPhase.NAVIGATING)
         if (nav.phase == NavPhase.CHOOSING) {
             c.showPlace(null)
             // Following the location would pull the camera away from the route at once.
@@ -172,7 +173,6 @@ fun MapScreen(vm: MapViewModel, modifier: Modifier = Modifier, bottomInset: Dp =
             val top = with(density) { 90.dp.roundToPx() }
             nav.route?.let { c.fitRoute(it, topPaddingPx = top, bottomPaddingPx = bottom) }
         }
-        c.setNavigating(nav.phase == NavPhase.NAVIGATING)
         if (nav.phase == NavPhase.IDLE) c.showPlace(selected)
     }
     LaunchedEffect(fix, navigating) { if (navigating) fix?.let { controller?.followNav(it) } }

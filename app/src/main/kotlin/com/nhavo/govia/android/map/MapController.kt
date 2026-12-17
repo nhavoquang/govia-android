@@ -188,10 +188,16 @@ class MapController(private val map: MapLibreMap) {
         map.animateCamera(CameraUpdateFactory.newLatLngBounds(b.build(), 0.0, 0.0, side, topPaddingPx, side, bottomPaddingPx), 700)
     }
 
+    private var wasNavigating = false
+
     /** Navigation mode: our own position dot replaces the blue puck (the simulator has no real GPS). */
     fun setNavigating(on: Boolean) {
         if (locationReady) map.locationComponent.isLocationComponentEnabled = !on
-        if (!on) {
+        val leaving = !on && wasNavigating
+        wasNavigating = on
+        // Only when navigation ends: flatten the camera. Doing it at every call cancelled the route fit of the
+        // route choice (the camera stayed zoomed on the destination).
+        if (leaving) {
             style?.getSourceAs<GeoJsonSource>(NAVPOS_SOURCE)?.setGeoJson(FeatureCollection.fromFeatures(emptyList<Feature>()))
             val cur = map.cameraPosition
             map.animateCamera(
