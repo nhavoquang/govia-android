@@ -38,15 +38,15 @@ class WatchPicturePlan private constructor(
             const val SIDE_MARGIN = 84.0
             /** The picture can slide this far forward ... */
             const val FORWARD_ROOM = 168.0
-            /** ... and this far back. */
-            const val BACK_ROOM = 48.0
+            /** ... and this far back (deep coverage behind the arrow even when rotated on turns). */
+            const val BACK_ROOM = 72.0
             /** The watch arrow sits at 63 % of the screen height; the bottom 138 px is covered by the opaque turn panel. */
             const val ARROW_AT = 0.63
             const val PANEL_HEIGHT = 138.0
 
-            /** Width multiple of 48 so BOTH scale=2 (W/2) and scale=1.5 (W*2/3) are multiples of 8 pixels (GT 5 Pro GPU stride). */
+            /** Width multiple of 64 so scale=2 (W/2) is a multiple of 32 pixels (64-byte GT 5 Pro GPU stride). */
             fun of(screenWidth: Int, screenHeight: Int, visibleHeightM: Double, tilted: Boolean = false): Geometry {
-                val width = (screenWidth + (2 * SIDE_MARGIN).toInt() + 24) / 48 * 48
+                val width = (screenWidth + (2 * SIDE_MARGIN).toInt() + 32) / 64 * 64
                 val riderY = screenHeight * ARROW_AT + FORWARD_ROOM
                 val visibleBehind = if (tilted) screenHeight * (1 - ARROW_AT)
                 else max(60.0, screenHeight * (1 - ARROW_AT) - PANEL_HEIGHT + 16)
@@ -59,7 +59,7 @@ class WatchPicturePlan private constructor(
             fun first(screenWidth: Int, screenHeight: Int, visibleHeightM: Double): Geometry {
                 val ahead = screenHeight * ARROW_AT + 64
                 val behind = 84.0
-                return Geometry((screenWidth + 24 + 24) / 48 * 48, (ahead + behind + 6).toInt() / 12 * 12,
+                return Geometry((screenWidth + 24 + 32) / 64 * 64, (ahead + behind + 6).toInt() / 12 * 12,
                     visibleHeightM / screenHeight, (ahead - behind) / 2)
             }
         }

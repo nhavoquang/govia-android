@@ -80,10 +80,11 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         center: LatLon, headingDeg: Double, metersPerPixel: Double, width: Int, height: Int, style: WatchConfig.HdMapStyle,
         route: List<LatLon>, scale: Double = WatchPictureSupport.FULL_SCALE.toDouble(), waitMs: Long = 10_000, partial: Boolean = false,
     ): Output? {
-        // Width multiple of 8 pixels (16-byte RGB565 row stride) so the GPU never pads rows.
+        // Width multiple of 32 pixels (64-byte RGB565 row stride) so Huawei GT 5 Pro GPU never pads/shears rows
+        // at either scale=2 (w=288/320) or scale=1.5 (w=384/416, outW = w*3/2 exact multiple of 48).
         val hiRes = abs(scale - WatchPictureSupport.HI_RES_SCALE) < 0.05
         val effScale = if (hiRes) WatchPictureSupport.HI_RES_SCALE else max(1.0, Math.round(scale).toDouble())
-        val w = max(8, (((width / effScale) + 4) / 8).toInt() * 8)
+        val w = max(32, (((width / effScale) + 16) / 32).toInt() * 32)
         val h = max(2, (((height / effScale) + 1) / 2).toInt() * 2)
         val outW = Math.round(w * effScale).toInt()
         val outH = Math.round(h * effScale).toInt()
