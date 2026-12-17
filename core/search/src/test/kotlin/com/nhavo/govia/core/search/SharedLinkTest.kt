@@ -120,4 +120,19 @@ class SharedLinkTest {
         assertEquals(SharedLink.Result.Place("Bách hoá Xanh Gio Linh", GeoPoint(16.9229933, 107.0795127)), r)
         assertNull(SharedLink.parseBody(page).place)
     }
+
+    /** Android share link: /maps/place/NAME/data=...!1s<ftid> and pages without the place-data link: ask by the place id. */
+    @Test fun asksByPlaceIdWhenPagesLackIt() = runTest {
+        val place = "https://www.google.com/maps/place/B%C3%A1ch+ho%C3%A1+Xanh/data=!4m2!3m1!1s0x3140e90003e0ed37:0x90abd692a49cd728!18m1!1e1?entry=gps"
+        val byId = "https://www.google.com/maps?ftid=0x3140e90003e0ed37:0x90abd692a49cd728&hl=vi"
+        val http = FakeHttp(mapOf(
+            "https://maps.app.goo.gl/5o5r" to HttpResponse(302, place, ""),
+            place to HttpResponse(200, null, "<html>phone page</html>"),
+            byId to HttpResponse(200, null, """<link href="/maps/preview/place?pb=!1s0x3140" as="fetch">"""),
+            "https://www.google.com/maps/preview/place?pb=!1s0x3140" to HttpResponse(200, null, "[null,null,16.9229933,107.0795127]"),
+        ))
+        val r = SharedLink.resolve("https://maps.app.goo.gl/5o5r", http)
+        assertEquals(SharedLink.Result.Place("Bách hoá Xanh", GeoPoint(16.9229933, 107.0795127)), r)
+        assertTrue(SharedLink.lastTrace.last() == "place found")
+    }
 }

@@ -59,6 +59,7 @@ fun SearchOverlay(vm: MapViewModel) {
     val saved by vm.saved.collectAsState()
     val recents by vm.recents.collectAsState()
     val selected by vm.selected.collectAsState()
+    val clipboard by vm.clipboardOffer.collectAsState()
     val focus = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
 
@@ -88,6 +89,19 @@ fun SearchOverlay(vm: MapViewModel) {
                     unfocusedContainerColor = androidx.compose.ui.graphics.Color.Transparent,
                 ),
             )
+        }
+
+        clipboard?.let { text ->
+            // "Search what you copied?" after copying a Google Maps link / Plus Code / coordinates.
+            GoCard(shape = RoundedCornerShape(20.dp)) { Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                    Text(L("Tìm địa điểm vừa chép?", "Search the place you copied?"), style = MaterialTheme.typography.bodyMedium)
+                    Text(text.replace('\n', ' '), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                androidx.compose.material3.TextButton(onClick = { focus.clearFocus(); vm.acceptClipboard() }) { Text(L("Tìm", "Search")) }
+                IconButton(onClick = vm::dismissClipboard) { Icon(Icons.Filled.Close, contentDescription = L("Đóng", "Dismiss")) }
+            } }
         }
 
         message?.let { text ->

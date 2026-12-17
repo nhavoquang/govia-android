@@ -50,6 +50,15 @@ object SharedLink {
     private val metaNameRe = Regex("""<meta content="([^"]+)" itemprop="name""" + "\"")
     private val ogTitleRe = Regex("""property="og:title" content="([^"]+)"""")
 
+    /** Steps of the last link resolution (status codes, hosts), shown in the app's log to find out why a link failed. */
+    @Volatile var lastTrace: List<String> = emptyList()
+        private set
+    private val trace = java.util.Collections.synchronizedList(mutableListOf<String>())
+    private fun note(step: String) { trace.add(step) }
+
+    /** Google's id of a place: "ftid=0x...:0x..." or "!1s0x...:0x..." in a link. */
+    private val ftidRe = Regex("""(?:ftid=|!1s)(0x[0-9a-fA-F]+(?::|%3A)0x[0-9a-fA-F]+)""")
+
     /** True when the text looks like a shared map link, plain coordinates or a Plus Code. */
     fun looksShared(text: String): Boolean =
         firstUrl(text) != null || coordinatePair(text) != null || PlusCode.find(text) != null
@@ -76,7 +85,8 @@ object SharedLink {
             return if (textLines.isEmpty()) null else Result.Search(queries(sharedName, textLines, null), null)
         }
 
-        val fetched = follow(url, http)
+        trace.clear()
+        val fetched = try { follow(url, http) } finally { lastTrace = trace.toList() }
         val candidates = listOf(url) + fetched.urls
         var name = sharedName
         var viewport: GeoPoint? = null
@@ -267,6 +277,9 @@ object SharedLink {
 
     // MARK: Redirects
 
+    private fun hostOf(url: String): String =
+        runCatching { URI(url).host }.getOrNull() ?: url.substringAfter("://").substringBefore('/').take(40)
+
     /**
      * A "?q=name&ftid=..." page has no coordinates of the place itself; the desktop page preloads them from
      * "/maps/preview/place?..." (a <link> in it). Returns that answer (or a desktop page with the place).
@@ -277,7 +290,9 @@ object SharedLink {
         val host = runCatching { URI(pageUrl).host?.lowercase() }.getOrNull() ?: ""
         if (link == null && host.contains("google.")) {
             // The phone page may lack the link: load the same address as a desktop browser.
-            val d = runCatching { http.get(pageUrl, desktop, timeoutMs = 12_000, maxBytes = 1_500_000) }.getOrNull()
+            val d = runCatching { http.get(pageUrl, desktop, timeoutMs = 12_000, maxBytes = 1_500_000) }
+                .onFailure { note("desktop ${hostOf(pageUrl)}: ${it.javaClass.simpleName}") }.getOrNull()
+            note("desktop ${hostOf(pageUrl)} -> ${d?.code} ${d?.body?.length}B, link=${d?.body?.let { previewLinkRe.containsMatchIn(it) }}")
             if (d == null || d.code != 200) return null
             if (parseBody(d.body).place != null) return d.body
             link = previewLinkRe.find(d.body)?.groupValues?.get(1)
@@ -285,6 +300,7 @@ object SharedLink {
         if (link == null) return null
         val previewUrl = runCatching { URI(pageUrl).resolve(link.replace("&amp;", "&")).toString() }.getOrNull() ?: return null
         val answer = runCatching { http.get(previewUrl, desktop, timeoutMs = 10_000, maxBytes = 1_500_000) }.getOrNull()
+        note("place data -> ${answer?.code} ${answer?.body?.length}B, coords=${answer?.body?.let { placeData(it) != null }}")
         return answer?.takeIf { it.code == 200 && placeData(it.body) != null }?.body
     }
 
@@ -304,8 +320,10 @@ object SharedLink {
             val r = try {
                 http.get(current, headers, timeoutMs = 12_000, maxBytes = 1_500_000)
             } catch (e: Exception) {
+                note("GET ${hostOf(current)}: ${e.javaClass.simpleName} ${e.message?.take(80)}")
                 break
             }
+            note("GET ${hostOf(current)} -> ${r.code} ${r.body.length}B" + (r.location?.let { " -> ${hostOf(it)}" } ?: ""))
             val loc = r.location
             if (r.code in 300..399 && loc != null) {
                 val next = runCatching { URI(current).resolve(loc).toString() }.getOrDefault(loc)
@@ -322,6 +340,16 @@ object SharedLink {
                 break
             }
         }
+        // Still no place: ask Google by the place id in any link on the way ("?ftid=..." desktop page).
+        val inLinks = (listOf(url) + urls).any { parse(it).place != null }
+        if (!inLinks && body?.let { parseBody(it).place } == null) {
+            val ftid = (listOf(url) + urls).asReversed().firstNotNullOfOrNull { ftidRe.find(it)?.groupValues?.get(1) }
+            if (ftid != null) {
+                val byId = "https://www.google.com/maps?ftid=${ftid.replace("%3A", ":")}&hl=vi"
+                placeAnswer("", byId, http)?.let { body = it + "\n" + (body ?: "") }
+            }
+        }
+        note(if (inLinks || body?.let { parseBody(it).place } != null) "place found" else "no place in the pages")
         return Followed(urls, body)
     }
 }

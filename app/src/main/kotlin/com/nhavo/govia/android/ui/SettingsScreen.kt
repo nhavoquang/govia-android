@@ -230,7 +230,10 @@ private fun ConnectionLogDialog(session: WatchSession, onClose: () -> Unit) {
         details = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { session.transport.details() }.getOrDefault(emptyList()) }
     }
     val text = (appLog + wearLog.asReversed().map { "Wear Engine: $it" } +
-        (if (details.isEmpty()) emptyList() else listOf("", "--- Chi tiết ---") + details)).joinToString("\n")
+        (if (details.isEmpty()) emptyList() else listOf("", "--- Chi tiết ---") + details) +
+        // Last shared Google Maps link: each request and its answer, to see why a link found no place.
+        com.nhavo.govia.core.search.SharedLink.lastTrace.let { if (it.isEmpty()) emptyList() else listOf("", "--- Link chia sẻ gần nhất ---") + it }
+        ).joinToString("\n")
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),

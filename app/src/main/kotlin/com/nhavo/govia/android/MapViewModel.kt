@@ -58,6 +58,17 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
     val selected: StateFlow<Place?> = _selected.asStateFlow()
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
+
+    /** Something copied (Google Maps link, Plus Code, "lat, lng") that the map offers to search. */
+    private val _clipboardOffer = MutableStateFlow<String?>(null)
+    val clipboardOffer: StateFlow<String?> = _clipboardOffer.asStateFlow()
+    fun offerClipboard(text: String) { if (_selected.value == null) _clipboardOffer.value = text }
+    fun dismissClipboard() { _clipboardOffer.value = null }
+    fun acceptClipboard() {
+        val text = _clipboardOffer.value ?: return
+        _clipboardOffer.value = null
+        openShared(text)
+    }
     private val _saved = MutableStateFlow(SavedPlaces.fromJson(prefs.favoritesJson))
     val saved: StateFlow<SavedPlaces> = _saved.asStateFlow()
     private val _recents = MutableStateFlow(RecentPlaces.fromJson(prefs.recentsJson))
