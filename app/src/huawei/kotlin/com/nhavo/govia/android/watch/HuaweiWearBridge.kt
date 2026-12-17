@@ -92,7 +92,7 @@ class HuaweiWearBridge(context: Context) : WearBridge {
     override suspend fun send(text: String, watchFingerprint: String): Int {
         val d = device ?: return 4
         p2pClient.setPeerFingerPrint(watchFingerprint)
-        val msg = Message.Builder().setPayload(text.toByteArray(Charsets.UTF_8)).build()
+        val msg = Message.Builder().setPayload(withPeer(text).toByteArray(Charsets.UTF_8)).build()
         return suspendCancellableCoroutine { c ->
             val cb = object : SendCallback {
                 override fun onSendResult(resultCode: Int) { if (c.isActive) c.resume(resultCode) }
@@ -101,6 +101,22 @@ class HuaweiWearBridge(context: Context) : WearBridge {
             p2pClient.send(d, msg, cb).addOnFailureListener { e -> if (c.isActive) c.resume(codeOf(e, "send")) }
         }
     }
+
+    /**
+     * Which phone app this is for the watch (its PEERS list: 1 = local .jks 3C:08..., 2 = Play key 2A:4E...). Huawei does
+     * not tell the watch who sent a message, so `cfg` says it and the watch answers this app (2026-12-17).
+     */
+    private val peerNo: Int by lazy {
+        val shas = runCatching { signingSha256(appContext.packageName) }.getOrDefault(emptyList())
+        when {
+            shas.any { it.startsWith("3C:08:1B:19") } -> 1
+            shas.any { it.startsWith("2A:4E:3A:74") } -> 2
+            else -> -1
+        }
+    }
+
+    private fun withPeer(text: String): String =
+        if (peerNo >= 0 && text.startsWith(CFG)) text.replaceFirst(CFG, "$CFG\"pf\":$peerNo,") else text
 
     override suspend fun registerReceiver(watchFingerprint: String, onMessage: (String) -> Unit): Int {
         val d = device ?: return 4
@@ -161,6 +177,7 @@ class HuaweiWearBridge(context: Context) : WearBridge {
 
     private companion object {
         const val PREFERRED = "preferredWatchName"
+        const val CFG = "{\"t\":\"cfg\","
         val SDK_TAGS = listOf("wearengine", "HiWear", "WearEngine", "P2p", "DeviceClient", "AuthClient", "hms", "Health")
     }
 }
