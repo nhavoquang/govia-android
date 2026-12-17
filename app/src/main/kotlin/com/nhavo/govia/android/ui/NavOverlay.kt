@@ -130,7 +130,7 @@ fun NavOverlay(engine: NavEngine, onStart: (simulate: Boolean) -> Unit, modifier
                                 Text(NavText.duration(r.duration, vi), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                                 // iOS: "N rẽ · Offline" for routes from the on-phone Valhalla engine.
                                 val detail = listOfNotNull(
-                                    if (i == 0) L("Nhanh nhất", "Fastest") else null,
+                                    if (i == 0 && s.routes.size > 1) L("Ngắn nhất", "Shortest") else null,
                                     if (r.source == RouteSource.VALHALLA) L("${r.turns.size} rẽ · Offline", "${r.turns.size} turns · Offline") else null,
                                 ).joinToString("  ·  ")
                                 if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)

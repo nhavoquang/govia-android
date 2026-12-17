@@ -188,14 +188,14 @@ class RoutingService(
         }
 
         /**
-         * Keeps only alternatives whose distance is within ~10% (+250 m for very short trips) of the
-         * shortest offered route, dropping big detours (e.g. 10 km vs 16 km). The first route always stays.
+         * Same as iOS: shortest first, at most 3, and only routes within ~10% (+250 m for very short trips)
+         * of the shortest one, dropping big detours (e.g. 10 km vs 16 km).
          */
         fun filterReasonableAlternatives(routes: List<RouteResult>): List<RouteResult> {
             if (routes.size <= 1) return routes
-            val shortest = routes.minOf { it.distance }
-            val maxAllowedDist = shortest * 1.10 + 250.0
-            return listOf(routes[0]) + routes.drop(1).filter { it.distance <= maxAllowedDist }
+            val sorted = routes.sortedBy { it.distance }
+            val maxAllowedDist = sorted[0].distance * 1.10 + 250.0
+            return sorted.filter { it.distance <= maxAllowedDist }.take(MAX_ALTERNATIVES)
         }
 
         fun viaUrl(base: String, from: LatLon, to: LatLon, vias: List<Pair<LatLon, Double>>, mode: TravelMode): String {
