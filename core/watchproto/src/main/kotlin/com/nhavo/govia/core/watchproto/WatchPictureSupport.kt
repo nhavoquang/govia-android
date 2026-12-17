@@ -7,8 +7,9 @@ import kotlin.math.max
 
 /** Small helpers of the 2D HD picture pipeline (ports of the helpers in iOS `NavModel` and `WatchMapSnapshotter`). */
 object WatchPictureSupport {
-    /** 2 gives crisp 2x2 screen pixels per image pixel. */
+    /** 2 gives 2x2 screen pixels per image pixel (universal); 1.5 gives crisp HD+ on Watch 1000108+. */
     const val FULL_SCALE = 2
+    const val HI_RES_SCALE = 1.5
     const val METERS_PER_DEGREE = 111_320.0
 
     /** Screen of the watch in pixels: round (GT) 466 x 466, Fit 408 x 480. */
@@ -46,11 +47,11 @@ object WatchPictureSupport {
 
     /** The place part of a `pic` message (`z c h q w x s r`). */
     fun place(width: Int, height: Int, center: LatLon, headingDeg: Double, geometry: WatchPicturePlan.Geometry,
-              start: Double, path: List<Int>): String {
+              start: Double, path: List<Int>, zCode: Int = FULL_SCALE): String {
         val q = Math.round(geometry.metersPerPixel * 1000)
         val h = Math.round(headingDeg).toInt() % 360
         return String.format(java.util.Locale.ROOT, "\"z\":%d,\"c\":[%.6f,%.6f],\"h\":%d,\"q\":%d,\"w\":%d,\"x\":%d,\"s\":%d",
-            FULL_SCALE, center.lat, center.lon, h, q, width, height, start.toInt()) +
+            zCode, center.lat, center.lon, h, q, width, height, start.toInt()) +
             (if (path.isEmpty()) "" else ",\"r\":[" + path.joinToString(",") + "]")
     }
 }

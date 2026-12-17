@@ -38,6 +38,10 @@ data class MapFeatures(
     /** Parks, grass and woods (closed rings). */
     val green: List<WaterArea> = emptyList(),
     val places: List<MapPlace> = emptyList(),
+    /** Rivers, canals and streams (open polylines from MVT `waterway`). */
+    val waterways: List<RoadLine> = emptyList(),
+    /** Railway tracks (open polylines from MVT `transportation` class `rail`). */
+    val railways: List<RoadLine> = emptyList(),
 )
 
 /** One maneuver: drive `distance` metres along the previous street, then do `direction` onto `street`. */

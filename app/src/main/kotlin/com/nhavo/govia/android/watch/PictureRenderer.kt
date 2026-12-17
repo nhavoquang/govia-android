@@ -2,6 +2,7 @@ package com.nhavo.govia.android.watch
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -38,6 +39,8 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         /** Size on the watch, in screen pixels. */
         val width: Int,
         val height: Int,
+        /** Scale code for `pic` JSON: 2 = 2x upscale, 15 = 1.5x upscale (Watch 1000108+). */
+        val zCode: Int,
         /** False when some street data was missing. */
         val complete: Boolean,
     ) {
@@ -52,45 +55,52 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         private fun c(hex: Int): Int { if (!all.contains(hex)) all.add(hex); return 0xFF000000.toInt() or hex }
         val light = style.isLight
         private val modern = style != WatchConfig.HdMapStyle.DARK_SIMPLE && style != WatchConfig.HdMapStyle.LIGHT_SIMPLE
-        val land = if (light) c(0xE5E7EB) else c(0x11161C)
-        val water = if (light) c(0xA5CCEB) else c(0x0A1830)
-        val green = if (light) c(0xCFE6C4) else c(0x1C2F24)
-        val minor = if (light) c(0xFFFFFF) else c(0x45505E)
+        val land = if (light) c(0xECEEF2) else c(0x11161C)
+        val water = if (light) c(0x9BC8EC) else c(0x0D2545)
+        val green = if (light) c(0xCBE6BE) else c(0x193024)
+        val roadEdge = if (light) c(0xC8D0DC) else c(0x26303D)
+        val minor = if (light) c(0xFFFFFF) else c(0x465261)
         val major = if (modern) (if (light) c(0xF7C600) else c(0xE5A93C)) else (if (light) c(0xD1D5DB) else c(0x677586))
+        val rail = if (light) c(0x6B7280) else c(0x8A96A8)
+        val railDash = if (light) minor else land
         val text = if (light) c(0x111827) else c(0xFFFFFF)
         val halo = if (light) c(0xFFFFFF) else c(0x0B0F14)
         val route = if (light) c(0x1A6BFF) else c(0x1E88FF)
         val routeEdge = if (light) c(0x0D47A1) else c(0xFFFFFF)
-        val passed = c(0x9AA3AF)
         val pin = c(0xE53935)
         val white = 0xFFFFFFFF.toInt()
     }
 
     /**
      * @param metersPerPixel metres per *screen* pixel; [width] and [height] are screen pixels too.
-     * @param scale the picture has 1/[scale] of the screen's pixels and the watch enlarges it.
+     * @param scale the picture has 1/[scale] of the screen's pixels and the watch enlarges it (`2.0` or `1.5`).
      * @param waitMs how long to wait for street data; with [partial] the picture is then drawn with what is there.
      */
     suspend fun render(
         center: LatLon, headingDeg: Double, metersPerPixel: Double, width: Int, height: Int, style: WatchConfig.HdMapStyle,
-        route: List<LatLon>, scale: Int = WatchPictureSupport.FULL_SCALE, waitMs: Long = 10_000, partial: Boolean = false,
+        route: List<LatLon>, scale: Double = WatchPictureSupport.FULL_SCALE.toDouble(), waitMs: Long = 10_000, partial: Boolean = false,
     ): Output? {
         // Width multiple of 8 pixels (16-byte RGB565 row stride) so the GPU never pads rows.
-        val w = max(8, (width / scale + 4) / 8 * 8)
-        val h = (height / scale + 1) / 2 * 2
-        val mpp = metersPerPixel * scale
+        val hiRes = abs(scale - WatchPictureSupport.HI_RES_SCALE) < 0.05
+        val effScale = if (hiRes) WatchPictureSupport.HI_RES_SCALE else max(1.0, Math.round(scale).toDouble())
+        val w = max(8, (((width / effScale) + 4) / 8).toInt() * 8)
+        val h = max(2, (((height / effScale) + 1) / 2).toInt() * 2)
+        val outW = Math.round(w * effScale).toInt()
+        val outH = Math.round(h * effScale).toInt()
+        val zCode = if (hiRes) 15 else Math.round(effScale).toInt()
+        val mpp = metersPerPixel * effScale
         val halfDiagonalM = hypot(w.toDouble(), h.toDouble()) / 2 * mpp
         val (map, complete) = roads.areaFeatures(center, halfDiagonalM + 30, waitMs)
         if (!complete && !partial) return null
         val level = detail()
-        return withContext(Dispatchers.Default) { draw(center, headingDeg, mpp, w, h, scale, style, route, map, complete, level) }
+        return withContext(Dispatchers.Default) { draw(center, headingDeg, mpp, w, h, outW, outH, zCode, effScale, style, route, map, complete, level) }
     }
 
     private fun draw(
-        center: LatLon, headingDeg: Double, mpp: Double, w: Int, h: Int, scale: Int, style: WatchConfig.HdMapStyle,
+        center: LatLon, headingDeg: Double, mpp: Double, w: Int, h: Int, outW: Int, outH: Int, zCode: Int, scale: Double, style: WatchConfig.HdMapStyle,
         route: List<LatLon>, map: com.nhavo.govia.core.model.MapFeatures, complete: Boolean, level: Int,
     ): Output? {
-        val unit = 1f / scale
+        val unit = (1.0 / scale).toFloat()
         val colors = Colors(style)
         val m = WatchPictureSupport.METERS_PER_DEGREE
         val cosLat = cos(center.lat * Math.PI / 180)
@@ -132,15 +142,41 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         val paint = Paint().apply { isAntiAlias = false; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         cv.drawColor(colors.land)
         paint.style = Paint.Style.FILL
-        if (level >= 1) {   // parks from medium up
-            paint.color = colors.green
-            for (a in map.green) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint) }
-        }
+        paint.color = colors.green
+        for (a in map.green) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint) }
         paint.color = colors.water
         for (a in map.water) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint) }
 
         paint.style = Paint.Style.STROKE
+        // Rivers, canals and streams (open lines from OpenFreeMap `waterway`).
+        paint.color = colors.water
+        for (wLine in map.waterways) {
+            paint.strokeWidth = max(1.5f, (if (wLine.cls >= 1) 7.0f else 3.5f) * unit)
+            path(wLine.points.map(::project), false)?.let { cv.drawPath(it, paint) }
+        }
+        // Railway tracks: dark rail bed + crisp dashed ties.
+        if (map.railways.isNotEmpty()) {
+            val railPaths = map.railways.mapNotNull { path(it.points.map(::project), false) }
+            if (railPaths.isNotEmpty()) {
+                paint.color = colors.rail
+                paint.strokeWidth = max(2.0f, 3.4f * unit)
+                for (p in railPaths) cv.drawPath(p, paint)
+                val dashPaint = Paint(paint).apply {
+                    strokeCap = Paint.Cap.BUTT
+                    color = colors.railDash
+                    strokeWidth = max(1.0f, 1.6f * unit)
+                    pathEffect = DashPathEffect(floatArrayOf(5f * unit, 5f * unit), 0f)
+                }
+                for (p in railPaths) cv.drawPath(p, dashPaint)
+            }
+        }
         val widths = floatArrayOf(4f, 7f, 11f, 15f)
+        // Crisp subtle road casings first so streets pop sharply against land and parks.
+        paint.color = colors.roadEdge
+        for (cls in 1..3) {
+            paint.strokeWidth = max(2.5f, (widths[cls] + 2.6f) * unit)
+            for (r in roadList) if (r.cls == cls) path(r.pts, false)?.let { cv.drawPath(it, paint) }
+        }
         for (cls in 0..3) {
             paint.color = if (cls >= 2) colors.major else colors.minor
             // Thinner than a pixel and with hard edges, small streets would break up.
@@ -168,7 +204,7 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         bitmap.getPixels(px, 0, w, 0, 0, w, h)
         bitmap.recycle()
         val pixels = paletteNumbers(px, colors.all)
-        return Output(WatchPicturePacker.pack(pixels, w), colors.all, w * scale, h * scale, complete)
+        return Output(WatchPicturePacker.pack(pixels, w), colors.all, outW, outH, zCode, complete)
     }
 
     private fun drawPin(cv: Canvas, tip: PointF2, unit: Float, colors: Colors) {
@@ -202,8 +238,8 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         w: Int, h: Int, unit: Float, mpp: Double, cosLat: Double, colors: Colors, maxNames: Int,
         project: (LatLon) -> PointF2,
     ) {
-        val fill = Paint().apply { isAntiAlias = true; textSize = 10.5f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); color = colors.text }
-        val halo = Paint(fill).apply { style = Paint.Style.STROKE; strokeWidth = 2.4f; strokeJoin = Paint.Join.ROUND; color = colors.halo }
+        val fill = Paint().apply { isAntiAlias = true; textSize = max(10.5f, 21f * unit); typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); color = colors.text }
+        val halo = Paint(fill).apply { style = Paint.Style.STROKE; strokeWidth = max(2.4f, 4.4f * unit); strokeJoin = Paint.Join.ROUND; color = colors.halo }
         val area = RectF(0f, 0f, w.toFloat(), h.toFloat()).also { it.inset(8 * unit, 8 * unit) }
         val th = fill.fontMetrics.let { it.descent - it.ascent }
         val invCos = 1.0 / max(0.1, cosLat)

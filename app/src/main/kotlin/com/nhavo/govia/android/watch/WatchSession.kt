@@ -294,10 +294,10 @@ class WatchSession private constructor(app: Application, private val engine: Nav
                 }
             }
             is WatchEvent.PictureReady -> {
-                pictures.onReady(e.held)
+                pictures.onReady(e.held, e.version)
                 engine.fix.value?.let { onFix(it, force = true) }
             }
-            is WatchEvent.PictureReport -> pictures.onReport(e.id, e.state, e.missing)
+            is WatchEvent.PictureReport -> pictures.onReport(e.id, e.state, e.missing, e.version)
             is WatchEvent.Redraw -> {
                 if (!settings.prefs.value.config.bigPictureMode) return
                 pictures.redraw()

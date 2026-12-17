@@ -108,6 +108,8 @@ class RoadsService(
             roads = ready.flatMap { it.unnamedRoads + it.namedRoads },
             water = ready.flatMap { it.water },
             green = ready.flatMap { it.green },
+            waterways = ready.flatMap { it.waterways },
+            railways = ready.flatMap { it.railways },
         )
         return out to (ready.size == tiles.size)
     }

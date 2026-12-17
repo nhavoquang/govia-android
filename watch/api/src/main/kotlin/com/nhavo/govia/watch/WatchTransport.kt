@@ -26,9 +26,9 @@ sealed interface WatchEvent {
     data class Ended(val id: Int?) : WatchEvent
     /** The 2D vector map was swiped to [x], [y] metres from the route origin; both null: it follows the rider again. */
     /** The watch's map page is open and can take pictures (`rdy`); [held] = number of the picture it already shows. */
-    data class PictureReady(val id: Int?, val held: Int?) : WatchEvent
+    data class PictureReady(val id: Int?, val held: Int?, val version: Int = 2) : WatchEvent
     /** The watch's word about picture [id]: state 1 = ready, 0 = not yet ([missing] = pieces to send again, -1 = the first), -1 = does not have it. */
-    data class PictureReport(val id: Int, val state: Int, val missing: List<Int>) : WatchEvent
+    data class PictureReport(val id: Int, val state: Int, val missing: List<Int>, val version: Int = 2) : WatchEvent
     data class Look(val id: Int?, val x: Double?, val y: Double?) : WatchEvent
     /** The rider tapped reload on the 2D HD map (`rd`): start the pictures over. */
     data class Redraw(val id: Int?) : WatchEvent

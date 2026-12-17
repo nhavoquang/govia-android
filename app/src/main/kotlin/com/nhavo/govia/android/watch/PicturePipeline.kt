@@ -46,6 +46,7 @@ class PicturePipeline(
     private var transferS = 2.0
     private var wide = false
     private var ready = false
+    private var hiRes = false
     private var sendAt = 0L
     private var retryAt = 0L
     private var silentLink = false
@@ -94,8 +95,9 @@ class PicturePipeline(
 
     // MARK: Watch messages
 
-    fun onReady(held: Int?) {
+    fun onReady(held: Int?, version: Int = 2) {
         ready = true
+        if (version >= 3) hiRes = true
         // It has a picture already; the next one follows on its own.
         if (held != null && held > 0) return
         if (job?.isActive == true) {
@@ -112,8 +114,9 @@ class PicturePipeline(
         active = false
     }
 
-    fun onReport(id: Int, state: Int, missing: List<Int>) {
+    fun onReport(id: Int, state: Int, missing: List<Int>, version: Int = 2) {
         silentLink = false
+        if (version >= 3) hiRes = true
         report = Report(id, state, missing)
         // `deliver` waits for the one in work. Anything else is about a picture it is done with.
         if (id == inWork || state == 1) return
@@ -267,12 +270,13 @@ class PicturePipeline(
         // The full picture is drawn while the small opening one is drawn, sent and unpacked: street tiles come over the
         // network once for both.
         var preDrawn: Deferred<PictureRenderer.Output?>? = null
+        val preScale = if (hiRes) WatchPictureSupport.HI_RES_SCALE else WatchPictureSupport.FULL_SCALE.toDouble()
         if (isFirst) {
             preDrawn = scope.async {
-                renderer.render(center, pictureHeading, geometry.metersPerPixel, geometry.width, geometry.height, style, road.ahead, waitMs = 2_500, partial = true)
+                renderer.render(center, pictureHeading, geometry.metersPerPixel, geometry.width, geometry.height, style, road.ahead, scale = preScale, waitMs = 2_500, partial = true)
             }
             // Better the route alone than a black screen, if the streets do not come.
-            opening = renderer.render(smallCenter, pictureHeading, small.metersPerPixel, small.width, small.height, style, road.ahead, waitMs = 2_500, partial = true)
+            opening = renderer.render(smallCenter, pictureHeading, small.metersPerPixel, small.width, small.height, style, road.ahead, scale = WatchPictureSupport.FULL_SCALE.toDouble(), waitMs = 2_500, partial = true)
         }
         if (!valid()) { preDrawn?.cancel(); return }
         // The watch may still be opening its map page. Its message can get lost, so this never waits long.
@@ -282,7 +286,7 @@ class PicturePipeline(
         ready = true
         if (opening != null) {
             val messages = WatchPicturePacker.messages(number, opening.stream, opening.palette,
-                WatchPictureSupport.place(opening.width, opening.height, smallCenter, pictureHeading, small, start, road.path(smallCenter)), fresh)
+                WatchPictureSupport.place(opening.width, opening.height, smallCenter, pictureHeading, small, start, road.path(smallCenter), opening.zCode), fresh)
             val sent = deliver(number, messages, start, mySession)
             if (!valid()) { preDrawn?.cancel(); return }
             if (!sent) { preDrawn?.cancel(); failed(number, start, mySession, "FIRST"); return }
@@ -301,15 +305,16 @@ class PicturePipeline(
             }
         }
         val drawBegan = System.currentTimeMillis()
-        val picture = if (preDrawn != null && curStart == start) preDrawn.await() else {
+        val curScale = if (hiRes) WatchPictureSupport.HI_RES_SCALE else WatchPictureSupport.FULL_SCALE.toDouble()
+        val picture = if (preDrawn != null && curStart == start && preScale == curScale) preDrawn.await() else {
             preDrawn?.cancel()
-            renderer.render(curCenter, curHeading, geometry.metersPerPixel, geometry.width, geometry.height, style, curRoad.ahead, waitMs = 2_500, partial = true)
+            renderer.render(curCenter, curHeading, geometry.metersPerPixel, geometry.width, geometry.height, style, curRoad.ahead, scale = curScale, waitMs = 2_500, partial = true)
         }
         if (!valid()) return
         if (picture == null) { failed(number, curStart, mySession, "no map data"); return }
         val drawnMs = (System.currentTimeMillis() - drawBegan).toInt()
         var cur = Next(number, WatchPicturePacker.messages(number, picture.stream, picture.palette,
-            WatchPictureSupport.place(picture.width, picture.height, curCenter, curHeading, geometry, curStart, curRoad.path(curCenter)),
+            WatchPictureSupport.place(picture.width, picture.height, curCenter, curHeading, geometry, curStart, curRoad.path(curCenter), picture.zCode),
             fresh && opening == null), curStart, drawnMs)
         var lastDone = System.currentTimeMillis()
         while (true) {
@@ -348,8 +353,9 @@ class PicturePipeline(
         val road = roadFor(wRoute, p)
         val began = System.currentTimeMillis()
         val picture = try {
+            val sc = if (hiRes) WatchPictureSupport.HI_RES_SCALE else WatchPictureSupport.FULL_SCALE.toDouble()
             renderer.render(center, p.headingDeg, geometry.metersPerPixel, geometry.width, geometry.height,
-                config().hdStyle, road.ahead, waitMs = 2_500, partial = true)
+                config().hdStyle, road.ahead, scale = sc, waitMs = 2_500, partial = true)
         } catch (e: kotlinx.coroutines.CancellationException) {
             if (mySession == session) plan?.drop(p.start)
             throw e
@@ -360,7 +366,7 @@ class PicturePipeline(
         }
         val number = numbers()
         val messages = WatchPicturePacker.messages(number, picture.stream, picture.palette,
-            WatchPictureSupport.place(picture.width, picture.height, center, p.headingDeg, geometry, p.start, road.path(center)), false)
+            WatchPictureSupport.place(picture.width, picture.height, center, p.headingDeg, geometry, p.start, road.path(center), picture.zCode), false)
         return Next(number, messages, p.start, (System.currentTimeMillis() - began).toInt())
     }
 }

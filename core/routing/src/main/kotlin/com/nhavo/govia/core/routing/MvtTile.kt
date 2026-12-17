@@ -16,6 +16,8 @@ data class TileDecoded(
     val water: MutableList<WaterArea> = mutableListOf(),
     val green: MutableList<WaterArea> = mutableListOf(),
     val places: MutableList<MapPlace> = mutableListOf(),
+    val waterways: MutableList<RoadLine> = mutableListOf(),
+    val railways: MutableList<RoadLine> = mutableListOf(),
 )
 
 /**
@@ -24,7 +26,8 @@ data class TileDecoded(
  * decoding just stops and returns what was read.
  */
 object MvtTile {
-    private val WANTED = setOf("transportation", "transportation_name", "water", "landuse", "landcover", "place", "poi")
+    private val WANTED = setOf("transportation", "transportation_name", "water", "waterway", "park", "landuse", "landcover", "place", "poi")
+    private val WATERWAYS = setOf("river", "canal", "stream", "drain")
     private val GREEN = setOf("park", "garden", "pitch", "grass", "wood", "forest", "cemetery", "stadium", "playground")
 
     fun tileRoadClass(cls: String): Int? = when (cls) {
@@ -169,7 +172,13 @@ object MvtTile {
                     for (line in decodeLines(geom)) if (line.size >= 2) out.namedRoads.add(RoadLine(cls, nm, line.map { toCoord(it.first, it.second) }))
                 }
                 "transportation" -> {
-                    val cls = (if (gType == 2) tileRoadClass(tags["class"] ?: "") else null) ?: continue
+                    if (gType != 2) continue
+                    val tCls = tags["class"] ?: ""
+                    if (tCls == "rail") {
+                        for (line in decodeLines(geom)) if (line.size >= 2) out.railways.add(RoadLine(0, null, line.map { toCoord(it.first, it.second) }))
+                        continue
+                    }
+                    val cls = tileRoadClass(tCls) ?: continue
                     if (tags["brunnel"] == "tunnel" && cls == 0) continue
                     val raw = name()
                     for (line in decodeLines(geom)) {
@@ -179,6 +188,14 @@ object MvtTile {
                     }
                 }
                 "water" -> if (gType == 3) for (ring in decodeExteriorRings(geom)) if (ring.size >= 3) out.water.add(WaterArea(ring.map { toCoord(it.first, it.second) }))
+                "waterway" -> {
+                    if (gType != 2) continue
+                    val wCls = tags["class"] ?: ""
+                    if (wCls !in WATERWAYS) continue
+                    val majorW = if (wCls == "river" || wCls == "canal") 1 else 0
+                    for (line in decodeLines(geom)) if (line.size >= 2) out.waterways.add(RoadLine(majorW, null, line.map { toCoord(it.first, it.second) }))
+                }
+                "park" -> if (gType == 3) for (ring in decodeExteriorRings(geom)) if (ring.size >= 3) out.green.add(WaterArea(ring.map { toCoord(it.first, it.second) }))
                 "landuse", "landcover" -> {
                     if (gType != 3 || (tags["class"] ?: "") !in GREEN) continue
                     for (ring in decodeExteriorRings(geom)) if (ring.size >= 3) out.green.add(WaterArea(ring.map { toCoord(it.first, it.second) }))

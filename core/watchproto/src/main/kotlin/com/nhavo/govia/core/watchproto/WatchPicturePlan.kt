@@ -44,9 +44,9 @@ class WatchPicturePlan private constructor(
             const val ARROW_AT = 0.63
             const val PANEL_HEIGHT = 138.0
 
-            /** Width multiple of 16 so width / 2 is a multiple of 8 pixels (GT 5 Pro GPU row alignment). */
+            /** Width multiple of 48 so BOTH scale=2 (W/2) and scale=1.5 (W*2/3) are multiples of 8 pixels (GT 5 Pro GPU stride). */
             fun of(screenWidth: Int, screenHeight: Int, visibleHeightM: Double, tilted: Boolean = false): Geometry {
-                val width = (screenWidth + (2 * SIDE_MARGIN).toInt() + 8) / 16 * 16
+                val width = (screenWidth + (2 * SIDE_MARGIN).toInt() + 24) / 48 * 48
                 val riderY = screenHeight * ARROW_AT + FORWARD_ROOM
                 val visibleBehind = if (tilted) screenHeight * (1 - ARROW_AT)
                 else max(60.0, screenHeight * (1 - ARROW_AT) - PANEL_HEIGHT + 16)
@@ -59,7 +59,7 @@ class WatchPicturePlan private constructor(
             fun first(screenWidth: Int, screenHeight: Int, visibleHeightM: Double): Geometry {
                 val ahead = screenHeight * ARROW_AT + 64
                 val behind = 84.0
-                return Geometry((screenWidth + 24 + 8) / 16 * 16, (ahead + behind + 6).toInt() / 12 * 12,
+                return Geometry((screenWidth + 24 + 24) / 48 * 48, (ahead + behind + 6).toInt() / 12 * 12,
                     visibleHeightM / screenHeight, (ahead - behind) / 2)
             }
         }
