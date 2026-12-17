@@ -107,6 +107,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             if (c.viewMode == WatchConfig.ViewMode.VECTOR_2D) {
                 GoChoice(L("Tốc độ vẽ 2D", "2D frame rate"), listOf(L("Tự động", "Auto"), "10 FPS", "3-4 FPS"), c.vecDt) { i -> cfg { it.copy(vecDt = i) } }
             }
+            // Text mode draws no map: its map options are hidden.
+            if (!c.textOnly) {
             GoChoice(L("Độ xa", "Zoom"), listOf(L("Gần", "Near"), L("Vừa", "Medium"), L("Xa", "Far")), c.zoom) { i -> cfg { it.copy(zoom = i) } }
             GoChoice(L("Màu bản đồ", "Map theme"), listOf(L("Tối", "Dark"), L("Sáng", "Light")), if (c.theme == "light") 1 else 0) { i ->
                 cfg { it.copy(theme = if (i == 1) "light" else "dark") }
@@ -121,6 +123,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             if (c.roadDetail == WatchConfig.RoadDetail.FULL) {
                 GoSwitchRow(L("Khối nhà phẳng 2D (GT)", "2D building blocks (GT)"), c.showBlocks) { v -> cfg { it.copy(showBlocks = v) } }
                 GoSwitchRow(L("Cảnh báo camera / đèn đỏ (GT)", "Camera / signal alerts (GT)"), c.showAlerts) { v -> cfg { it.copy(showAlerts = v) } }
+            }
             }
         }
 
