@@ -30,6 +30,8 @@ sealed interface WatchEvent {
     /** The watch's word about picture [id]: state 1 = ready, 0 = not yet ([missing] = pieces to send again, -1 = the first), -1 = does not have it. */
     data class PictureReport(val id: Int, val state: Int, val missing: List<Int>) : WatchEvent
     data class Look(val id: Int?, val x: Double?, val y: Double?) : WatchEvent
+    /** The rider tapped reload on the 2D HD map (`rd`): start the pictures over. */
+    data class Redraw(val id: Int?) : WatchEvent
 }
 
 data class SendReport(val sent: Int, val total: Int, val routeDelivered: Boolean, val extrasFailed: Int)

@@ -298,6 +298,11 @@ class WatchSession private constructor(app: Application, private val engine: Nav
                 engine.fix.value?.let { onFix(it, force = true) }
             }
             is WatchEvent.PictureReport -> pictures.onReport(e.id, e.state, e.missing)
+            is WatchEvent.Redraw -> {
+                if (!settings.prefs.value.config.bigPictureMode) return
+                pictures.redraw()
+                engine.fix.value?.let { onFix(it, force = true) }
+            }
             is WatchEvent.Look -> {
                 val onRoute = e.id
                 if (onRoute != null && onRoute < routeCounter) return

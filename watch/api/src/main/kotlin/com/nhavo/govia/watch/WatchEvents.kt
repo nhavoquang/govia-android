@@ -11,7 +11,8 @@ import kotlin.math.abs
 /**
  * Reads a message from the watch (port of iOS `NavModel.handleWatchMessage`, d02126e):
  * `{"t":"ack","id":N}`, `{"t":"started","id":N}`, `{"t":"reroute","id":N,"at":[lat,lon],"h":deg}`,
- * `{"t":"arrived","id":N}`, `{"t":"ended","id":N}`, `{"t":"look","id":N,"c":[x,y]}` (or without `c`).
+ * `{"t":"arrived","id":N}`, `{"t":"ended","id":N}`, `{"t":"look","id":N,"c":[x,y]}` (or without `c`),
+ * `{"t":"rd","id":N}` (reload button on the 2D HD map).
  * Ids are optional, as on iOS. Returns null for broken JSON, an unknown type or a bad reroute point.
  */
 object WatchEvents {
@@ -25,6 +26,7 @@ object WatchEvents {
             "arrived" -> WatchEvent.Arrived(id)
             "ended" -> WatchEvent.Ended(id)
             "rdy" -> WatchEvent.PictureReady(id, intOrNull(obj["p"]))
+            "rd" -> WatchEvent.Redraw(id)
             "pok" -> id?.let { WatchEvent.PictureReport(it, if ((intOrNull(obj["e"]) ?: 0) == 0) 1 else -1, emptyList()) }
             "pre" -> id?.let { i -> (obj["m"] as? JsonArray)?.let { WatchEvent.PictureReport(i, 0, it.mapNotNull(::intOrNull)) } }
             "st" -> id?.let { WatchEvent.PictureReport(it, intOrNull(obj["e"]) ?: -1, (obj["m"] as? JsonArray)?.mapNotNull(::intOrNull) ?: emptyList()) }

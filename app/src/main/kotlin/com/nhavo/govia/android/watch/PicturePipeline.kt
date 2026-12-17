@@ -105,6 +105,13 @@ class PicturePipeline(
         active = false   // the next fix starts over
     }
 
+    /** The rider tapped reload on the watch: drop the picture in work and start over (the next one is "fresh"). */
+    fun redraw() {
+        job?.cancel(); job = null
+        ready = true
+        active = false
+    }
+
     fun onReport(id: Int, state: Int, missing: List<Int>) {
         silentLink = false
         report = Report(id, state, missing)
