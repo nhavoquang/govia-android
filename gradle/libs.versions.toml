@@ -8,6 +8,7 @@ lifecycle = "2.8.7"
 composeBom = "2024.12.01"
 activityCompose = "1.9.3"
 coreKtx = "1.15.0"
+workRuntime = "2.10.0"
 # Same library and version as iOS (project.yml ValhallaMobile from 0.6.6): offline routing.
 valhallaMobile = "0.6.6"
 # SQLite with FTS5 for the offline place files (the system SQLite of older Androids has no FTS5).
@@ -38,6 +39,7 @@ valhalla-models-config = { module = "io.github.rallista:valhalla-models-config",
 # Google Play Billing for GoVia Pro (iOS: StoreKit).
 play-billing = { module = "com.android.billingclient:billing", version = "8.0.0" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
+androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workRuntime" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

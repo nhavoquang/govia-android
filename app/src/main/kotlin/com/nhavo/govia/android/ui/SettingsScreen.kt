@@ -5,7 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
@@ -53,6 +56,7 @@ import com.nhavo.govia.android.Prefs
 import com.nhavo.govia.android.nav.NavEngine
 import com.nhavo.govia.android.pro.ProStore
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Info
@@ -63,7 +67,12 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.nhavo.govia.android.notify.AnnouncementManager
 import com.nhavo.govia.android.watch.WatchSession
 import com.nhavo.govia.core.model.TravelMode
 import com.nhavo.govia.core.watchproto.WatchConfig
@@ -176,9 +185,26 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             })
         }
 
-        GoSection(L("Quyền", "Permissions"), icon = Icons.Filled.Lock, tint = Color(0xFFFF3B30)) {
+        GoSection(L("Quyền & Thông báo", "Permissions & Notifications"), icon = Icons.Filled.Lock, tint = Color(0xFFFF3B30)) {
             val location = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             val notifications = NotificationManagerCompat.from(context).areNotificationsEnabled()
+            val ann by AnnouncementManager.state.collectAsState()
+            val notifPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                AnnouncementManager.setEnabled(context, granted || NotificationManagerCompat.from(context).areNotificationsEnabled())
+            }
+            GoSwitchRow(
+                L("Thông báo cập nhật GoVia", "GoVia update announcements"),
+                ann.enabled,
+                L("Nhận tin tính năng mới & hướng dẫn (tối đa vài tin/tháng)", "Receive feature updates & tips (a few per month)"),
+            ) { on ->
+                if (on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    AnnouncementManager.setEnabled(context, on)
+                }
+            }
             PermissionRow(L("Vị trí", "Location"), location)
             PermissionRow(L("Thông báo", "Notifications"), notifications)
             GoLinkRow(L("Mở Cài đặt Android", "Open Android Settings")) {
@@ -189,8 +215,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             }
             Text(
                 L(
-                    "Vị trí để tìm đường và báo rẽ khi khoá màn hình. Thông báo để đồng hồ rung báo rẽ.",
-                    "Location is used for routing and turn alerts while locked. Notifications let the watch vibrate for turns.",
+                    "Vị trí để tìm đường và báo rẽ khi khoá màn hình. Thông báo để đồng hồ rung báo rẽ và nhận tin cập nhật từ GoVia.",
+                    "Location is used for routing and turn alerts while locked. Notifications let the watch vibrate for turns and show GoVia updates.",
                 ),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -252,11 +278,73 @@ private fun ConnectionLogDialog(session: WatchSession, onClose: () -> Unit) {
                     }) { Text(L("Sao chép", "Copy")) }
                     TextButton(onClick = onClose) { Text(L("Đóng", "Close")) }
                 }
+                AnnouncementDiagnosticsCard()
                 Text(
                     text.ifEmpty { L("Chưa có log nào.", "No log entries yet.") },
                     Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnnouncementDiagnosticsCard() {
+    val context = LocalContext.current
+    val ann by AnnouncementManager.state.collectAsState()
+    val lastCheckText = remember(ann.lastCheckMs) {
+        if (ann.lastCheckMs <= 0L) L("Chưa kiểm tra", "Never")
+        else java.text.SimpleDateFormat("HH:mm:ss dd/MM", java.util.Locale.getDefault())
+            .format(java.util.Date(ann.lastCheckMs))
+    }
+    GoCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Filled.Campaign, null, tint = GoViaColors.Teal, modifier = Modifier.size(20.dp))
+                Text(
+                    L("Chẩn đoán Thông báo (GitHub JSON)", "Announcement Diagnostics (GitHub JSON)"),
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                )
+            }
+            Text(
+                "Feed: ${AnnouncementManager.FEED_URL.removePrefix("https://")}",
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "Channel: ${if (ann.betaChannel) "all + beta" else "all"} · Last: $lastCheckText",
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val statusColor = when {
+                ann.status.startsWith("notified") || ann.status.startsWith("ok") || ann.status == "local-test-sent" -> GoViaColors.Teal
+                ann.status == "disabled" || ann.status == "idle" || ann.status == "seen-cleared" -> MaterialTheme.colorScheme.onSurfaceVariant
+                else -> GoViaColors.Warn
+            }
+            Text(
+                "Status: ${if (ann.isChecking) "checking..." else ann.status}",
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontWeight = FontWeight.SemiBold),
+                color = statusColor,
+            )
+            GoSwitchRow(
+                L("Nhận kênh Beta (test)", "Receive Beta channel (test)"),
+                ann.betaChannel,
+            ) { AnnouncementManager.setBetaChannel(context, it) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    enabled = !ann.isChecking,
+                    onClick = { AnnouncementManager.checkInBackground(context, force = true) },
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(containerColor = GoViaColors.Teal, contentColor = Color.White),
+                ) { Text(L("Kiểm tra ngay", "Check now")) }
+                OutlinedButton(
+                    onClick = { AnnouncementManager.sendLocalTestNotification(context) },
+                    shape = CircleShape,
+                ) { Text(L("Test banner", "Test banner")) }
+            }
+            TextButton(onClick = { AnnouncementManager.clearSeenHistory(context) }) {
+                Text(L("Xoá lịch sử tin đã xem (test lại)", "Reset seen IDs (re-test)"))
             }
         }
     }

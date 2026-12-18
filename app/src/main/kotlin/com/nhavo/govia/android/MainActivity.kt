@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import com.nhavo.govia.android.notify.AnnouncementManager
 import com.nhavo.govia.android.ui.GoViaTheme
 import com.nhavo.govia.android.watch.WatchSession
 import com.nhavo.govia.android.ui.RootScreen
@@ -20,7 +21,10 @@ class MainActivity : ComponentActivity() {
         L10n.apply(Prefs(this).language)
         WatchSession.get(this)   // starts listening to navigation right away, so the watch gets routes from any tab
         setContent { GoViaTheme { RootScreen(vm) } }
-        if (savedInstanceState == null) handleShare(intent)
+        if (savedInstanceState == null) {
+            handleShare(intent)
+            AnnouncementManager.handleNotificationIntent(this, intent)
+        }
     }
 
     // iOS `appActive`: while the app is on screen the watch link connects and checks by itself.
@@ -38,6 +42,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleShare(intent)
+        AnnouncementManager.handleNotificationIntent(this, intent)
     }
 
     /**

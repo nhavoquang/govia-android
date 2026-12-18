@@ -43,7 +43,9 @@ import androidx.compose.ui.Modifier
 import com.nhavo.govia.android.L
 import com.nhavo.govia.android.MapViewModel
 import com.nhavo.govia.android.Prefs
+import com.nhavo.govia.android.notify.AnnouncementManager
 import com.nhavo.govia.android.pro.ProStore
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.window.Dialog
@@ -64,6 +66,16 @@ fun RootScreen(vm: MapViewModel) {
         return
     }
     val pro by remember { ProStore.get(context) }.state.collectAsState()
+    LaunchedEffect(Unit) { AnnouncementManager.startIfReady(context) }
+    val ann by AnnouncementManager.state.collectAsState()
+    ann.activeAnnouncement?.let { item ->
+        AnnouncementSheet(
+            item = item,
+            bitmap = ann.activeBitmap,
+            isLoadingImage = ann.isLoadingImage,
+            onDismiss = { AnnouncementManager.dismissSheet() },
+        )
+    }
     if (pro.showPaywall) {
         Dialog(
             onDismissRequest = { ProStore.get(context).showPaywall(false) },
