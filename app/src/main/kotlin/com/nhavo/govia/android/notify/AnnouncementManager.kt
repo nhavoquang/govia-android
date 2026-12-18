@@ -59,7 +59,7 @@ data class AnnouncementUiState(
  *   [NotificationCompat.BigPictureStyle] notification, and opens [AnnouncementSheet] on tap.
  */
 object AnnouncementManager {
-    const val FEED_URL = "https://govia-android-announcements.pages.dev/govia-announcements.json"
+    const val FEED_URL = "https://govia-android-announcements.voquangnhaute.workers.dev/govia-announcements.json"
     private const val PREFS_NAME = "govia_announcements"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_BETA = "beta_channel"
