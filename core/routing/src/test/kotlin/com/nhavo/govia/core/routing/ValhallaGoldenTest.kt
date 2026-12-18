@@ -53,7 +53,7 @@ class ValhallaGoldenTest {
 
     @Test
     fun matchesIos() {
-        val golden = resource("golden/ios-valhalla-6293e0e.txt").trimEnd('\n').split("\n")
+        val golden = resource("golden/ios-valhalla-6293e0e.txt").replace("\r\n", "\n").trimEnd('\n').split("\n")
         val out = mutableListOf<String>()
         val fixtures = listOf(
             "danang-dragonbridge-airport-moto-heading", "hanoi-hoankiem-mydinh-moto-alt", "hanoi-via2-moto",

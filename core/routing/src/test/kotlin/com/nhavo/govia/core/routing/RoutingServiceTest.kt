@@ -78,4 +78,38 @@ class RoutingServiceTest {
         // The turn distances add up to the route length (OSRM rounds each step to 0.1 m).
         assertEquals(r.distance, r.turns.sumOf { it.distance }, 1.0)
     }
+
+    @Test fun roundaboutUsesGeometryOverExitCount() {
+        // Straight-through roundabout where a right slip-road leaves exit=1 as the straight exit (e.g. QL.1 x QL.9).
+        val osrmStraightExit1 = """
+            {"code":"Ok","routes":[{"distance":240,"duration":20,"geometry":{"coordinates":[
+                [107.0900,16.8100],[107.0900,16.8104],[107.0900,16.8107],
+                [107.09015,16.81085],[107.0900,16.8110],
+                [107.0900,16.8114],[107.0900,16.8119]
+            ]},"legs":[{"steps":[
+                {"distance":80,"name":"QL.1","maneuver":{"type":"depart","location":[107.0900,16.8100]}},
+                {"distance":35,"name":"QL.1","maneuver":{"type":"roundabout","modifier":"right","exit":1,"location":[107.0900,16.8107]}},
+                {"distance":125,"name":"QL.1","maneuver":{"type":"exit roundabout","modifier":"right","location":[107.0900,16.8110]}},
+                {"distance":0,"name":"QL.1","maneuver":{"type":"arrive","location":[107.0900,16.8119]}}
+            ]}]}]}
+        """.trimIndent()
+        val straightRoute = RoutingService.parseAll(osrmStraightExit1).single()
+        assertEquals("rb2", straightRoute.turns.first().direction)
+
+        // Left-turn roundabout where exit=1 still turns 90 deg left.
+        val osrmLeftExit1 = """
+            {"code":"Ok","routes":[{"distance":240,"duration":20,"geometry":{"coordinates":[
+                [107.0900,16.8100],[107.0900,16.8104],[107.0900,16.8107],
+                [107.09015,16.81085],[107.08985,16.81095],
+                [107.0894,16.81095],[107.0889,16.81095]
+            ]},"legs":[{"steps":[
+                {"distance":80,"name":"QL.1","maneuver":{"type":"depart","location":[107.0900,16.8100]}},
+                {"distance":45,"name":"QL.9","maneuver":{"type":"roundabout","modifier":"left","exit":1,"location":[107.0900,16.8107]}},
+                {"distance":115,"name":"QL.9","maneuver":{"type":"exit roundabout","modifier":"right","location":[107.08985,16.81095]}},
+                {"distance":0,"name":"QL.9","maneuver":{"type":"arrive","location":[107.0889,16.81095]}}
+            ]}]}]}
+        """.trimIndent()
+        val leftRoute = RoutingService.parseAll(osrmLeftExit1).single()
+        assertEquals("rb3", leftRoute.turns.first().direction)
+    }
 }

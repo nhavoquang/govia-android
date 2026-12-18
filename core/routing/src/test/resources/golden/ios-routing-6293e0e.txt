@@ -1,7 +1,7 @@
 == fixture danang-dragonbridge-airport
 route d=40a87f6666666666 t=406beccccccccccd n=122 first=40300facb4289119,405b0e8a6dacabc5 last=40300ded288ce704,405b0cefa1e3eaf7 sum=991492b8b69552ee
-turn rb4|4090da6666666666|Đường Nguyễn Văn Linh|40300f92d1287c20,405b0de56cd6c2f0
-turn rb4|409729999999999a|Hướng đi Ga Quốc nội|40300edd15f02c4d,405b0d09635610ae
+turn rb2|4090da6666666666|Đường Nguyễn Văn Linh|40300f92d1287c20,405b0de56cd6c2f0
+turn rb3|409729999999999a|Hướng đi Ga Quốc nội|40300edd15f02c4d,405b0d09635610ae
 turn right|40713b3333333333|Ga Đến Quốc nội|40300e43cc07aaef,405b0d0bb6ed6777
 turn left|4055333333333333|Đường Lối vào Ga đến|40300e2b5a20ddc6,405b0d009b30728f
 turn right|405a0ccccccccccd||40300deedcc20d56,405b0cff4fd6d7e9
@@ -95,7 +95,7 @@ kept 40b5046666666666,40b803b333333333
 == fixture hcm-danchu-roundabout
 route d=408c45999999999a t=4053000000000000 n=50 first=40258f51697f1f9b,405aab763a190082 last=40258d4fbdad7519,405aabd70a3d70a4 sum=3c765db6fe2e6eaa
 turn right|4051200000000000|Nguyễn Phúc Nguyên|40258f8d4fdf3b64,405aab7d2849cb25
-turn rb4|40757ccccccccccd|Cách Mạng Tháng Tám|40258e5aff2a172b,405aab9e3864cb5c
+turn rb2|40757ccccccccccd|Cách Mạng Tháng Tám|40258e5aff2a172b,405aab9e3864cb5c
 turn arrive|407ec66666666666|Cách Mạng Tháng Tám|40258d4fbdad7519,405aabd70a3d70a4
 eta moto 40610f5c28f5c290
 eta car 40607d70a3d70a3d

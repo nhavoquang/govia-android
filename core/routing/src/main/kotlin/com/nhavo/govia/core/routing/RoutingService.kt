@@ -283,8 +283,10 @@ class RoutingService(
                     val turnCoord = LatLon(if (loc.size > 1) loc[1] else 0.0, loc.firstOrNull() ?: 0.0)
 
                     if (mType == "roundabout" || mType == "rotary" || mType == "roundabout turn") {
-                        // Always infer the true entry->exit turn direction from road geometry; OSRM's
-                        // entry modifier is often "right"/"slight right" even when going straight through.
+                        // Always infer the true entry->exit turn direction from road geometry; router exit
+                        // counts do not map to compass directions (e.g. slip-road right turns make straight
+                        // exit #1, and 5/6-way roundabouts push straight/left to exit #3/#4).
+                        // Watch 2.5D/text/icons encode rb1=right, rb2=straight, rb3=left, rb4=uturn.
                         var exitCoord: LatLon? = null
                         if (k + 2 < steps.size) {
                             val after = steps[k + 2]
@@ -293,14 +295,14 @@ class RoutingService(
                                 if (streetName.isEmpty() && after.name.isNotEmpty()) streetName = after.name
                             }
                         }
+                        val geomDir = if (loc.size > 1) inferRoundaboutDirection(coordinates, turnCoord, exitCoord) else null
                         val ex = next.exit
-                        dir = if (ex != null && ex >= 1) "rb${min(ex, 4)}"
-                        else if (loc.size > 1) when (inferRoundaboutDirection(coordinates, turnCoord, exitCoord)) {
+                        dir = if (geomDir != null) when (geomDir) {
                             "right", "sharp_right" -> "rb1"
                             "left", "sharp_left" -> "rb3"
                             "uturn" -> "rb4"
                             else -> "rb2"
-                        } else "rb2"
+                        } else if (ex != null && ex >= 1) "rb${min(ex, 4)}" else "rb2"
                     } else if ((mMod == "slight right" || mMod == "slight left") &&
                         ((streetName.isNotEmpty() && streetName == steps[k].name) || mType == "continue" || mType == "new name") &&
                         loc.size > 1
@@ -358,8 +360,8 @@ class RoutingService(
             return wrap180(brg(coordinates[bestIdx], coordinates[outIdx]) - brg(coordinates[inIdx], coordinates[bestIdx]))
         }
 
-        private fun inferRoundaboutDirection(coordinates: List<LatLon>, target: LatLon, exitAt: LatLon?): String {
-            if (coordinates.size < 4) return "straight"
+        private fun inferRoundaboutDirection(coordinates: List<LatLon>, target: LatLon, exitAt: LatLon?): String? {
+            if (coordinates.size < 4) return null
             fun nearestIdx(pt: LatLon, startIdx: Int = 0): Int {
                 var best = startIdx
                 var bestD = Double.MAX_VALUE
@@ -370,15 +372,16 @@ class RoutingService(
                 return best
             }
             val bestIdx = nearestIdx(target)
+            if (bestIdx <= 0) return null
             // Skip ~15 m entry flare right at the roundabout curb; measure the incoming road 55 m -> 15 m before entry.
             var inEnd = bestIdx
             while (inEnd > 0 && distM(coordinates[inEnd], coordinates[bestIdx]) < 15) inEnd -= 1
             var inStart = max(0, inEnd - 1)
             while (inStart > 0 && distM(coordinates[inStart], coordinates[inEnd]) < 40) inStart -= 1
-            val inBearing = if (distM(coordinates[inStart], coordinates[inEnd]) >= 6) {
-                brg(coordinates[inStart], coordinates[inEnd])
-            } else {
-                brg(coordinates[inStart], coordinates[bestIdx])
+            val inBearing = when {
+                distM(coordinates[inStart], coordinates[inEnd]) >= 6 -> brg(coordinates[inStart], coordinates[inEnd])
+                distM(coordinates[inStart], coordinates[bestIdx]) >= 6 -> brg(coordinates[inStart], coordinates[bestIdx])
+                else -> return null
             }
 
             var exitAnchor: Int
@@ -393,10 +396,10 @@ class RoutingService(
             while (outStart < coordinates.size - 1 && distM(coordinates[exitAnchor], coordinates[outStart]) < 15) outStart += 1
             var outEnd = min(coordinates.size - 1, outStart + 1)
             while (outEnd < coordinates.size - 1 && distM(coordinates[outStart], coordinates[outEnd]) < 40) outEnd += 1
-            val outBearing = if (distM(coordinates[outStart], coordinates[outEnd]) >= 6) {
-                brg(coordinates[outStart], coordinates[outEnd])
-            } else {
-                brg(coordinates[exitAnchor], coordinates[outEnd])
+            val outBearing = when {
+                distM(coordinates[outStart], coordinates[outEnd]) >= 6 -> brg(coordinates[outStart], coordinates[outEnd])
+                distM(coordinates[exitAnchor], coordinates[outEnd]) >= 6 -> brg(coordinates[exitAnchor], coordinates[outEnd])
+                else -> return null
             }
 
             val delta = wrap180(outBearing - inBearing)

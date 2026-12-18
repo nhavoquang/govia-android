@@ -21,44 +21,44 @@ f7 p=404e3187e1e40202 n=0 m=4020bec383aa32e8 r=408a75bbd4842906 e=
 f8 p=4051309c6167475e n=1 m=4075909658cdd8ce r=408a32c0c675803a e=
 f9 p=4052a6f4a9388ff7 n=1 m=4075330046d986a8 r=408a03f5bd7b5727 e=
 f10 p=4052d478ca48bc3c n=1 m=4075279f3e957b97 r=4089fe453959519e e=
-  status vi Vào vòng xuyến, ra lối thứ tư sau 340 m · Cách Mạng Tháng Tám
-  status en Take the 4th roundabout exit in 340 m · Cách Mạng Tháng Tám
+  status vi Qua vòng xuyến, đi thẳng sau 340 m · Cách Mạng Tháng Tám
+  status en At the roundabout, go straight in 340 m · Cách Mạng Tháng Tám
 f11 p=40574202c31cc1c6 n=1 m=40740c3cc0607a34 r=40897093fa3ed0ed e=
 f12 p=405daaee33870697 n=1 m=40727201e445e900 r=4088a3768c318853 e=approaching(1,300)
-  text vi Sau 300 m: vào vòng xuyến, ra lối thứ tư | vào Cách Mạng Tháng Tám
-  text en In 300 m: take the 4th roundabout exit | onto Cách Mạng Tháng Tám
-  say vi Còn 300 mét nữa, vào vòng xuyến, rẽ ra lối thứ tư vào Cách Mạng Tháng Tám.
-  say en In 300 meters, enter the roundabout and take the fourth exit onto Cách Mạng Tháng Tám.
+  text vi Sau 300 m: qua vòng xuyến, đi thẳng | vào Cách Mạng Tháng Tám
+  text en In 300 m: at the roundabout, go straight | onto Cách Mạng Tháng Tám
+  say vi Còn 300 mét nữa, vào vòng xuyến rồi đi thẳng vào Cách Mạng Tháng Tám.
+  say en In 300 meters, enter the roundabout and go straight onto Cách Mạng Tháng Tám.
 f13 p=405ef1eaf2f69063 n=1 m=40722042b46a068d r=40887a96f443971a e=
 f14 p=40601c73d9331e6a n=1 m=4071ce83848e1b71 r=408851b75c55a18c e=
 f15 p=4062cb0e046e299c n=1 m=407077366ef095d8 r=4087a610d186debf e=
-  status vi Vào vòng xuyến, ra lối thứ tư sau 260 m · Cách Mạng Tháng Tám
-  status en Take the 4th roundabout exit in 260 m · Cách Mạng Tháng Tám
+  status vi Qua vòng xuyến, đi thẳng sau 260 m · Cách Mạng Tháng Tám
+  status en At the roundabout, go straight in 260 m · Cách Mạng Tháng Tám
 f16 p=406468d6ec8db581 n=1 m=406f50a3f5c19fcb r=40873e9e977efbc6 e=
 f17 p=4065a8fe721e8ec2 n=1 m=406e107c7030c68a r=4086ee94b61ac576 e=
 f18 p=40681c3f01c6e7a4 n=1 m=406b9d3be0886da8 r=408651c49230af3d e=
 f19 p=4068c35b0347091d n=1 m=406af61fdf084c2f r=408627fd91d0a6df e=
 f20 p=4068c35b0347091d n=1 m=406af61fdf084c2f r=408627fd91d0a6df e=
-  status vi Vào vòng xuyến, ra lối thứ tư sau 220 m · Cách Mạng Tháng Tám
-  status en Take the 4th roundabout exit in 220 m · Cách Mạng Tháng Tám
+  status vi Qua vòng xuyến, đi thẳng sau 220 m · Cách Mạng Tháng Tám
+  status en At the roundabout, go straight in 220 m · Cách Mạng Tháng Tám
 f21 p=406c87310aab2a06 n=1 m=40673249d7a42b46 r=408537080ff79ea4 e=
 f22 p=406e5bec07d05e44 n=1 m=40655d8eda7ef708 r=4084c1d950ae5195 e=
 f23 p=406e5bec07d05e44 n=1 m=40655d8eda7ef708 r=4084c1d950ae5195 e=
 f24 p=406f6df3318a65bf n=1 m=40644b87b0c4ef8d r=40847d57863fcfb6 e=
 f25 p=40713f9afff2ff5d n=1 m=40613a44e2695692 r=4083b906d2a8e978 e=
-  status vi Vào vòng xuyến, ra lối thứ tư sau 140 m · Cách Mạng Tháng Tám
-  status en Take the 4th roundabout exit in 140 m · Cách Mạng Tháng Tám
+  status vi Qua vòng xuyến, đi thẳng sau 140 m · Cách Mạng Tháng Tám
+  status en At the roundabout, go straight in 140 m · Cách Mạng Tháng Tám
 f26 p=4072c83c67210492 n=1 m=405c5204281a9850 r=4082f4b61f11e6dd e=
 f27 p=4076157db395462b n=1 m=404e39fdec9323d8 r=40814e1578d7c610 e=
-  say vi Vào vòng xuyến, rẽ ra lối thứ tư vào Cách Mạng Tháng Tám.
-  say en Enter the roundabout and take the fourth exit onto Cách Mạng Tháng Tám.
+  say vi Vào vòng xuyến rồi đi thẳng vào Cách Mạng Tháng Tám.
+  say en Enter the roundabout and go straight onto Cách Mạng Tháng Tám.
 f28 p=4078af0be830373d n=1 m=4032db188f773690 r=4080014e5e8a4d88 e=turnNow(1)
-  text vi Vào vòng xuyến, ra lối thứ tư ngay | vào Cách Mạng Tháng Tám
-  text en Take the 4th roundabout exit now | onto Cách Mạng Tháng Tám
+  text vi Qua vòng xuyến, đi thẳng ngay | vào Cách Mạng Tháng Tám
+  text en At the roundabout, go straight now | onto Cách Mạng Tháng Tám
 f29 p=40790a2aa199e4a2 n=1 m=402a5259f1b8c080 r=407fa77e03aaedaa e=
 f30 p=40790a2aa199e4a2 n=1 m=402a5259f1b8c080 r=407fa77e03aaedaa e=
-  status vi Vào vòng xuyến, ra lối thứ tư sau 10 m · Cách Mạng Tháng Tám
-  status en Take the 4th roundabout exit in 10 m · Cách Mạng Tháng Tám
+  status vi Qua vòng xuyến, đi thẳng sau 10 m · Cách Mạng Tháng Tám
+  status en At the roundabout, go straight in 10 m · Cách Mạng Tháng Tám
 f31 p=407a194fbb43e99b n=2 m=407e9858ea00e8b1 r=407e9858ea00e8b1 e=
 f32 p=407a25b2d1eb663d n=2 m=407e8bf5d3596c0f r=407e8bf5d3596c0f e=
 f33 p=407a25b2d1eb663d n=2 m=407e8bf5d3596c0f r=407e8bf5d3596c0f e=
@@ -433,198 +433,198 @@ f157 p=40a31e691e0827c0 n=6 m=409884c253d77634 r=40a70cf5f2f0dec6 e=
 f158 p=40a32e422720e1be n=6 m=4098651041a60238 r=40a6fd1ce9d824c8 e=
 f159 p=40a32e422720e1be n=6 m=4098651041a60238 r=40a6fd1ce9d824c8 e=
 f160 p=40a330f1594c6215 n=6 m=40985fb1dd4f018a r=40a6fa6db7aca471 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 1,6 km · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 1,6 km · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 1,6 km · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 1,6 km · Nguyễn Hữu Cảnh
 f161 p=40a33eeb593d4f00 n=6 m=409843bddd6d27b4 r=40a6ec73b7bbb786 e=
 f162 p=40a33eeb593d4f00 n=6 m=409843bddd6d27b4 r=40a6ec73b7bbb786 e=
 f163 p=40a33eeb593d4f00 n=6 m=409843bddd6d27b4 r=40a6ec73b7bbb786 e=
 f164 p=40a3499fdb574dd3 n=6 m=40982e54d9392a0e r=40a6e1bf35a1b8b3 e=
 f165 p=40a3499fdb574dd3 n=6 m=40982e54d9392a0e r=40a6e1bf35a1b8b3 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 1,5 km · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 1,5 km · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 1,5 km · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 1,5 km · Nguyễn Hữu Cảnh
 f166 p=40a3499fdb574dd3 n=6 m=40982e54d9392a0e r=40a6e1bf35a1b8b3 e=
 f167 p=40a385785affe0f8 n=6 m=4097b6a3d9e803c4 r=40a6a5e6b5f9258e e=
 f168 p=40a3ae9d2b6a8e54 n=6 m=4097645a3912a90c r=40a67cc1e58e7832 e=
 f169 p=40a47776adf3f6f8 n=6 m=4095d2a733ffd7c4 r=40a5b3e863050f8e e=
 f170 p=40a5405ca59c8f36 n=6 m=409440db44aea748 r=40a4eb026b5c7750 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 1,3 km · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 1,3 km · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 1,3 km · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 1,3 km · Nguyễn Hữu Cảnh
 f171 p=40a5405ca59c8f36 n=6 m=409440db44aea748 r=40a4eb026b5c7750 e=
 f172 p=40a54c85d29eca55 n=6 m=40942888eaaa310a r=40a4ded93e5a3c31 e=
 f173 p=40a555d8228b8065 n=6 m=409415e44ad0c4ea r=40a4d586ee6d8621 e=
 f174 p=40a555d8228b8065 n=6 m=409415e44ad0c4ea r=40a4d586ee6d8621 e=
 f175 p=40a560a7fa2a56f0 n=6 m=409400449b9317d4 r=40a4cab716ceaf96 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 1,3 km · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 1,3 km · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 1,3 km · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 1,3 km · Nguyễn Hữu Cảnh
 f176 p=40a560a7fa2a56f0 n=6 m=409400449b9317d4 r=40a4cab716ceaf96 e=
 f177 p=40a57cf5a73fa48c n=6 m=4093c7a941687c9c r=40a4ae6969b961fa e=
 f178 p=40a597bc4c1757f9 n=6 m=4093921bf7b915c2 r=40a493a2c4e1ae8d e=
 f179 p=40a5a4756e7120a4 n=6 m=409378a9b305846c r=40a486e9a287e5e2 e=
 f180 p=40a5a4756e7120a4 n=6 m=409378a9b305846c r=40a486e9a287e5e2 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 1,2 km · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 1,2 km · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 1,2 km · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 1,2 km · Nguyễn Hữu Cảnh
 f181 p=40a5c713e9b7cdb7 n=6 m=4093336cbc782a46 r=40a4644b274138cf e=
 f182 p=40a5f21606a04041 n=6 m=4092dd6882a74532 r=40a439490a58c645 e=
 f183 p=40a5f5991f214cec n=6 m=4092d66251a52bdc r=40a435c5f1d7b99a e=
 f184 p=40a60f5690f27953 n=6 m=4092a2e76e02d30e r=40a41c0880068d33 e=
 f185 p=40a62ac98e01f922 n=6 m=40926c0173e3d370 r=40a4009582f70d64 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 1,2 km · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 1,2 km · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 1,2 km · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 1,2 km · Nguyễn Hữu Cảnh
 f186 p=40a62f3ba8ee7ac0 n=6 m=4092631d3e0ad034 r=40a3fc23680a8bc6 e=
 f187 p=40a649a82ea8b7e2 n=6 m=40922e44329655f0 r=40a3e1b6e2504ea4 e=
 f188 p=40a66483981563ee n=6 m=4091f88d5fbcfdd8 r=40a3c6db78e3a298 e=
 f189 p=40a66483981563ee n=6 m=4091f88d5fbcfdd8 r=40a3c6db78e3a298 e=
 f190 p=40a69b11e86fea8d n=6 m=40918b70bf07f09a r=40a3904d28891bf9 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 1,1 km · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 1,1 km · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 1,1 km · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 1,1 km · Nguyễn Hữu Cảnh
 f191 p=40a6ab464e34e5fe n=6 m=40916b07f37df9b8 r=40a38018c2c42088 e=
 f192 p=40a6ab464e34e5fe n=6 m=40916b07f37df9b8 r=40a38018c2c42088 e=
 f193 p=40a6b7439eb2c68c n=6 m=4091530d5282389c r=40a3741b72463ffa e=
 f194 p=40a6cc649b6b41c6 n=6 m=409128cb59114228 r=40a35efa758dc4c0 e=
 f195 p=40a6d27ad6898c9a n=6 m=40911c9ee2d4ac80 r=40a358e43a6f79ec e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 1,1 km · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 1,1 km · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 1,1 km · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 1,1 km · Nguyễn Hữu Cảnh
 f196 p=40a6f283344eb8cb n=6 m=4090dc8e274a541e r=40a338dbdcaa4dbb e=
 f197 p=40a70e3f492ac460 n=6 m=4090a515fd923cf4 r=40a31d1fc7ce4226 e=
 f198 p=40a71101395b3688 n=6 m=40909f921d3158a4 r=40a31a5dd79dcffe e=
 f199 p=40a7487d2c23ea38 n=6 m=4090309a379ff144 r=40a2e2e1e4d51c4e e=
 f200 p=40a77fdf7b7d40b7 n=6 m=408f83ab31da888c r=40a2ab7f957bc5cf e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 1,0 km · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 1,0 km · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 1,0 km · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 1,0 km · Nguyễn Hữu Cảnh
 f201 p=40a7995d2d7f01e8 n=6 m=408f1db469d383c8 r=40a29201e37a049e e=
 f202 p=40a7995d2d7f01e8 n=6 m=408f1db469d383c8 r=40a29201e37a049e e=
 f203 p=40a83850665ff500 n=6 m=408ca1e7864fb768 r=40a1f30eaa991186 e=
 f204 p=40a88c23f2fd46d2 n=6 m=408b529953da7020 r=40a19f3b1dfbbfb4 e=
 f205 p=40a8d31e7240d223 n=6 m=408a36af56cc42dc r=40a158409eb83463 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 840 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 840 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 840 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 840 m · Nguyễn Hữu Cảnh
 f206 p=40a91a0687f9855d n=6 m=40891b0effe975f4 r=40a1115888ff8129 e=
 f207 p=40a91b340f8c9632 n=6 m=40891658e19d32a0 r=40a1102b016c7054 e=
 f208 p=40a9351f1a637a26 n=6 m=4088aeacb641a2d0 r=40a0f63ff6958c60 e=
 f209 p=40a94d1d7c5c02f6 n=6 m=40884eb32e5f7f90 r=40a0de41949d0390 e=
 f210 p=40a94d7f81f962a9 n=6 m=40884d2b17ea00c4 r=40a0dddf8effa3dd e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 780 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 780 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 780 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 780 m · Nguyễn Hữu Cảnh
 f211 p=40a9611fe119dd14 n=6 m=4087fea99b681718 r=40a0ca3f2fdf2972 e=
 f212 p=40a974118648abb9 n=6 m=4087b2e306acdc84 r=40a0b74d8ab05acd e=
 f213 p=40a974118648abb9 n=6 m=4087b2e306acdc84 r=40a0b74d8ab05acd e=
 f214 p=40a986cf8987fada n=6 m=408767eaf9afa000 r=40a0a48f87710bac e=
 f215 p=40a986cf8987fada n=6 m=408767eaf9afa000 r=40a0a48f87710bac e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 750 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 750 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 750 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 750 m · Nguyễn Hữu Cảnh
 f216 p=40a9a3db886284b4 n=6 m=4086f3bafe457898 r=40a08783889681d2 e=
 f217 p=40a9bd19791a4127 n=6 m=40868ec33b6686cc r=40a06e4597dec55f e=
 f218 p=40a9d5bed5734dfc n=6 m=40862c2dca025378 r=40a055a03b85b88a e=
 f219 p=40a9db66c9ec9223 n=6 m=4086158df81d42dc r=40a04ff8470c7463 e=
 f220 p=40a9f3f4ca688c7c n=6 m=4085b355f62d5978 r=40a0376a46907a0a e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 690 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 690 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 690 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 690 m · Nguyễn Hữu Cảnh
 f221 p=40aa0988916e1fc1 n=6 m=40855d06da170c64 r=40a021d67f8ae6c5 e=
 f222 p=40aa0eaa52fc7787 n=6 m=4085487fd3ddad4c r=40a01cb4bdfc8eff e=
 f223 p=40aa227ab573bd10 n=6 m=4084f93e4a009728 r=40a008e45b854976 e=
 f224 p=40aa35a74bafde4a n=6 m=4084ac8bf1101240 r=409feb6f8a925078 e=
 f225 p=40aa3e99f78abe65 n=6 m=408488c141a491d4 r=409fd98a32dc9042 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 660 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 660 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 660 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 660 m · Nguyễn Hữu Cảnh
 f226 p=40aa5613442b8341 n=6 m=40842adc0f217e64 r=409faa97999b068a e=
 f227 p=40aa679743838798 n=6 m=4083e4cc11c16d08 r=409f878f9aeafddc e=
 f228 p=40aa679743838798 n=6 m=4083e4cc11c16d08 r=409f878f9aeafddc e=
 f229 p=40aa73fa74ca0a34 n=6 m=4083b33f4ca76298 r=409f6ec9385df8a4 e=
 f230 p=40aa73fa74ca0a34 n=6 m=4083b33f4ca76298 r=409f6ec9385df8a4 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 630 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 630 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 630 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 630 m · Nguyễn Hữu Cảnh
 f231 p=40aa868550649934 n=6 m=40836913de3d2698 r=409f49b38128daa4 e=
 f232 p=40aa9c1f8635394e n=6 m=408312ab06faa630 r=409f1e7f15879a70 e=
 f233 p=40aaa6e920d0c532 n=6 m=4082e7849c8c76a0 r=409f08ebe05082a8 e=
 f234 p=40aaa86c58acbc73 n=6 m=4082e177bd1c999c r=409f05e570989426 e=
 f235 p=40aabbb321f8eccc n=6 m=4082945c97ebd838 r=409edf57de003374 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 590 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 590 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 590 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 590 m · Nguyễn Hữu Cảnh
 f236 p=40aacddba1013e1f n=6 m=40824bba9bca92ec r=409ebb06dfef90ce e=
 f237 p=40aad6788db43b76 n=6 m=40822946e8fe9d90 r=409ea9cd06899620 e=
 f238 p=40aae500fe5b56c7 n=6 m=4081ef252662304c r=409e8cbc253b5f7e e=
 f239 p=40aaedb23c449fc6 n=6 m=4081cc602ebd0c50 r=409e7b59a968cd80 e=
 f240 p=40aaf6c183526739 n=6 m=4081a8231285ee84 r=409e693b1b4d3e9a e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 570 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 570 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 570 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 570 m · Nguyễn Hữu Cảnh
 f241 p=40aaf6c183526739 n=6 m=4081a8231285ee84 r=409e693b1b4d3e9a e=
 f242 p=40ab04f12eace62f n=6 m=40816f64651bf2ac r=409e4cdbc49840ae e=
 f243 p=40ab1ba32cfd00ec n=6 m=4081149c6bdb87b8 r=409e1f77c7f80b34 e=
 f244 p=40ab31f1d92b48bc n=6 m=4080bb61bb226878 r=409df2da6f9b7b94 e=
 f245 p=40ab40dc355c2544 n=6 m=40807fb84a5ef658 r=409dd505b739c284 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 530 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 530 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 530 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 530 m · Nguyễn Hữu Cảnh
 f246 p=40ab50889d6ddee8 n=6 m=40804106aa180fc8 r=409db5ace7164f3c e=
 f247 p=40ab615689f57952 n=6 m=407ffb9deff34c40 r=409d94110e071a68 e=
 f248 p=40ab7224767d13bc n=6 m=407f752e8bb678f0 r=409d727534f7e594 e=
 f249 p=40ab8d77eda138f6 n=6 m=407e9a92d2954f20 r=409d3bce46af9b20 e=
 f250 p=40aba5c20b7105a4 n=6 m=407dd841e416e9b0 r=409d0b3a0b1001c4 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 480 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 480 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 480 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 480 m · Nguyễn Hữu Cảnh
 f251 p=40abb4fc6732f564 n=6 m=407d5e6f06076bb0 r=409cecc5538c2244 e=
 f252 p=40abc862ac45562e n=6 m=407cc33cdd746560 r=409cc5f8c96760b0 e=
 f253 p=40abc862ac45562e n=6 m=407cc33cdd746560 r=409cc5f8c96760b0 e=
 f254 p=40abc862ac45562e n=6 m=407cc33cdd746560 r=409cc5f8c96760b0 e=
 f255 p=40abe4db6c4a9a3b n=6 m=407bdf76dd4a44f8 r=409c8d07495cd896 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 450 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 450 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 450 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 450 m · Nguyễn Hữu Cảnh
 f256 p=40abfe92c4159ff4 n=6 m=407b11bc1ef21730 r=409c599899c6cd24 e=
 f257 p=40ac2ec5f1c14ce7 n=6 m=40799022b194af98 r=409bf9323e6f733e e=
 f258 p=40ac6393a988908f n=6 m=4077e9b4f35a9258 r=409b8f96cee0ebee e=
 f259 p=40acb505b94c5d59 n=6 m=40755e24753c2c08 r=409aecb2af59525a e=
 f260 p=40ad0677c9103744 n=6 m=4072d293f71d5cb0 r=409a49ce8fd19e84 e=
-  say vi Còn 300 mét nữa, vào vòng xuyến, rẽ ra lối thứ hai vào Nguyễn Hữu Cảnh.
-  status vi Vào vòng xuyến, ra lối thứ hai sau 300 m · Nguyễn Hữu Cảnh
-  say en In 300 meters, enter the roundabout and take the second exit onto Nguyễn Hữu Cảnh.
-  status en Take the 2nd roundabout exit in 300 m · Nguyễn Hữu Cảnh
+  say vi Còn 300 mét nữa, vào vòng xuyến rồi đi thẳng vào Nguyễn Hữu Cảnh.
+  status vi Qua vòng xuyến, đi thẳng sau 300 m · Nguyễn Hữu Cảnh
+  say en In 300 meters, enter the roundabout and go straight onto Nguyễn Hữu Cảnh.
+  status en At the roundabout, go straight in 300 m · Nguyễn Hữu Cảnh
 f261 p=40ad3057cf500998 n=6 m=40718393c51eca10 r=4099f60e8351f9dc e=approaching(6,280)
-  text vi Sau 280 m: vào vòng xuyến, ra lối thứ hai | vào Nguyễn Hữu Cảnh
-  text en In 280 m: take the 2nd roundabout exit | onto Nguyễn Hữu Cảnh
+  text vi Sau 280 m: qua vòng xuyến, đi thẳng | vào Nguyễn Hữu Cảnh
+  text en In 280 m: at the roundabout, go straight | onto Nguyễn Hữu Cảnh
 f262 p=40ad54d5d63243d7 n=6 m=40705fa38e0cf818 r=4099ad12758d855e e=
 f263 p=40ad7c7675436193 n=6 m=406e453d2b081470 r=40995dd1376b49e6 e=
 f264 p=40adac1efb3d01de n=6 m=406b4ab4cb6e0fc0 r=4098fe802b780950 e=
 f265 p=40adb453cf622adc n=6 m=406ac767891b7fe0 r=4098ee16832db754 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 210 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 210 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 210 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 210 m · Nguyễn Hữu Cảnh
 f266 p=40adbc88a38753da n=6 m=406a441a46c8f000 r=4098ddacdae36558 e=
 f267 p=40adbc88a38753da n=6 m=406a441a46c8f000 r=4098ddacdae36558 e=
 f268 p=40add7c5939befee n=6 m=4068904b457f2ec0 r=4098a732faba2d30 e=
 f269 p=40adea507e088fa8 n=6 m=4067679c9eb53320 r=4098821d25e0edbc e=
 f270 p=40adfff251070d07 n=6 m=40660d7f6ecd5d30 r=409856d97fe3f2fe e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 180 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 180 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 180 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 180 m · Nguyễn Hữu Cảnh
 f271 p=40ae020f9ac9e8df n=6 m=4065ebaad29f9fb0 r=4098529eec5e3b4e e=
 f272 p=40ae042ce48cb771 n=6 m=4065c9d63672b690 r=40984e6458d89e2a e=
 f273 p=40ae1c3af80c5934 n=6 m=406448f4fe789a60 r=40981e4831d95aa4 e=
 f274 p=40ae31b7eef9073a n=6 m=4062f1258fadba00 r=4097f34e43fffe98 e=
 f275 p=40ae47ae441892f7 n=6 m=406191c03db4fe30 r=4097c76199c0e71e e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 140 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 140 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 140 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 140 m · Nguyễn Hữu Cảnh
 f276 p=40ae5d5ef9f353fc n=6 m=406036b4e008ede0 r=40979c002e0b6514 e=
 f277 p=40ae6e76bc67f89d n=6 m=405e4a71717d47a0 r=409779d0a9221bd2 e=
 f278 p=40ae808e1fff1353 n=6 m=405c0784fe99f0e0 r=409755a1e1f3e666 e=
 f279 p=40ae934f94059b6a n=6 m=4059af567dc8ee00 r=4097301ef9e6d638 e=
 f280 p=40ae934f94059b6a n=6 m=4059af567dc8ee00 r=4097301ef9e6d638 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 100 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 100 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 100 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 100 m · Nguyễn Hữu Cảnh
 f281 p=40aebe7cc5339a65 n=6 m=405449b058090ea0 r=4096d9c4978ad842 e=
 f282 p=40aecd0d2071ac9e n=6 m=405277a4f046c780 r=4096bca3e10eb3d0 e=
 f283 p=40aedd4feb0c93f5 n=6 m=40506f4b9ce9dca0 r=40969c1e4bd8e522 e=
-  say vi Vào vòng xuyến, rẽ ra lối thứ hai vào Nguyễn Hữu Cảnh.
-  say en Enter the roundabout and take the second exit onto Nguyễn Hữu Cảnh.
+  say vi Vào vòng xuyến rồi đi thẳng vào Nguyễn Hữu Cảnh.
+  say en Enter the roundabout and go straight onto Nguyễn Hữu Cảnh.
 f284 p=40aeef4a3423ad8e n=6 m=404c6004f40d5300 r=40967829b9aab1f0 e=turnNow(6)
-  text vi Vào vòng xuyến, ra lối thứ hai ngay | vào Nguyễn Hữu Cảnh
-  text en Take the 2nd roundabout exit now | onto Nguyễn Hữu Cảnh
+  text vi Qua vòng xuyến, đi thẳng ngay | vào Nguyễn Hữu Cảnh
+  text en At the roundabout, go straight now | onto Nguyễn Hữu Cảnh
 f285 p=40aef0d642ae6c7d n=6 m=404bfd01515d9740 r=409675119c953412 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 60 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 60 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 60 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 60 m · Nguyễn Hữu Cảnh
 f286 p=40aefe1fabeaf8ff n=6 m=4048aaa7023a76c0 r=40965a7eca1c1b0e e=
 f287 p=40af1e5ff94cf77a n=6 m=40409a93a9bad800 r=409619fe2f581e18 e=
 f288 p=40af344d8c6cba6d n=6 m=40363e5dc3943680 r=4095ee2309189832 e=
 f289 p=40af43cc1ce2239f n=6 m=402cfe2b11bf3b00 r=4095cf25e82dc5ce e=
 f290 p=40af521317732752 n=6 m=401d6e6101771000 r=4095b297f30bbe68 e=
-  status vi Vào vòng xuyến, ra lối thứ hai sau 10 m · Nguyễn Hữu Cảnh
-  status en Take the 2nd roundabout exit in 10 m · Nguyễn Hữu Cảnh
+  status vi Qua vòng xuyến, đi thẳng sau 10 m · Nguyễn Hữu Cảnh
+  status en At the roundabout, go straight in 10 m · Nguyễn Hữu Cảnh
 f291 p=40af5618b369198d n=6 m=4015632915929a00 r=4095aa8cbb1fd9f2 e=
 f292 p=40af60ca47f3e2da n=7 m=408bce5a9a6b8fa8 r=40959529920a4758 e=
 f293 p=40af60ca47f3e2da n=7 m=408bce5a9a6b8fa8 r=40959529920a4758 e=
@@ -1328,65 +1328,65 @@ f302 p=40a8b4828bad7d39 n=10 m=408150ee1afaf2cc r=40cb1b2883080206 e=
 f303 p=40a8c6c84f6ee965 n=10 m=408107d70bf5421c r=40cb16971217a6fb e=
 f304 p=40a8c7ab007c6924 n=10 m=4081044c47bf4320 r=40cb165e65d4470b e=
 f305 p=40a8ca26bff61e56 n=10 m=4080fa5d49d86e58 r=40cb15bf75f5d9be e=
-  status vi Vào vòng xuyến, ra lối thứ nhất sau 540 m · Phố Hào Nam
-  status en Take the 1st roundabout exit in 540 m · Phố Hào Nam
+  status vi Qua vòng xuyến, rẽ phải sau 540 m · Phố Hào Nam
+  status en At the roundabout, turn right in 540 m · Phố Hào Nam
 f306 p=40a8ca26bff61e56 n=10 m=4080fa5d49d86e58 r=40cb15bf75f5d9be e=
 f307 p=40a90ac2fac7fa6b n=10 m=407fefd8bd21fc08 r=40cb0598674162b9 e=
 f308 p=40a93017861e5ccc n=10 m=407ec534626ee900 r=40cafc43446bca21 e=
 f309 p=40a9827da78115c8 n=10 m=407c320357592120 r=40cae7a9bc131be2 e=
 f310 p=40a9bb2ddaa34a43 n=10 m=407a6c81be477d48 r=40cad97daf4a8ec3 e=
-  status vi Vào vòng xuyến, ra lối thứ nhất sau 420 m · Phố Hào Nam
-  status en Take the 1st roundabout exit in 420 m · Phố Hào Nam
+  status vi Qua vòng xuyến, rẽ phải sau 420 m · Phố Hào Nam
+  status en At the roundabout, turn right in 420 m · Phố Hào Nam
 f311 p=40a9c9aa427b3536 n=10 m=4079f89e7f8825b0 r=40cad5de95549406 e=
 f312 p=40a9e1bb61da7007 n=10 m=40793815848e4f28 r=40cacfda4d7cc552 e=
 f313 p=40aa068304c5a5c6 n=10 m=407811d86d34a130 r=40cac6a864c1f7e2 e=
 f314 p=40aa2d9c756698bf n=10 m=4076d90ce82d0968 r=40cabce20899bb24 e=
 f315 p=40aa53f9a076097f n=10 m=4075a6238fb18368 r=40cab34abdd5def4 e=
-  status vi Vào vòng xuyến, ra lối thứ nhất sau 350 m · Phố Hào Nam
-  status en Take the 1st roundabout exit in 350 m · Phố Hào Nam
+  status vi Qua vòng xuyến, rẽ phải sau 350 m · Phố Hào Nam
+  status en At the roundabout, turn right in 350 m · Phố Hào Nam
 f316 p=40aa7f001ff62043 n=10 m=40744def93b0cd48 r=40caa8891df5d943 e=
 f317 p=40aaa8c24650db24 n=10 m=4072ffde60daf640 r=40ca9e18945f2a8b e=
-  say vi Còn 300 mét nữa, vào vòng xuyến, rẽ ra lối thứ nhất vào Phố Hào Nam.
-  say en In 300 meters, enter the roundabout and take the first exit onto Phố Hào Nam.
+  say vi Còn 300 mét nữa, vào vòng xuyến rồi rẽ phải vào Phố Hào Nam.
+  say en In 300 meters, enter the roundabout and turn right onto Phố Hào Nam.
 f318 p=40aacddb5fdcd7e2 n=10 m=4071d715947b1050 r=40ca94d24dfc2b5c e=approaching(10,290)
-  text vi Sau 290 m: vào vòng xuyến, ra lối thứ nhất | vào Phố Hào Nam
-  text en In 290 m: take the 1st roundabout exit | onto Phố Hào Nam
+  text vi Sau 290 m: qua vòng xuyến, rẽ phải | vào Phố Hào Nam
+  text en In 290 m: at the roundabout, turn right | onto Phố Hào Nam
 f319 p=40aacddb5fdcd7e2 n=10 m=4071d715947b1050 r=40ca94d24dfc2b5c e=
 f320 p=40ab4c74789bfbbc n=10 m=406bc4999d03e300 r=40ca752c07cc6265 e=
-  status vi Vào vòng xuyến, ra lối thứ nhất sau 220 m · Phố Hào Nam
-  status en Take the 1st roundabout exit in 220 m · Phố Hào Nam
+  status vi Qua vòng xuyến, rẽ phải sau 220 m · Phố Hào Nam
+  status en At the roundabout, turn right in 220 m · Phố Hào Nam
 f321 p=40ab4cbdd969f228 n=10 m=406bc00390247c40 r=40ca7519af98e4ca e=
 f322 p=40ab51fdcce1a644 n=10 m=406b6c0458a93a80 r=40ca73c9b2baf7c3 e=
 f323 p=40ab52850e0e79b1 n=10 m=406b639045dc03b0 r=40ca73a7e26fc2e8 e=
 f324 p=40ab5a5629ae4b3d n=10 m=406ae67e8bdeeaf0 r=40ca71b39b87ce85 e=
 f325 p=40ab6592fa04b780 n=10 m=406a32b1867826c0 r=40ca6ee467723374 e=
-  status vi Vào vòng xuyến, ra lối thứ nhất sau 210 m · Phố Hào Nam
-  status en Take the 1st roundabout exit in 210 m · Phố Hào Nam
+  status vi Qua vòng xuyến, rẽ phải sau 210 m · Phố Hào Nam
+  status en At the roundabout, turn right in 210 m · Phố Hào Nam
 f326 p=40ab70cfca5b16a3 n=10 m=40697ee481123490 r=40ca6c15335c9bab e=
 f327 p=40ab86598bea4796 n=10 m=40682648681f2560 r=40ca66b2c2f8cf6e e=
 f328 p=40ab9178b2215ff5 n=10 m=4067745604ad9f70 r=40ca63eaf96b0957 e=
 f329 p=40abaee94ab67c9c n=10 m=40659d4c7b5bd500 r=40ca5c8ed345c22d e=
 f330 p=40abaee94ab67c9c n=10 m=40659d4c7b5bd500 r=40ca5c8ed345c22d e=
-  status vi Vào vòng xuyến, ra lối thứ nhất sau 170 m · Phố Hào Nam
-  status en Take the 1st roundabout exit in 170 m · Phố Hào Nam
+  status vi Qua vòng xuyến, rẽ phải sau 170 m · Phố Hào Nam
+  status en At the roundabout, turn right in 170 m · Phố Hào Nam
 f331 p=40abd6c499a3d9ac n=10 m=40631f978c860400 r=40ca5297ff8a6ae9 e=
 f332 p=40abd6c499a3d9ac n=10 m=40631f978c860400 r=40ca5297ff8a6ae9 e=
 f333 p=40abe1c70d531d8f n=10 m=40626f705191c5d0 r=40ca4fd7629e99f0 e=
 f334 p=40abe266e9ff885c n=10 m=4062657286cb1900 r=40ca4faf6b737f3d e=
 f335 p=40abe95098ea7970 n=10 m=4061f6d7981c07c0 r=40ca4df4ffb8c2f8 e=
-  status vi Vào vòng xuyến, ra lối thứ nhất sau 140 m · Phố Hào Nam
-  status en Take the 1st roundabout exit in 140 m · Phố Hào Nam
+  status vi Qua vòng xuyến, rẽ phải sau 140 m · Phố Hào Nam
+  status en At the roundabout, turn right in 140 m · Phố Hào Nam
 f336 p=40abfbf6547dc405 n=10 m=4060cc7bdee75e70 r=40ca494b90d3f053 e=
 f337 p=40ac5ac505e06977 n=10 m=4055bf21917a0ea0 r=40ca3197e47b46f6 e=
 f338 p=40acb993b7430d89 n=10 m=4043ca96ca4b18c0 r=40ca19e438229df2 e=turnNow(10)
-  text vi Vào vòng xuyến, ra lối thứ nhất ngay | vào Phố Hào Nam
-  text en Take the 1st roundabout exit now | onto Phố Hào Nam
-  say vi Vào vòng xuyến, rẽ ra lối thứ nhất vào Phố Hào Nam.
-  say en Enter the roundabout and take the first exit onto Phố Hào Nam.
+  text vi Qua vòng xuyến, rẽ phải ngay | vào Phố Hào Nam
+  text en At the roundabout, turn right now | onto Phố Hào Nam
+  say vi Vào vòng xuyến rồi rẽ phải vào Phố Hào Nam.
+  say en Enter the roundabout and turn right onto Phố Hào Nam.
 f339 p=40acd6d9527d65a2 n=10 m=4038f25ff76a2500 r=40ca1292d15407ec e=
 f340 p=40acdfc7a31c5cea n=10 m=40347b37a7ee8100 r=40ca10573d2c4a1a e=
-  status vi Vào vòng xuyến, ra lối thứ nhất sau 20 m · Phố Hào Nam
-  status en Take the 1st roundabout exit in 20 m · Phố Hào Nam
+  status vi Qua vòng xuyến, rẽ phải sau 20 m · Phố Hào Nam
+  status en At the roundabout, turn right in 20 m · Phố Hào Nam
 f341 p=40acec39e42bf424 n=10 m=402c842e4045c800 r=40ca0d3aace8644b e=
 f342 p=40ad08be126c39ec n=11 m=4074a1011adde9b0 r=40ca0619a15852d9 e=
 f343 p=40ad0c3126c2bcdc n=11 m=407485687829d230 r=40ca053cdc42b21d e=

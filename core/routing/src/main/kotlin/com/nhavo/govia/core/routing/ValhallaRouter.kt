@@ -244,14 +244,14 @@ class ValhallaRouter(private val engine: OfflineEngine, private val vietnamese: 
                                 mergedExit = true
                             }
                         }
+                        val geomDir = roundaboutDirection(legCoords, beginIdx, exitEndIdx)
                         val exitCount = m["roundabout_exit_count"].int()
-                        val dir = if (exitCount != null && exitCount >= 1) "rb${min(exitCount, 4)}"
-                        else when (roundaboutDirection(legCoords, beginIdx, exitEndIdx)) {
+                        val dir = if (geomDir != null) when (geomDir) {
                             "right", "sharp_right" -> "rb1"
                             "left", "sharp_left" -> "rb3"
                             "uturn" -> "rb4"
                             else -> "rb2"
-                        }
+                        } else if (exitCount != null && exitCount >= 1) "rb${min(exitCount, 4)}" else "rb2"
                         val dist = pendingDistance
                         pendingDistance = segMeters + exitSegMeters
                         turns += RouteTurn(dir, dist, street, coord)
@@ -291,16 +291,19 @@ class ValhallaRouter(private val engine: OfflineEngine, private val vietnamese: 
             return RouteResult(allCoords, totalMeters, totalSeconds, turns, RouteSource.VALHALLA)
         }
 
-        private fun roundaboutDirection(coords: List<LatLon>, enterIdx: Int, exitIdx: Int): String {
-            if (coords.size < 3) return "straight"
+        private fun roundaboutDirection(coords: List<LatLon>, enterIdx: Int, exitIdx: Int): String? {
+            if (coords.size < 3 || enterIdx <= 0) return null
             // Skip ~15 m entry flare at the curb; measure the incoming road 55 m -> 15 m before entry.
             val enterPt = coords[enterIdx]
             var inEnd = enterIdx
             while (inEnd > 0 && approxMeters(coords[inEnd], enterPt) < 15) inEnd -= 1
             var inStart = max(0, inEnd - 1)
             while (inStart > 0 && approxMeters(coords[inStart], coords[inEnd]) < 40) inStart -= 1
-            val inBearing = if (approxMeters(coords[inStart], coords[inEnd]) >= 6) bearingDeg(coords[inStart], coords[inEnd])
-            else bearingDeg(coords[inStart], enterPt)
+            val inBearing = when {
+                approxMeters(coords[inStart], coords[inEnd]) >= 6 -> bearingDeg(coords[inStart], coords[inEnd])
+                approxMeters(coords[inStart], enterPt) >= 6 -> bearingDeg(coords[inStart], enterPt)
+                else -> return null
+            }
 
             // Skip ~15 m exit flare; measure the outgoing road 15 m -> 55 m after exit.
             val exitAnchor = min(max(enterIdx + 1, exitIdx), coords.size - 1)
@@ -309,12 +312,12 @@ class ValhallaRouter(private val engine: OfflineEngine, private val vietnamese: 
             while (outStart < coords.size - 1 && approxMeters(exitAnchorPt, coords[outStart]) < 15) outStart += 1
             var outEnd = min(coords.size - 1, outStart + 1)
             while (outEnd < coords.size - 1 && approxMeters(coords[outStart], coords[outEnd]) < 40) outEnd += 1
-            val outBearing = if (outEnd > outStart && approxMeters(coords[outStart], coords[outEnd]) >= 6) {
-                bearingDeg(coords[outStart], coords[outEnd])
-            } else {
-                var prevOut = max(enterIdx, exitAnchor - 1)
-                while (prevOut > enterIdx && approxMeters(coords[prevOut], exitAnchorPt) < 30) prevOut -= 1
-                bearingDeg(coords[prevOut], exitAnchorPt)
+            val outBearing = when {
+                outEnd > outStart && approxMeters(coords[outStart], coords[outEnd]) >= 6 ->
+                    bearingDeg(coords[outStart], coords[outEnd])
+                outEnd > exitAnchor && approxMeters(exitAnchorPt, coords[outEnd]) >= 6 ->
+                    bearingDeg(exitAnchorPt, coords[outEnd])
+                else -> return null
             }
             var delta = (outBearing - inBearing) % 360
             if (delta > 180) delta -= 360
