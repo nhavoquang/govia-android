@@ -49,7 +49,7 @@ class PicturePipeline(
     // Keep scale=2 (188 KB/image, 3 slots = 564 KB) so GT 5 Pro LiteOS image cache never overflows into black/rainbow
     // corruption and BLE payloads stay ultra-fast (~2-3 KB / 4-5 msgs).
     private var hiRes = false
-    private var fineRot = false
+    private var fineRot = true
     private var sendAt = 0L
     private var retryAt = 0L
     private var silentLink = false
