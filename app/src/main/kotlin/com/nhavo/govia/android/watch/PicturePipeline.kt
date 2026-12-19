@@ -51,6 +51,7 @@ class PicturePipeline(
     private var hiRes = false
     private var fineRot = true
     private var sendAt = 0L
+    private var lastRdAt = 0L
     private var retryAt = 0L
     private var silentLink = false
     private var inWork = 0
@@ -112,6 +113,9 @@ class PicturePipeline(
 
     /** The rider tapped reload on the watch: drop the picture in work and start over (the next one is "fresh"). */
     fun redraw() {
+        val now = System.currentTimeMillis()
+        if (job?.isActive == true && now - lastRdAt < 2_500) return
+        lastRdAt = now
         job?.cancel(); job = null
         ready = true
         active = false
