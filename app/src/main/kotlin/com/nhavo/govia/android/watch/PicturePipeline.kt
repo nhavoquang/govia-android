@@ -47,6 +47,7 @@ class PicturePipeline(
     private var wide = false
     private var ready = false
     private var hiRes = true
+    private var fineRot = false
     private var sendAt = 0L
     private var retryAt = 0L
     private var silentLink = false
@@ -98,6 +99,7 @@ class PicturePipeline(
     fun onReady(held: Int?, version: Int = 2) {
         ready = true
         if (version >= 3) hiRes = true
+        if (version >= 4) fineRot = true
         // It has a picture already; the next one follows on its own.
         if (held != null && held > 0) return
         if (job?.isActive == true) {
@@ -117,6 +119,7 @@ class PicturePipeline(
     fun onReport(id: Int, state: Int, missing: List<Int>, version: Int = 2) {
         silentLink = false
         if (version >= 3) hiRes = true
+        if (version >= 4) fineRot = true
         report = Report(id, state, missing)
         // `deliver` waits for the one in work. Anything else is about a picture it is done with.
         if (id == inWork || state == 1) return
@@ -221,7 +224,7 @@ class PicturePipeline(
         val fresh: Boolean
         val road: Road
         if (traveled != null) {
-            if (plan == null) { plan = WatchPictureSupport.plan(wRoute, geometry, cfg.wristOffsetDeg.toDouble()); line = null }
+            if (plan == null) { plan = WatchPictureSupport.plan(wRoute, geometry, cfg.wristOffsetDeg.toDouble(), if (fineRot) 9.0 else 15.0); line = null }
             offAt = null
             val p = plan?.next(traveled, speed, transferS) ?: return
             center = WatchPictureSupport.coordinate(p.center, wRoute.origin)
@@ -239,7 +242,8 @@ class PicturePipeline(
             }
             offAt = here to heading
             val rawOff = WatchPicturePlan.turned(heading, cfg.wristOffsetDeg.toDouble())
-            pictureHeading = WatchPicturePlan.turned(Math.round(rawOff / 15) * 15.0, 0.0)
+            val step = if (fineRot) 9.0 else 15.0
+            pictureHeading = WatchPicturePlan.turned(Math.round(rawOff / step) * step, 0.0)
             center = WatchPictureSupport.moved(here, pictureHeading, geometry.centerAhead * geometry.metersPerPixel)
             side = 0.0
             start = -1.0

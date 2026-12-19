@@ -23,6 +23,8 @@ class WatchPicturePlan private constructor(
     val geometry: Geometry,
     /** The angle the watch is worn at: pictures are drawn turned by it, so the road leads to the side instead of up. */
     val tiltDeg: Double,
+    /** Watch rotation step in degrees (`9` on Watch 1000118+ / v>=4, `15` on older watches). */
+    val rotStep: Double,
 ) {
     data class Point(val x: Double, val y: Double)
 
@@ -37,7 +39,7 @@ class WatchPicturePlan private constructor(
         companion object {
             const val SIDE_MARGIN = 84.0
             /** The picture can slide this far forward ... */
-            const val FORWARD_ROOM = 168.0
+            const val FORWARD_ROOM = 216.0
             /** ... and this far back (deep coverage behind the arrow even when rotated on turns). */
             const val BACK_ROOM = 72.0
             /** The watch arrow sits at 63 % of the screen height; the bottom 138 px is covered by the opaque turn panel. */
@@ -116,13 +118,14 @@ class WatchPicturePlan private constructor(
             val h2 = heading(from + 36)
             if (difference(h1, h2) <= 8 && difference(h, h1) > 5) h = h1
         }
-        // A multiple of 15 deg, the watch's turning step, with hysteresis against the previous strip so straight roads
-        // never flip back and forth across a 7.5 deg boundary between stitched strips.
+        // A multiple of the watch's turning step (`9°` on Watch 1000118+, `15°` on older watches), with hysteresis
+        // against the previous strip so straight roads never flip back and forth between stitched strips.
         val rawUp = turned(h, tiltDeg)
-        val up = if (keepPrevHeading != null && difference(rawUp, keepPrevHeading) <= 10) {
+        val keepTol = if (rotStep <= 9.0) 5.5 else 10.0
+        val up = if (keepPrevHeading != null && difference(rawUp, keepPrevHeading) <= keepTol) {
             keepPrevHeading
         } else {
-            turned(Math.round(rawUp / 15) * 15.0, 0.0)
+            turned(Math.round(rawUp / rotStep) * rotStep, 0.0)
         }
         val rad = up * Math.PI / 180
         val mpp = geometry.metersPerPixel
@@ -205,13 +208,13 @@ class WatchPicturePlan private constructor(
 
     companion object {
         /** How many pictures the watch holds for the road ahead of the one in use. */
-        const val AHEAD = 3
+        const val AHEAD = 4
         private const val TURN_DEG = 12.0
         private const val CHORD_M = 14.0
 
-        fun create(line: List<Point>, cum: DoubleArray, geometry: Geometry, tiltDeg: Double = 0.0): WatchPicturePlan? {
+        fun create(line: List<Point>, cum: DoubleArray, geometry: Geometry, tiltDeg: Double = 0.0, rotStep: Double = 15.0): WatchPicturePlan? {
             if (line.size < 2 || line.size != cum.size || cum.last() <= 1) return null
-            return WatchPicturePlan(line, cum, geometry, tiltDeg)
+            return WatchPicturePlan(line, cum, geometry, tiltDeg, rotStep)
         }
 
         fun turned(deg: Double, by: Double): Double {

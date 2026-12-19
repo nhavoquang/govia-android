@@ -34,7 +34,7 @@ object WatchPictureSupport {
     }
 
     /** The plan of pictures for the route as the watch has it. */
-    fun plan(route: WatchRoute, geometry: WatchPicturePlan.Geometry, tiltDeg: Double = 0.0): WatchPicturePlan? {
+    fun plan(route: WatchRoute, geometry: WatchPicturePlan.Geometry, tiltDeg: Double = 0.0, rotStep: Double = 15.0): WatchPicturePlan? {
         if (route.route.size < 2) return null
         // `cum` keeps the route's own measure (110 540 m per degree), which the position packets use too.
         val cum = DoubleArray(route.route.size)
@@ -42,7 +42,7 @@ object WatchPictureSupport {
             cum[i] = cum[i - 1] + hypot((route.route[i].x - route.route[i - 1].x).toDouble(), (route.route[i].y - route.route[i - 1].y).toDouble())
         }
         val line = route.route.map { WatchPicturePlan.Point(it.x.toDouble(), it.y * METERS_PER_DEGREE / 110_540) }
-        return WatchPicturePlan.create(line, cum, geometry, tiltDeg)
+        return WatchPicturePlan.create(line, cum, geometry, tiltDeg, rotStep)
     }
 
     /** The place part of a `pic` message (`z c h q w x s r`). */
