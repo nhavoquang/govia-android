@@ -146,21 +146,40 @@ class PicturePipeline(
         try {
             recent.add(Sent(number, messages, start)); if (recent.size > 5) recent.removeAt(0)
             if (!sendAll(messages)) return false
-            // The watch->phone reverse channel is silent: give the watch a moment to unpack so it finishes cleanly.
-            if (silentLink) { delay(800); return wanted() }
+            // When the watch->phone reverse channel is silent, pause 1.8 s so Flash finishes unpacking cleanly;
+            // every 4th strip, probe with 1 `ask` so we recover full ACK + missing-chunk resend as soon as it answers.
+            if (silentLink) {
+                if (number % 4 == 0) {
+                    report = null
+                    transport.sendLive("{\"t\":\"ask\",\"id\":$number}")
+                    val probeUntil = System.currentTimeMillis() + 2_200
+                    while (report?.id != number && System.currentTimeMillis() < probeUntil && wanted()) delay(20)
+                    if (!wanted()) return false
+                    if (!silentLink) {
+                        val pr = report?.takeIf { it.id == number }
+                        if (pr?.state == 1) return true
+                    } else {
+                        return wanted()
+                    }
+                } else {
+                    delay(1_800)
+                    return wanted()
+                }
+            }
             var silent = 0; var again = 0; var lost = 0
             val giveUp = System.currentTimeMillis() + 40_000
             while (wanted() && System.currentTimeMillis() < giveUp) {
                 report = null
                 transport.sendLive("{\"t\":\"ask\",\"id\":$number}")
-                val until = System.currentTimeMillis() + 1_000
+                // Watch boxTalk holds `ask` up to 1.0 s + 230 ms tick while unpacking; wait 2.2 s so we never falsely mark it silent.
+                val until = System.currentTimeMillis() + 2_200
                 while (report?.id != number && System.currentTimeMillis() < until && wanted()) delay(20)
                 if (!wanted()) return false
                 val r = report?.takeIf { it.id == number }
                 if (r == null) {
                     silent++
-                    // No word at all after 2 asks: every message was confirmed, so go on without waiting for answers.
-                    if (silent >= 2) { silentLink = true; log("P$number: watch silent -> fast mode"); return true }
+                    // No word at all after 3 asks (~7 s): switch to paced fallback; periodic probes restore full ACK when it answers.
+                    if (silent >= 3) { silentLink = true; log("P$number: watch silent -> safe serial mode"); return true }
                     delay(250); continue
                 }
                 silent = 0
