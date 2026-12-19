@@ -46,7 +46,9 @@ class PicturePipeline(
     private var transferS = 2.0
     private var wide = false
     private var ready = false
-    private var hiRes = true
+    // Keep scale=2 (188 KB/image, 3 slots = 564 KB) so GT 5 Pro LiteOS image cache never overflows into black/rainbow
+    // corruption and BLE payloads stay ultra-fast (~2-3 KB / 4-5 msgs).
+    private var hiRes = false
     private var fineRot = false
     private var sendAt = 0L
     private var retryAt = 0L
@@ -98,7 +100,6 @@ class PicturePipeline(
 
     fun onReady(held: Int?, version: Int = 2) {
         ready = true
-        if (version >= 3) hiRes = true
         if (version >= 4) fineRot = true
         // It has a picture already; the next one follows on its own.
         if (held != null && held > 0) return
@@ -118,7 +119,6 @@ class PicturePipeline(
 
     fun onReport(id: Int, state: Int, missing: List<Int>, version: Int = 2) {
         silentLink = false
-        if (version >= 3) hiRes = true
         if (version >= 4) fineRot = true
         report = Report(id, state, missing)
         // `deliver` waits for the one in work. Anything else is about a picture it is done with.
