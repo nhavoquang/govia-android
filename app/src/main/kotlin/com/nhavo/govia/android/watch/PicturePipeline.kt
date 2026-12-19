@@ -306,9 +306,9 @@ class PicturePipeline(
             opening = renderer.render(smallCenter, pictureHeading, small.metersPerPixel, small.width, small.height, style, road.ahead, scale = preScale, waitMs = 2_500, partial = true)
         }
         if (!valid()) { preDrawn?.cancel(); return }
-        // The watch may still be opening its map page. Its message can get lost, so this never waits long.
+        // The watch may still be opening its map page. Wait for `rdy` or at most 2.5 s so it never stalls 6 s if `rdy` is lost.
         val waitBegan = System.currentTimeMillis()
-        while (!ready && System.currentTimeMillis() - waitBegan < 6_000 && valid()) delay(50)
+        while (!ready && System.currentTimeMillis() - waitBegan < 2_500 && valid()) delay(50)
         if (!valid()) { preDrawn?.cancel(); return }
         ready = true
         if (opening != null) {

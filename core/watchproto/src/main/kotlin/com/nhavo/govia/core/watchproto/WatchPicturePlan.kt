@@ -292,7 +292,7 @@ class WatchPictureLine private constructor(val points: List<WatchPicturePlan.Poi
         do {
             kept = simplified(all, tolerance)
             tolerance *= 1.5
-        } while (kept.size > 36)
+        } while (kept.size > 28)
         val out = mutableListOf<Int>()
         var last = Int.MIN_VALUE
         for (k in kept) {
