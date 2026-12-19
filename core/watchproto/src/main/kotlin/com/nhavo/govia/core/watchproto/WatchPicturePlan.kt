@@ -39,7 +39,7 @@ class WatchPicturePlan private constructor(
         companion object {
             const val SIDE_MARGIN = 84.0
             /** The picture can slide this far forward ... */
-            const val FORWARD_ROOM = 216.0
+            const val FORWARD_ROOM = 168.0
             /** ... and this far back (deep coverage behind the arrow even when rotated on turns). */
             const val BACK_ROOM = 72.0
             /** The watch arrow sits at 63 % of the screen height; the bottom 138 px is covered by the opaque turn panel. */
@@ -208,7 +208,7 @@ class WatchPicturePlan private constructor(
 
     companion object {
         /** How many pictures the watch holds for the road ahead of the one in use. */
-        const val AHEAD = 4
+        const val AHEAD = 3
         private const val TURN_DEG = 12.0
         private const val CHORD_M = 14.0
 

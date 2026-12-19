@@ -76,12 +76,6 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         fun dynamicPalette(hasWater: Boolean, hasGreen: Boolean, hasRail: Boolean, hasPin: Boolean): List<Int> {
             val out = ArrayList<Int>(13)
             fun add(hex: Int) { if (out.size < 13 && !out.contains(hex)) out.add(hex) }
-            fun blend(a: Int, b: Int): Int {
-                val r = (((a ushr 16) and 255) + ((b ushr 16) and 255)) ushr 1
-                val g = (((a ushr 8) and 255) + ((b ushr 8) and 255)) ushr 1
-                val bl = ((a and 255) + (b and 255)) ushr 1
-                return (r shl 16) or (g shl 8) or bl
-            }
             add(landHex)
             if (hasWater) add(waterHex)
             if (hasGreen) add(greenHex)
@@ -89,14 +83,6 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
             if (hasRail) add(railHex)
             add(textHex); add(haloHex); add(routeHex); add(routeEdgeHex)
             if (hasPin) add(pinHex)
-            add(blend(routeHex, routeEdgeHex))
-            add(blend(routeEdgeHex, minorHex))
-            add(blend(textHex, haloHex))
-            add(blend(majorHex, roadEdgeHex))
-            add(blend(roadEdgeHex, landHex))
-            add(blend(routeEdgeHex, majorHex))
-            add(blend(minorHex, roadEdgeHex))
-            if (hasWater) add(blend(waterHex, landHex))
             return out
         }
     }
@@ -170,8 +156,8 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         var hasDrawnWater = false; var hasDrawnGreen = false; var hasDrawnRail = false; var hasDrawnPin = false
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bitmap)
-        // Anti-aliased rendering quantized onto the dynamic 13-colour palette (with midpoint AA blends).
-        val paint = Paint().apply { isAntiAlias = true; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+        // Hard-edged rendering keeps RLE runs long (~4.5-5.5 KB / 6-7 msgs) while 1.5x hi-res keeps lines crisp.
+        val paint = Paint().apply { isAntiAlias = false; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         cv.drawColor(colors.land)
         paint.style = Paint.Style.FILL
         paint.color = colors.green
@@ -232,7 +218,7 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
                 hasDrawnPin = true
             }
         }
-        drawNames(cv, roadList, routeParts, pinPt, w, h, unit, mpp, cosLat, colors, maxNames = 8 + level, ::project)
+        drawNames(cv, roadList, routeParts, pinPt, w, h, unit, mpp, cosLat, colors, maxNames = 6 + level, ::project)
 
         val px = IntArray(w * h)
         bitmap.getPixels(px, 0, w, 0, 0, w, h)
@@ -252,7 +238,7 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
             quadTo(hx + r * 0.95f, hy + r * 0.95f, tip.x, tip.y)
             close()
         }
-        val p = Paint().apply { isAntiAlias = true }
+        val p = Paint().apply { isAntiAlias = false }
         p.style = Paint.Style.FILL; p.color = colors.pin; cv.drawPath(pin, p)
         p.style = Paint.Style.STROKE; p.color = colors.white; p.strokeWidth = max(1.5f, 2.5f * unit); cv.drawPath(pin, p)
         p.style = Paint.Style.FILL; p.color = colors.white; cv.drawCircle(hx, hy, 4.8f * unit, p)
