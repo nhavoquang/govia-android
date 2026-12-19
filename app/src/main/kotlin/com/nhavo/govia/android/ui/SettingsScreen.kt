@@ -126,11 +126,11 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 cfg { it.copy(roadDetail = WatchConfig.RoadDetail.entries[i]) }
             }
             if (!c.textOnly) Text(
-                L("Áp dụng cho 2D Vector, 2.5D và 2D HD.", "Applies to 2D Vector, 2.5D and 2D HD."),
+                L("Áp dụng cho 2D Vector và 2D HD.", "Applies to 2D Vector and 2D HD."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (c.roadDetail == WatchConfig.RoadDetail.FULL) {
-                GoSwitchRow(L("Khối nhà phẳng 2D (GT)", "2D building blocks (GT)"), c.showBlocks) { v -> cfg { it.copy(showBlocks = v) } }
+                GoSwitchRow(L("Khối nhà phẳng 2D (GT)", "2D building blocks (GT)"), c.showBlocks, detail = L("Chỉ áp dụng cho 2D Vector", "2D Vector only")) { v -> cfg { it.copy(showBlocks = v) } }
                 GoSwitchRow(L("Cảnh báo camera / đèn đỏ (GT)", "Camera / signal alerts (GT)"), c.showAlerts) { v -> cfg { it.copy(showAlerts = v) } }
             }
             }
@@ -141,7 +141,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             GoSwitchRow(L("Rung khi tới chỗ rẽ", "Vibrate at turns"), c.vibrate) { v -> cfg { it.copy(vibrate = v) } }
             GoSwitchRow(L("Giữ sáng màn hình", "Keep the screen on"), c.keepScreenOn) { v -> cfg { it.copy(keepScreenOn = v) } }
             GoSwitchRow(L("Hiện giờ", "Show the time"), c.showClock) { v -> cfg { it.copy(showClock = v) } }
-            GoSwitchRow(L("Hiện tên đường", "Show street names"), prefs.showStreetNames) { v -> store.update { it.copy(showStreetNames = v) } }
+            GoSwitchRow(L("Hiện tên đường", "Show street names"), prefs.showStreetNames, detail = L("Chỉ áp dụng cho 2D Vector", "2D Vector only")) { v -> store.update { it.copy(showStreetNames = v) } }
             GoSwitchRow(L("Hiện giới hạn tốc độ", "Show the speed limit"), prefs.showSpeedLimit) { v -> store.update { it.copy(showSpeedLimit = v) } }
         }
 
