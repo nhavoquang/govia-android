@@ -46,7 +46,7 @@ class PicturePipeline(
     private var transferS = 2.0
     private var wide = false
     private var ready = false
-    private var hiRes = false
+    private var hiRes = true
     private var sendAt = 0L
     private var retryAt = 0L
     private var silentLink = false
@@ -276,7 +276,7 @@ class PicturePipeline(
                 renderer.render(center, pictureHeading, geometry.metersPerPixel, geometry.width, geometry.height, style, road.ahead, scale = preScale, waitMs = 2_500, partial = true)
             }
             // Better the route alone than a black screen, if the streets do not come.
-            opening = renderer.render(smallCenter, pictureHeading, small.metersPerPixel, small.width, small.height, style, road.ahead, scale = WatchPictureSupport.FULL_SCALE.toDouble(), waitMs = 2_500, partial = true)
+            opening = renderer.render(smallCenter, pictureHeading, small.metersPerPixel, small.width, small.height, style, road.ahead, scale = preScale, waitMs = 2_500, partial = true)
         }
         if (!valid()) { preDrawn?.cancel(); return }
         // The watch may still be opening its map page. Its message can get lost, so this never waits long.

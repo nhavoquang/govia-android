@@ -51,24 +51,54 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
     private class PointF2(val x: Float, val y: Float)
 
     private class Colors(style: WatchConfig.HdMapStyle) {
-        val all = ArrayList<Int>()
-        private fun c(hex: Int): Int { if (!all.contains(hex)) all.add(hex); return 0xFF000000.toInt() or hex }
+        private fun ui(hex: Int): Int = 0xFF000000.toInt() or hex
         val light = style.isLight
         private val modern = style != WatchConfig.HdMapStyle.DARK_SIMPLE && style != WatchConfig.HdMapStyle.LIGHT_SIMPLE
-        val land = if (light) c(0xECEEF2) else c(0x11161C)
-        val water = if (light) c(0x9BC8EC) else c(0x0D2545)
-        val green = if (light) c(0xCBE6BE) else c(0x193024)
-        val roadEdge = if (light) c(0xC8D0DC) else c(0x26303D)
-        val minor = if (light) c(0xFFFFFF) else c(0x465261)
-        val major = if (modern) (if (light) c(0xF7C600) else c(0xE5A93C)) else (if (light) c(0xD1D5DB) else c(0x677586))
-        val rail = if (light) c(0x6B7280) else c(0x8A96A8)
-        val railDash = if (light) minor else land
-        val text = if (light) c(0x111827) else c(0xFFFFFF)
-        val halo = if (light) c(0xFFFFFF) else c(0x0B0F14)
-        val route = if (light) c(0x1A6BFF) else c(0x1E88FF)
-        val routeEdge = if (light) c(0x0D47A1) else c(0xFFFFFF)
-        val pin = c(0xE53935)
+        val landHex = if (light) 0xECEEF2 else 0x11161C
+        val waterHex = if (light) 0x9BC8EC else 0x0D2545
+        val greenHex = if (light) 0xCBE6BE else 0x193024
+        val roadEdgeHex = if (light) 0xC8D0DC else 0x26303D
+        val minorHex = if (light) 0xFFFFFF else 0x465261
+        val majorHex = if (modern) (if (light) 0xF7C600 else 0xE5A93C) else (if (light) 0xD1D5DB else 0x677586)
+        val railHex = if (light) 0x6B7280 else 0x8A96A8
+        val textHex = if (light) 0x111827 else 0xFFFFFF
+        val haloHex = if (light) 0xFFFFFF else 0x0B0F14
+        val routeHex = if (light) 0x1A6BFF else 0x1E88FF
+        val routeEdgeHex = if (light) 0x0D47A1 else 0xFFFFFF
+        val pinHex = 0xE53935
+        val land = ui(landHex); val water = ui(waterHex); val green = ui(greenHex)
+        val roadEdge = ui(roadEdgeHex); val minor = ui(minorHex); val major = ui(majorHex)
+        val rail = ui(railHex); val railDash = if (light) minor else land
+        val text = ui(textHex); val halo = ui(haloHex)
+        val route = ui(routeHex); val routeEdge = ui(routeEdgeHex); val pin = ui(pinHex)
         val white = 0xFFFFFFFF.toInt()
+
+        fun dynamicPalette(hasWater: Boolean, hasGreen: Boolean, hasRail: Boolean, hasPin: Boolean): List<Int> {
+            val out = ArrayList<Int>(13)
+            fun add(hex: Int) { if (out.size < 13 && !out.contains(hex)) out.add(hex) }
+            fun blend(a: Int, b: Int): Int {
+                val r = (((a ushr 16) and 255) + ((b ushr 16) and 255)) ushr 1
+                val g = (((a ushr 8) and 255) + ((b ushr 8) and 255)) ushr 1
+                val bl = ((a and 255) + (b and 255)) ushr 1
+                return (r shl 16) or (g shl 8) or bl
+            }
+            add(landHex)
+            if (hasWater) add(waterHex)
+            if (hasGreen) add(greenHex)
+            add(roadEdgeHex); add(minorHex); add(majorHex)
+            if (hasRail) add(railHex)
+            add(textHex); add(haloHex); add(routeHex); add(routeEdgeHex)
+            if (hasPin) add(pinHex)
+            add(blend(routeHex, routeEdgeHex))
+            add(blend(routeEdgeHex, minorHex))
+            add(blend(textHex, haloHex))
+            add(blend(majorHex, roadEdgeHex))
+            add(blend(roadEdgeHex, landHex))
+            add(blend(routeEdgeHex, majorHex))
+            add(blend(minorHex, roadEdgeHex))
+            if (hasWater) add(blend(waterHex, landHex))
+            return out
+        }
     }
 
     /**
@@ -137,28 +167,30 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
             joined = true
         }
 
+        var hasDrawnWater = false; var hasDrawnGreen = false; var hasDrawnRail = false; var hasDrawnPin = false
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bitmap)
-        // Hard edges: the picture is cut down to a few colours anyway. Names keep their anti-aliasing.
-        val paint = Paint().apply { isAntiAlias = false; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+        // Anti-aliased rendering quantized onto the dynamic 13-colour palette (with midpoint AA blends).
+        val paint = Paint().apply { isAntiAlias = true; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         cv.drawColor(colors.land)
         paint.style = Paint.Style.FILL
         paint.color = colors.green
-        for (a in map.green) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint) }
+        for (a in map.green) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint); hasDrawnGreen = true }
         paint.color = colors.water
-        for (a in map.water) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint) }
+        for (a in map.water) path(a.points.map(::project), true)?.let { cv.drawPath(it, paint); hasDrawnWater = true }
 
         paint.style = Paint.Style.STROKE
         // Rivers, canals and streams (open lines from OpenFreeMap `waterway`).
         paint.color = colors.water
         for (wLine in map.waterways) {
             paint.strokeWidth = max(1.5f, (if (wLine.cls >= 1) 7.0f else 3.5f) * unit)
-            path(wLine.points.map(::project), false)?.let { cv.drawPath(it, paint) }
+            path(wLine.points.map(::project), false)?.let { cv.drawPath(it, paint); hasDrawnWater = true }
         }
         // Railway tracks: dark rail bed + crisp dashed ties.
         if (map.railways.isNotEmpty()) {
             val railPaths = map.railways.mapNotNull { path(it.points.map(::project), false) }
             if (railPaths.isNotEmpty()) {
+                hasDrawnRail = true
                 paint.color = colors.rail
                 paint.strokeWidth = max(2.0f, 3.4f * unit)
                 for (p in railPaths) cv.drawPath(p, paint)
@@ -197,15 +229,17 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
             if (RectF(visible).also { it.inset(-20 * unit, -34 * unit) }.contains(pt.x, pt.y)) {
                 drawPin(cv, pt, unit, colors)
                 pinPt = pt
+                hasDrawnPin = true
             }
         }
-        drawNames(cv, roadList, routeParts, pinPt, w, h, unit, mpp, cosLat, colors, maxNames = 3 + level, ::project)
+        drawNames(cv, roadList, routeParts, pinPt, w, h, unit, mpp, cosLat, colors, maxNames = 8 + level, ::project)
 
         val px = IntArray(w * h)
         bitmap.getPixels(px, 0, w, 0, 0, w, h)
         bitmap.recycle()
-        val pixels = paletteNumbers(px, colors.all)
-        return Output(WatchPicturePacker.pack(pixels, w), colors.all, outW, outH, zCode, complete)
+        val dynPalette = colors.dynamicPalette(hasDrawnWater, hasDrawnGreen, hasDrawnRail, hasDrawnPin)
+        val pixels = paletteNumbers(px, dynPalette)
+        return Output(WatchPicturePacker.pack(pixels, w), dynPalette, outW, outH, zCode, complete)
     }
 
     private fun drawPin(cv: Canvas, tip: PointF2, unit: Float, colors: Colors) {
@@ -218,7 +252,7 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
             quadTo(hx + r * 0.95f, hy + r * 0.95f, tip.x, tip.y)
             close()
         }
-        val p = Paint().apply { isAntiAlias = false }
+        val p = Paint().apply { isAntiAlias = true }
         p.style = Paint.Style.FILL; p.color = colors.pin; cv.drawPath(pin, p)
         p.style = Paint.Style.STROKE; p.color = colors.white; p.strokeWidth = max(1.5f, 2.5f * unit); cv.drawPath(pin, p)
         p.style = Paint.Style.FILL; p.color = colors.white; cv.drawCircle(hx, hy, 4.8f * unit, p)
@@ -239,12 +273,12 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
         w: Int, h: Int, unit: Float, mpp: Double, cosLat: Double, colors: Colors, maxNames: Int,
         project: (LatLon) -> PointF2,
     ) {
-        val fill = Paint().apply { isAntiAlias = true; textSize = max(10.5f, 21f * unit); typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); color = colors.text }
-        val halo = Paint(fill).apply { style = Paint.Style.STROKE; strokeWidth = max(2.4f, 4.4f * unit); strokeJoin = Paint.Join.ROUND; color = colors.halo }
+        val fill = Paint().apply { isAntiAlias = true; textSize = max(11.0f, 22f * unit); typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); color = colors.text }
+        val halo = Paint(fill).apply { style = Paint.Style.STROKE; strokeWidth = max(2.2f, 3.6f * unit); strokeJoin = Paint.Join.ROUND; color = colors.halo }
         val area = RectF(0f, 0f, w.toFloat(), h.toFloat()).also { it.inset(8 * unit, 8 * unit) }
         val th = fill.fontMetrics.let { it.descent - it.ascent }
         val invCos = 1.0 / max(0.1, cosLat)
-        val stepM = 200.0 * invCos
+        val stepM = 135.0 * invCos
         val places = ArrayList<Place>()
         val widths = HashMap<String, Float>()
         for (r in roads) {
@@ -290,25 +324,35 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
 
         val used = HashMap<String, MutableList<PointF2>>()
         var drawn = 0
-        // 3 street names when light (as iOS), 4 medium, 5 full.
+        val offsets = floatArrayOf(0f, 17f * unit, -17f * unit)
         for (p in places) {
             if (drawn >= maxNames) break
-            if (used[p.name]?.any { hypot(it.x - p.mx, it.y - p.my) < 240 * unit } == true) continue
-            // The text as a row of circles: cheap to test against other rotated texts, route, and picture border.
+            if (used[p.name]?.any { hypot(it.x - p.mx, it.y - p.my) < 155 * unit } == true) continue
             val r = p.th / 2
             val dx = cos(p.angle); val dy = sin(p.angle)
+            val nx = -dy; val ny = dx
             val n = max(1, ceil((p.tw / r).toDouble()).toInt())
-            val circles = (0..n).map { i ->
-                val t = (i.toFloat() / n - 0.5f) * (p.tw - r)
-                Disc(p.mx + dx * t, p.my + dy * t, r)
+            var chosenMid: PointF2? = null
+            var chosenCircles: List<Disc> = emptyList()
+            for (off in offsets) {
+                val cx = p.mx + nx * off
+                val cy = p.my + ny * off
+                val circles = (0..n).map { i ->
+                    val t = (i.toFloat() / n - 0.5f) * (p.tw - r)
+                    Disc(cx + dx * t, cy + dy * t, r)
+                }
+                if (circles.any { c -> c.x - r < area.left || c.x + r > area.right || c.y - r < area.top || c.y + r > area.bottom }) continue
+                if (circles.any { c -> taken.any { hypot(it.x - c.x, it.y - c.y) < it.r + r } }) continue
+                chosenMid = PointF2(cx, cy)
+                chosenCircles = circles
+                break
             }
-            if (circles.any { c -> c.x - r < area.left || c.x + r > area.right || c.y - r < area.top || c.y + r > area.bottom }) continue
-            if (circles.any { c -> taken.any { hypot(it.x - c.x, it.y - c.y) < it.r + r } }) continue
-            taken.addAll(circles)
-            used.getOrPut(p.name) { ArrayList() }.add(PointF2(p.mx, p.my))
+            val midPt = chosenMid ?: continue
+            taken.addAll(chosenCircles)
+            used.getOrPut(p.name) { ArrayList() }.add(midPt)
             drawn++
             cv.save()
-            cv.translate(p.mx, p.my)
+            cv.translate(midPt.x, midPt.y)
             cv.rotate(Math.toDegrees(p.angle.toDouble()).toFloat())
             val x = -p.tw / 2
             val y = -p.th / 2 - fill.fontMetrics.ascent
@@ -384,7 +428,7 @@ class PictureRenderer(private val roads: RoadsService, private val detail: () ->
             val d = atan2(sy, sx)
             if (hasRun) {
                 val turn = abs(atan2(sin(d - dir), cos(d - dir)))
-                if (turn > 0.28) close(i - 1)
+                if (turn > 0.44) close(i - 1)
             }
             if (!hasRun) { s0 = i - 1; dir = d; hasRun = true }
         }
